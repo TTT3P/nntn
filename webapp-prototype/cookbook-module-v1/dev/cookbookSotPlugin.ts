@@ -12,8 +12,10 @@ import { serializeIngredientMaster } from "../src/domain/ingredients/ingredientM
 import { parseIngredientMaster } from "../src/domain/ingredients/parseIngredientMaster.ts";
 import {
   parseRecipeRevisionLedger,
+  RecipeRevisionLedgerTransitionError,
   serializeRecipeRevisionLedger,
   type RecipeRevisionLedger,
+  validateRecipeRevisionLedgerTransition,
 } from "../src/domain/ingredients/recipeRevisionLedger.ts";
 import {
   V6_ENDPOINT,
@@ -833,9 +835,13 @@ async function handleRecipeRevisionPut(
       saveRequest.expectedRevision,
       current?.revision ?? null,
     );
+    const nextLedger = validateRecipeRevisionLedgerTransition(
+      current?.ledger ?? null,
+      saveRequest.ledger,
+    );
     saved = await writeRecipeRevisionLedger(
       directory,
-      saveRequest.ledger,
+      nextLedger,
       options.openFile ?? open,
       options.renameFile ?? rename,
       options.unlinkFile ?? unlink,
@@ -953,6 +959,8 @@ export function createCookbookSotRequestHandler(
         sendJson(response, 409, { code: "STALE_DRAFT" });
       } else if (error instanceof StaleRecipeRevisionLedgerError) {
         sendJson(response, 409, { code: "STALE_RECIPE_REVISION_LEDGER" });
+      } else if (error instanceof RecipeRevisionLedgerTransitionError) {
+        sendJson(response, 422, { code: error.code });
       } else if (error instanceof WriteFailedError) {
         sendJson(response, 500, { code: "WRITE_FAILED" });
       } else if (error instanceof IngredientMasterNotFoundError) {

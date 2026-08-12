@@ -6,6 +6,7 @@ import { materializeCurrentRevisionLedger } from "./recipeRevisionLedger.ts";
 import {
   analyzeIngredientReplacement,
   createReplacementDrafts,
+  materializeHistoricalReplacementRevisionLedger,
 } from "./ingredientReplacement.ts";
 
 const OLD_SPEC = "spec-oyster-sauce-standard";
@@ -117,6 +118,49 @@ describe("ingredient replacement", () => {
     newSpecification.approvalState = "pending";
     expect(() => analyzeIngredientReplacement(document, master, OLD_SPEC, NEW_SPEC))
       .toThrow("NEW_INGREDIENT_SPECIFICATION_NOT_SELECTABLE");
+  });
+
+  test("grandfathers only the exact historical old-spec lines and fails unrelated inactive-ingredient siblings closed", () => {
+    const { document, master } = replacementFixture();
+    const recipe = document.recipes.find(({ recipeId }) => recipeId === "RCP-101")!;
+    const oldSpecification = master.specifications.find(({ specificationId }) =>
+      specificationId === OLD_SPEC)!;
+    master.ingredients.push({
+      ingredientId: "ing-oyster-replacement",
+      primaryName: "ซอสหอยนางรมทดแทน",
+      category: "seasoning",
+      status: "active",
+      costingState: "requires_specification",
+    });
+    master.specifications.find(({ specificationId }) => specificationId === NEW_SPEC)!.ingredientId =
+      "ing-oyster-replacement";
+    oldSpecification.status = "inactive";
+    master.ingredients.find(({ ingredientId }) => ingredientId === oldSpecification.ingredientId)!.status = "inactive";
+    master.specifications.push({
+      specificationId: "spec-oyster-unrelated-sibling",
+      ingredientId: oldSpecification.ingredientId,
+      label: "ซอสหอยนางรมคนละสเปก",
+      attributes: {},
+      status: "active",
+      approvalState: "approved",
+    });
+    recipe.ingredients.push({
+      ...directLine("unrelated-sibling", "1"),
+      ingredientSpecificationId: "spec-oyster-unrelated-sibling",
+      name: "ซอสหอยนางรมคนละสเปก",
+    });
+
+    const impact = analyzeIngredientReplacement(document, master, OLD_SPEC, NEW_SPEC);
+    const baseline = materializeHistoricalReplacementRevisionLedger(
+      document,
+      master,
+      OLD_SPEC,
+      "c".repeat(64),
+      "2026-08-12T12:00:00.000Z",
+    );
+
+    expect(impact.lines.filter(({ recipeId }) => recipeId === "RCP-101")).toEqual([]);
+    expect(baseline.records.find(({ recipeId }) => recipeId === "RCP-101")?.status).toBe("draft");
   });
 
   test("distinguishes new conversion evidence from a matching old/new conversion pair", () => {

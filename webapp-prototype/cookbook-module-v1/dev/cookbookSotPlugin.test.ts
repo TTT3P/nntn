@@ -10,7 +10,15 @@ import { parseKitchenSotDocument, type KitchenSotDocument } from "../src/domain/
 import { serializeIngredientMaster } from "../src/domain/ingredients/ingredientMigrationReport.ts";
 import { INGREDIENT_MASTER_ENDPOINT } from "../src/data/ingredients/IngredientMasterClient.ts";
 import { RECIPE_REVISION_ENDPOINT } from "../src/data/revisions/HttpRecipeRevisionStore.ts";
-import { serializeRecipeRevisionLedger } from "../src/domain/ingredients/recipeRevisionLedger.ts";
+import {
+  appendRecipeRevisionBatch,
+  materializeCurrentRevisionLedger,
+  serializeRecipeRevisionLedger,
+  type RecipeRevisionLedger,
+  type RecipeRevisionRecord,
+} from "../src/domain/ingredients/recipeRevisionLedger.ts";
+import type { CookbookV6Document } from "../src/domain/cookbookV6/types.ts";
+import { makeCookbookV6Document } from "../src/test/ingredientBuilders.ts";
 import { makeIngredientMasterSnapshot } from "../src/test/ingredientBuilders.ts";
 import { ownerConfirmedEggRecipe } from "../src/test/ownerConfirmedEggRecipe";
 import { createCookbookSotRequestHandler } from "./cookbookSotPlugin";
@@ -65,14 +73,41 @@ async function writeIngredientMasterFixture(vault: TemporaryVault): Promise<Buff
   return bytes;
 }
 
-function emptyRevisionLedger(generatedAt = "2026-08-12T12:00:00.000Z") {
+function emptyRevisionLedger(generatedAt = "2026-08-12T12:00:00.000Z"): RecipeRevisionLedger {
   return { schemaVersion: "1.0.0" as const, generatedAt, records: [] };
+}
+
+function populatedRevisionLedger(generatedAt = "2026-08-12T12:00:00.000Z") {
+  const document = structuredClone(makeCookbookV6Document()) as CookbookV6Document;
+  document.recipes[0]!.ingredients[0]!.ingredientSpecificationId = "spec-oyster-sauce-standard";
+  return materializeCurrentRevisionLedger(
+    document,
+    makeIngredientMasterSnapshot(),
+    "c".repeat(64),
+    generatedAt,
+  );
+}
+
+function appendedRevisionLedger(generatedAt = "2026-08-12T13:00:00.000Z") {
+  const current = populatedRevisionLedger();
+  const parent = current.records[0]!;
+  const draft: RecipeRevisionRecord = {
+    revisionId: `rev-${encodeURIComponent(parent.recipeId)}-2`,
+    recipeId: parent.recipeId,
+    revisionNumber: 2,
+    status: "draft",
+    createdAt: generatedAt,
+    reason: "ingredient-specification-replacement",
+    parentRevisionId: parent.revisionId,
+    snapshot: { ...structuredClone(parent.snapshot), name: "replacement draft" },
+  };
+  return appendRecipeRevisionBatch(current, [], [draft], generatedAt);
 }
 
 async function putRevisionLedger(
   server: MiddlewareServer,
   expectedRevision: string | null,
-  ledger = emptyRevisionLedger(),
+  ledger: RecipeRevisionLedger = emptyRevisionLedger(),
 ): Promise<Response> {
   return fetch(`${server.origin}${RECIPE_REVISION_ENDPOINT}`, {
     method: "PUT",
@@ -1125,6 +1160,36 @@ test("creates the exact revision ledger atomically and rejects a stale whole-led
   }
 });
 
+test.each([
+  ["record deletion", (ledger: ReturnType<typeof populatedRevisionLedger>) => {
+    ledger.records.shift();
+  }],
+  ["approved snapshot mutation", (ledger: ReturnType<typeof populatedRevisionLedger>) => {
+    ledger.records[0]!.snapshot.name = "mutated approved snapshot";
+  }],
+] as const)("rejects revision ledger %s and preserves authoritative bytes", async (_label, mutate) => {
+  const vault = await makeTemporaryVault();
+  const server = await startMiddlewareServer(createCookbookSotRequestHandler({ vaultRoot: vault.root }));
+  try {
+    const firstLedger = populatedRevisionLedger();
+    const first = await putRevisionLedger(server, null, firstLedger);
+    expect(first.status).toBe(200);
+    const firstBody = await first.json() as { revision: string };
+    const target = join(vault.root, RECIPE_REVISION_RELATIVE_PATH);
+    const before = await readFile(target);
+    const next = structuredClone(firstLedger);
+    next.generatedAt = "2026-08-12T13:00:00.000Z";
+    mutate(next);
+
+    const rejected = await putRevisionLedger(server, firstBody.revision, next);
+    expect(rejected.status).toBe(422);
+    expect(await rejected.json()).toEqual({ code: "INVALID_RECIPE_REVISION_LEDGER_TRANSITION" });
+    expect(await readFile(target)).toEqual(before);
+  } finally {
+    await server.close();
+  }
+});
+
 test.each(["POST", "PATCH", "DELETE"])("rejects unsupported %s revision ledger requests", async (method) => {
   const vault = await makeTemporaryVault();
   const server = await startMiddlewareServer(createCookbookSotRequestHandler({ vaultRoot: vault.root }));
@@ -1187,7 +1252,7 @@ test("rejects a symlinked revision directory without reading or writing outside 
 test("revision rename failure preserves bytes and removes only the temporary file", async () => {
   const vault = await makeTemporaryVault();
   const initialServer = await startMiddlewareServer(createCookbookSotRequestHandler({ vaultRoot: vault.root }));
-  const first = await putRevisionLedger(initialServer, null);
+  const first = await putRevisionLedger(initialServer, null, populatedRevisionLedger());
   expect(first.status).toBe(200);
   const firstBody = await first.json() as { revision: string };
   await initialServer.close();
@@ -1202,7 +1267,7 @@ test("revision rename failure preserves bytes and removes only the temporary fil
     const response = await putRevisionLedger(
       failingServer,
       firstBody.revision,
-      emptyRevisionLedger("2026-08-12T13:00:00.000Z"),
+      appendedRevisionLedger(),
     );
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({ code: "WRITE_FAILED" });

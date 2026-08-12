@@ -226,4 +226,35 @@ describe("executeIngredientReplacement", () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
     expect(fetcher.mock.calls[1]?.[1]).toMatchObject({ method: "PUT" });
   });
+
+  test("requires explicit reconciliation before appending a second V6 baseline for a changed Cookbook SHA", async () => {
+    const { document, master } = fixture();
+    const historicalLedger = materializeCurrentRevisionLedger(
+      document,
+      master,
+      COOKBOOK_REVISION,
+      "2026-08-11T09:00:00.000Z",
+    );
+    const revisionStore = new InMemoryRecipeRevisionStore(historicalLedger);
+    const before = await revisionStore.read();
+    const changedDocument = structuredClone(document);
+    changedDocument.recipes[0]!.operationalNotes.push("changed after baseline publication");
+    const changedCookbookRevision = "d".repeat(64);
+
+    await expect(executeIngredientReplacement({
+      oldSpecificationId: OLD_SPEC,
+      newSpecificationId: NEW_SPEC,
+      selectedRecipeIds: ["RCP-101"],
+      cookbookBaseSha256: changedCookbookRevision,
+      ingredientMasterRevision: MASTER_REVISION,
+      revisionLedgerRevision: before!.revision,
+      createdAt: CREATED_AT,
+    }, {
+      cookbook: { read: async () => ({ document: changedDocument, revision: changedCookbookRevision }) },
+      ingredientMaster: { read: async () => ({ snapshot: master, revision: MASTER_REVISION }) },
+      recipeRevisions: revisionStore,
+    })).rejects.toMatchObject({ code: "RECIPE_REVISION_RECONCILIATION_REQUIRED" });
+
+    expect(await revisionStore.read()).toEqual(before);
+  });
 });

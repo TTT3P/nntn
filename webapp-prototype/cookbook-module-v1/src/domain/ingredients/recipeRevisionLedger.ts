@@ -23,12 +23,25 @@ export interface RecipeRevisionLedger {
   records: RecipeRevisionRecord[];
 }
 
+export class RecipeRevisionLedgerTransitionError extends Error {
+  readonly code = "INVALID_RECIPE_REVISION_LEDGER_TRANSITION";
+
+  constructor() {
+    super("INVALID_RECIPE_REVISION_LEDGER_TRANSITION");
+    this.name = "RecipeRevisionLedgerTransitionError";
+  }
+}
+
 export function isConfirmedRecipeReviewState(reviewState: string): boolean {
   return reviewState === "confirmed" || reviewState === "confirmed_by_owner";
 }
 
 function invalid(message = "INVALID_RECIPE_REVISION_LEDGER"): never {
   throw new Error(message);
+}
+
+function invalidTransition(): never {
+  throw new RecipeRevisionLedgerTransitionError();
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -172,6 +185,60 @@ export function parseRecipeRevisionLedger(value: unknown): RecipeRevisionLedger 
 
 export function serializeRecipeRevisionLedger(value: unknown): string {
   return `${JSON.stringify(parseRecipeRevisionLedger(value), null, 2)}\n`;
+}
+
+function validateAppendedRevisionRecords(
+  existingRecords: readonly RecipeRevisionRecord[],
+  appendedRecords: readonly RecipeRevisionRecord[],
+): void {
+  const accumulated = [...existingRecords];
+  const recordsById = new Map(accumulated.map((record) => [record.revisionId, record]));
+  const maximumRevisionByRecipe = new Map<string, number>();
+  for (const record of accumulated) {
+    maximumRevisionByRecipe.set(
+      record.recipeId,
+      Math.max(maximumRevisionByRecipe.get(record.recipeId) ?? 0, record.revisionNumber),
+    );
+  }
+
+  for (const record of appendedRecords) {
+    const currentMaximum = maximumRevisionByRecipe.get(record.recipeId) ?? 0;
+    if (record.reason === "current-v6-baseline") {
+      if (record.status === "superseded" || currentMaximum !== 0) invalidTransition();
+    } else {
+      const parent = record.parentRevisionId === null ? undefined : recordsById.get(record.parentRevisionId);
+      if (
+        record.status !== "draft" ||
+        parent === undefined ||
+        parent.recipeId !== record.recipeId ||
+        parent.status !== "approved" ||
+        record.revisionNumber !== currentMaximum + 1 ||
+        record.revisionId !== `rev-${encodeURIComponent(record.recipeId)}-${record.revisionNumber}`
+      ) invalidTransition();
+    }
+    accumulated.push(record);
+    recordsById.set(record.revisionId, record);
+    maximumRevisionByRecipe.set(record.recipeId, record.revisionNumber);
+  }
+}
+
+export function validateRecipeRevisionLedgerTransition(
+  currentValue: RecipeRevisionLedger | null,
+  nextValue: RecipeRevisionLedger,
+): RecipeRevisionLedger {
+  const current = currentValue === null ? null : parseRecipeRevisionLedger(currentValue);
+  const next = parseRecipeRevisionLedger(nextValue);
+  const currentRecords = current?.records ?? [];
+  if (next.records.length < currentRecords.length) invalidTransition();
+  for (let index = 0; index < currentRecords.length; index += 1) {
+    if (JSON.stringify(next.records[index]) !== JSON.stringify(currentRecords[index])) {
+      invalidTransition();
+    }
+  }
+  const appendedRecords = next.records.slice(currentRecords.length);
+  if (current !== null && appendedRecords.length === 0) invalidTransition();
+  validateAppendedRevisionRecords(currentRecords, appendedRecords);
+  return next;
 }
 
 export function materializeCurrentRevisionLedger(

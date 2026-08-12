@@ -1,7 +1,12 @@
 import { describe, expect, test } from "vitest";
 import type { CookbookV6Document } from "../../domain/cookbookV6/types.ts";
 import { makeCookbookV6Document, makeIngredientMasterSnapshot } from "../../test/ingredientBuilders.ts";
-import { materializeCurrentRevisionLedger } from "../../domain/ingredients/recipeRevisionLedger.ts";
+import {
+  appendRecipeRevisionBatch,
+  materializeCurrentRevisionLedger,
+  type RecipeRevisionLedger,
+  type RecipeRevisionRecord,
+} from "../../domain/ingredients/recipeRevisionLedger.ts";
 import { InMemoryRecipeRevisionStore } from "./InMemoryRecipeRevisionStore.ts";
 
 function ledger(generatedAt: string) {
@@ -15,6 +20,25 @@ function ledger(generatedAt: string) {
   );
 }
 
+function appendDraft(
+  current: RecipeRevisionLedger,
+  generatedAt: string,
+  name = "replacement draft",
+): RecipeRevisionLedger {
+  const parent = current.records[0]!;
+  const draft: RecipeRevisionRecord = {
+    revisionId: `rev-${encodeURIComponent(parent.recipeId)}-2`,
+    recipeId: parent.recipeId,
+    revisionNumber: 2,
+    status: "draft",
+    createdAt: generatedAt,
+    reason: "ingredient-specification-replacement",
+    parentRevisionId: parent.revisionId,
+    snapshot: { ...structuredClone(parent.snapshot), name },
+  };
+  return appendRecipeRevisionBatch(current, [], [draft], generatedAt);
+}
+
 describe("InMemoryRecipeRevisionStore", () => {
   test("uses monotonic opaque revisions and clone-on-read values", async () => {
     const store = new InMemoryRecipeRevisionStore();
@@ -24,7 +48,7 @@ describe("InMemoryRecipeRevisionStore", () => {
     const readerOne = await store.read();
     const readerTwo = await store.read();
     readerOne!.ledger.records[0]!.snapshot.name = "caller mutation";
-    const secondLedger = ledger("2026-08-12T12:05:00.000Z");
+    const secondLedger = appendDraft(readerTwo!.ledger, "2026-08-12T12:05:00.000Z");
     const second = await store.compareAndSwap({ expectedRevision: readerTwo!.revision, nextLedger: secondLedger });
 
     expect(first.revision).toBe("rev-1");
@@ -36,9 +60,9 @@ describe("InMemoryRecipeRevisionStore", () => {
     const store = new InMemoryRecipeRevisionStore(ledger("2026-08-12T12:00:00.000Z"));
     const readerOne = await store.read();
     const readerTwo = await store.read();
-    const firstLedger = ledger("2026-08-12T12:05:00.000Z");
+    const firstLedger = appendDraft(readerOne!.ledger, "2026-08-12T12:05:00.000Z", "first writer");
     await store.compareAndSwap({ expectedRevision: readerOne!.revision, nextLedger: firstLedger });
-    const staleLedger = ledger("2026-08-12T12:10:00.000Z");
+    const staleLedger = appendDraft(readerTwo!.ledger, "2026-08-12T12:10:00.000Z", "stale writer");
     const staleBefore = JSON.stringify(staleLedger);
     const authoritativeBefore = await store.read();
 
@@ -49,5 +73,33 @@ describe("InMemoryRecipeRevisionStore", () => {
 
     expect(await store.read()).toEqual(authoritativeBefore);
     expect(JSON.stringify(staleLedger)).toBe(staleBefore);
+  });
+
+  test("rejects deletion of an existing append-only record without mutation", async () => {
+    const store = new InMemoryRecipeRevisionStore(ledger("2026-08-12T12:00:00.000Z"));
+    const before = await store.read();
+    const next = structuredClone(before!.ledger);
+    next.generatedAt = "2026-08-12T12:05:00.000Z";
+    next.records.shift();
+
+    await expect(store.compareAndSwap({
+      expectedRevision: before!.revision,
+      nextLedger: next,
+    })).rejects.toThrow("INVALID_RECIPE_REVISION_LEDGER_TRANSITION");
+    expect(await store.read()).toEqual(before);
+  });
+
+  test("rejects rewriting an approved snapshot without mutation", async () => {
+    const store = new InMemoryRecipeRevisionStore(ledger("2026-08-12T12:00:00.000Z"));
+    const before = await store.read();
+    const next = structuredClone(before!.ledger);
+    next.generatedAt = "2026-08-12T12:05:00.000Z";
+    next.records[0]!.snapshot.name = "mutated approved snapshot";
+
+    await expect(store.compareAndSwap({
+      expectedRevision: before!.revision,
+      nextLedger: next,
+    })).rejects.toThrow("INVALID_RECIPE_REVISION_LEDGER_TRANSITION");
+    expect(await store.read()).toEqual(before);
   });
 });

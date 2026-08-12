@@ -1,13 +1,13 @@
 import type { CookbookV6Document } from "../../domain/cookbookV6/types.ts";
 import {
   analyzeIngredientReplacement,
-  createHistoricalReplacementApprovalMaster,
   createReplacementDrafts,
+  materializeHistoricalReplacementRevisionLedger,
 } from "../../domain/ingredients/ingredientReplacement.ts";
 import {
   appendRecipeRevisionBatch,
-  materializeCurrentRevisionLedger,
   parseRecipeRevisionLedger,
+  type RecipeRevisionLedger,
 } from "../../domain/ingredients/recipeRevisionLedger.ts";
 import type { IngredientMasterSnapshot } from "../../domain/ingredients/types.ts";
 import type { RecipeRevisionStore } from "./RecipeRevisionStore.ts";
@@ -46,6 +46,33 @@ function stale(): never {
   throw new Error("STALE_REPLACEMENT_TRANSACTION");
 }
 
+export class RecipeRevisionReconciliationRequiredError extends Error {
+  readonly code = "RECIPE_REVISION_RECONCILIATION_REQUIRED";
+
+  constructor() {
+    super("RECIPE_REVISION_RECONCILIATION_REQUIRED");
+    this.name = "RecipeRevisionReconciliationRequiredError";
+  }
+}
+
+function requireBaselineCompatibility(
+  persisted: RecipeRevisionLedger,
+  baseline: RecipeRevisionLedger,
+): void {
+  const nextBaselineByRecipe = new Map(
+    baseline.records
+      .filter(({ reason }) => reason === "current-v6-baseline")
+      .map((record) => [record.recipeId, record]),
+  );
+  for (const existing of persisted.records) {
+    if (existing.reason !== "current-v6-baseline") continue;
+    const next = nextBaselineByRecipe.get(existing.recipeId);
+    if (next === undefined || next.revisionId !== existing.revisionId) {
+      throw new RecipeRevisionReconciliationRequiredError();
+    }
+  }
+}
+
 export async function executeIngredientReplacement(
   input: IngredientReplacementTransactionInput,
   stores: IngredientReplacementTransactionStores,
@@ -77,16 +104,15 @@ export async function executeIngredientReplacement(
     throw new Error("REPLACEMENT_CONVERSION_EVIDENCE_REQUIRED");
   }
 
-  const baseline = materializeCurrentRevisionLedger(
+  const baseline = materializeHistoricalReplacementRevisionLedger(
     cookbook.document,
-    createHistoricalReplacementApprovalMaster(
-      ingredientMaster.snapshot,
-      input.oldSpecificationId,
-    ),
+    ingredientMaster.snapshot,
+    input.oldSpecificationId,
     cookbook.revision,
     input.createdAt,
   );
   const persisted = storedLedger?.ledger ?? baseline;
+  if (storedLedger !== null) requireBaselineCompatibility(persisted, baseline);
   const existingIds = new Set(persisted.records.map(({ revisionId }) => revisionId));
   const missingBaselines = baseline.records.filter(({ revisionId }) => !existingIds.has(revisionId));
   const draftSource = parseRecipeRevisionLedger({

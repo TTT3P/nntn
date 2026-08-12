@@ -4,6 +4,7 @@ import { evaluateRecipeApproval } from "../cookbookV6/recipeApproval.ts";
 import type { CookbookV6Document, CookbookV6Recipe } from "../cookbookV6/types.ts";
 import {
   isConfirmedRecipeReviewState,
+  materializeCurrentRevisionLedger,
   parseRecipeRevisionLedger,
   type RecipeRevisionLedger,
   type RecipeRevisionRecord,
@@ -69,22 +70,65 @@ function compatibility(
   return "missing-conversion-evidence";
 }
 
-export function createHistoricalReplacementApprovalMaster(
+function isHistoricalOldSpecificationLine(
+  line: CookbookV6Recipe["ingredients"][number],
+  oldSpecificationId: string,
+): boolean {
+  return line.active &&
+    line.kind === "ingredient" &&
+    line.componentRecipeId === null &&
+    line.ingredientSpecificationId === oldSpecificationId;
+}
+
+function evaluateHistoricalReplacementApproval(
+  recipe: CookbookV6Recipe,
   master: IngredientMasterSnapshot,
   oldSpecificationId: string,
-): IngredientMasterSnapshot {
+): boolean {
   const oldSpecification = master.specifications.find(({ specificationId }) =>
     specificationId === oldSpecificationId);
   if (oldSpecification === undefined) throw new Error("OLD_INGREDIENT_SPECIFICATION_NOT_FOUND");
-  if (oldSpecification.approvalState !== "approved") return master;
-  const clone = structuredClone(master);
-  const historical = clone.specifications.find(({ specificationId }) =>
-    specificationId === oldSpecificationId)!;
-  historical.status = "active";
-  const ingredient = clone.ingredients.find(({ ingredientId }) =>
-    ingredientId === historical.ingredientId);
-  if (ingredient !== undefined) ingredient.status = "active";
-  return clone;
+  const historicalLines = recipe.ingredients.filter((line) =>
+    isHistoricalOldSpecificationLine(line, oldSpecificationId));
+  if (historicalLines.length > 0 && oldSpecification.approvalState !== "approved") return false;
+
+  const approvalCandidate = structuredClone(recipe);
+  for (const line of approvalCandidate.ingredients) {
+    if (isHistoricalOldSpecificationLine(line, oldSpecificationId)) line.active = false;
+  }
+  return evaluateRecipeApproval(approvalCandidate, master).approvable;
+}
+
+export function materializeHistoricalReplacementRevisionLedger(
+  document: CookbookV6Document,
+  master: IngredientMasterSnapshot,
+  oldSpecificationId: string,
+  cookbookBaseSha256: string,
+  createdAt: string,
+): RecipeRevisionLedger {
+  const evaluationDocument = structuredClone(document);
+  for (const recipe of evaluationDocument.recipes) {
+    for (const line of recipe.ingredients) {
+      if (isHistoricalOldSpecificationLine(line, oldSpecificationId)) line.active = false;
+    }
+  }
+  const ledger = materializeCurrentRevisionLedger(
+    evaluationDocument,
+    master,
+    cookbookBaseSha256,
+    createdAt,
+  );
+  const originals = new Map(document.recipes.map((recipe) => [recipe.recipeId, recipe]));
+  for (const record of ledger.records) {
+    const original = originals.get(record.recipeId);
+    if (original === undefined) throw new Error("RECIPE_REVISION_BASELINE_MISMATCH");
+    record.snapshot = structuredClone(original);
+    record.status = isConfirmedRecipeReviewState(original.reviewState) &&
+        evaluateHistoricalReplacementApproval(original, master, oldSpecificationId)
+      ? "approved"
+      : "draft";
+  }
+  return parseRecipeRevisionLedger(ledger);
 }
 
 export function analyzeIngredientReplacement(
@@ -94,7 +138,6 @@ export function analyzeIngredientReplacement(
   newSpecificationId: string,
 ): IngredientReplacementImpact {
   if (oldSpecificationId === newSpecificationId) throw new Error("REPLACEMENT_SPECIFICATIONS_MUST_DIFFER");
-  const approvalMaster = createHistoricalReplacementApprovalMaster(master, oldSpecificationId);
   const newSpecification = findSelectableSpecification(master, newSpecificationId);
   if (newSpecification === null) throw new Error("NEW_INGREDIENT_SPECIFICATION_NOT_SELECTABLE");
 
@@ -102,7 +145,7 @@ export function analyzeIngredientReplacement(
     if (
       !recipe.active ||
       !isConfirmedRecipeReviewState(recipe.reviewState) ||
-      !evaluateRecipeApproval(recipe, approvalMaster).approvable
+      !evaluateHistoricalReplacementApproval(recipe, master, oldSpecificationId)
     ) return [];
     return recipe.ingredients.flatMap((line): IngredientReplacementImpactLine[] => {
       if (

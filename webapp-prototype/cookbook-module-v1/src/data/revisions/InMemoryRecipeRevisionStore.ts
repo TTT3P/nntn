@@ -1,4 +1,7 @@
-import { parseRecipeRevisionLedger } from "../../domain/ingredients/recipeRevisionLedger.ts";
+import {
+  parseRecipeRevisionLedger,
+  validateRecipeRevisionLedgerTransition,
+} from "../../domain/ingredients/recipeRevisionLedger.ts";
 import type { RecipeRevisionLedger } from "../../domain/ingredients/recipeRevisionLedger.ts";
 import type { RecipeRevisionStore } from "./RecipeRevisionStore.ts";
 
@@ -27,7 +30,7 @@ export class InMemoryRecipeRevisionStore implements RecipeRevisionStore {
     if (input.expectedRevision !== currentRevision) {
       throw new Error("STALE_RECIPE_REVISION_LEDGER");
     }
-    const next = parseRecipeRevisionLedger(input.nextLedger);
+    const next = validateRecipeRevisionLedgerTransition(this.#ledger, input.nextLedger);
     this.#revisionNumber += 1;
     this.#ledger = next;
     return { revision: this.revision() };
