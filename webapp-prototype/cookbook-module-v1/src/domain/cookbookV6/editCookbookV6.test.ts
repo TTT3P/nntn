@@ -349,4 +349,30 @@ describe("applyCookbookV6Edits", () => {
       componentRecipeId: null,
     });
   });
+
+  test("rejects adding a direct ingredient line that references a component recipe", () => {
+    expect(() => applyCookbookV6Edits(makeDocument(), [{
+      type: "ingredient-add",
+      recipeId: "RCP-026",
+      afterLineId: null,
+      line: {
+        ...makeLine("invalid-direct", "น้ำซุป"),
+        componentRecipeId: "RCP-002",
+      },
+    }])).toThrow("INVALID_COOKBOOK_DOCUMENT");
+  });
+
+  test("rejects adding a prepared recipe line that selects an ingredient specification", () => {
+    expect(() => applyCookbookV6Edits(makeDocument(), [{
+      type: "ingredient-add",
+      recipeId: "RCP-026",
+      afterLineId: null,
+      line: {
+        ...makeLine("invalid-component", "น้ำซุป"),
+        kind: "prepared_recipe",
+        ingredientSpecificationId: "spec-broth",
+        componentRecipeId: "RCP-002",
+      },
+    }])).toThrow("INVALID_COOKBOOK_DOCUMENT");
+  });
 });

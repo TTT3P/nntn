@@ -60,7 +60,7 @@ function parseIngredient(value: unknown): CookbookV6IngredientLine {
   if (!isRecord(value)) invalid();
   const kind = value.kind;
   if (kind !== "ingredient" && kind !== "prepared_recipe") invalid();
-  return {
+  const line: CookbookV6IngredientLine = {
     lineId: meaningfulString(value.lineId),
     name: meaningfulString(value.name),
     kind,
@@ -76,6 +76,9 @@ function parseIngredient(value: unknown): CookbookV6IngredientLine {
     selectedSource: nullableString(value.selectedSource ?? null),
     active: booleanValue(value.active),
   };
+  if (line.kind === "ingredient" && line.componentRecipeId !== null) invalid();
+  if (line.kind === "prepared_recipe" && line.ingredientSpecificationId !== null) invalid();
+  return line;
 }
 
 function parseMethodStep(value: unknown): CookbookV6MethodStep {

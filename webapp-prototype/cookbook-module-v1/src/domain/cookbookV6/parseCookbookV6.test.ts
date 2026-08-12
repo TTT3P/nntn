@@ -94,4 +94,23 @@ describe("parseCookbookV6", () => {
 
     expect(parseCookbookV6(legacy).recipes[0]!.ingredients[0]!.ingredientSpecificationId).toBeNull();
   });
+
+  test("rejects a direct ingredient line that also references a component recipe", () => {
+    const invalid = structuredClone(validDocument);
+    Object.assign(invalid.recipes[0]!.ingredients[0]!, {
+      componentRecipeId: "RCP-026",
+    });
+
+    expect(() => parseCookbookV6(invalid)).toThrow("INVALID_COOKBOOK_DOCUMENT");
+  });
+
+  test("rejects a prepared recipe line that also selects an ingredient specification", () => {
+    const invalid = structuredClone(validDocument);
+    Object.assign(invalid.recipes[0]!.ingredients[0]!, {
+      kind: "prepared_recipe",
+      ingredientSpecificationId: "spec-egg-size-2",
+    });
+
+    expect(() => parseCookbookV6(invalid)).toThrow("INVALID_COOKBOOK_DOCUMENT");
+  });
 });
