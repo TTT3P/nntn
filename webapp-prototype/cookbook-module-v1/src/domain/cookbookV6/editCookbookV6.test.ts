@@ -65,6 +65,7 @@ function makeLine(lineId: string, name: string, amountText = "", unitText = ""):
     unitText,
     sourceDisplayText: unitText === "" ? amountText : `${amountText} ${unitText}`,
     ingredientId: null,
+    ingredientSpecificationId: null,
     componentRecipeId: null,
     servingNote: "",
     costBasisText: "",
@@ -276,5 +277,76 @@ describe("applyCookbookV6Edits", () => {
     expect(() => applyCookbookV6Edits(makeDocument(), [
       { type: "ingredient-add", recipeId: "RCP-026", afterLineId: null, line: makeLine("egg", "ไข่เพิ่ม") },
     ])).toThrow("DUPLICATE_INGREDIENT_LINE");
+  });
+
+  test("selects one ingredient specification and snapshots its kitchen label", () => {
+    const original = makeDocument();
+    original.recipes[0]!.ingredients[0]!.ingredientId = 999;
+
+    const edited = applyCookbookV6Edits(original, [{
+      type: "ingredient-specification-select",
+      recipeId: "RCP-026",
+      lineId: "egg",
+      specificationId: "spec-egg-size-2",
+      displayLabel: "ไข่ไก่ เบอร์ 2",
+    }]);
+
+    expect(edited.recipes[0]!.ingredients[0]).toMatchObject({
+      kind: "ingredient",
+      name: "ไข่ไก่ เบอร์ 2",
+      ingredientId: null,
+      ingredientSpecificationId: "spec-egg-size-2",
+      componentRecipeId: null,
+    });
+    expect(original.recipes[0]!.ingredients[0]).toMatchObject({
+      name: "ไข่ไก่",
+      ingredientId: 999,
+      ingredientSpecificationId: null,
+    });
+  });
+
+  test("rejects ingredient specification selection on a component line", () => {
+    const componentDocument = makeDocument();
+    componentDocument.recipes[0]!.ingredients[0] = {
+      ...makeLine("egg", "น้ำซุป", "100", "ml"),
+      kind: "prepared_recipe",
+      componentRecipeId: "RCP-002",
+    };
+
+    expect(() => applyCookbookV6Edits(componentDocument, [{
+      type: "ingredient-specification-select",
+      recipeId: "RCP-026",
+      lineId: "egg",
+      specificationId: "spec-broth",
+      displayLabel: "น้ำซุปเนื้อ",
+    }])).toThrow("INVALID_INGREDIENT_IDENTITY_STATE");
+  });
+
+  test("clears the opposite identity when changing line kind without inventing a specification", () => {
+    const directDocument = makeDocument();
+    directDocument.recipes[0]!.ingredients[0]!.ingredientSpecificationId = "spec-egg-size-2";
+    const component = applyCookbookV6Edits(directDocument, [{
+      type: "ingredient-update",
+      recipeId: "RCP-026",
+      lineId: "egg",
+      patch: { kind: "prepared_recipe", componentRecipeId: "RCP-002" },
+    }]);
+    expect(component.recipes[0]!.ingredients[0]).toMatchObject({
+      kind: "prepared_recipe",
+      ingredientSpecificationId: null,
+      componentRecipeId: "RCP-002",
+    });
+
+    const direct = applyCookbookV6Edits(component, [{
+      type: "ingredient-update",
+      recipeId: "RCP-026",
+      lineId: "egg",
+      patch: { kind: "ingredient" },
+    }]);
+    expect(direct.recipes[0]!.ingredients[0]).toMatchObject({
+      kind: "ingredient",
+      ingredientSpecificationId: null,
+      componentRecipeId: null,
+    });
   });
 });

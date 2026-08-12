@@ -25,6 +25,7 @@ export type CookbookV6Edit =
   | { type: "recipe-primary-work-stage-update"; recipeId: string; stage: CookbookV6Stage }
   | { type: "ingredient-add"; recipeId: string; afterLineId: string | null; line: CookbookV6IngredientLine; workStages?: CookbookV6Stage[] }
   | { type: "ingredient-update"; recipeId: string; lineId: string; patch: IngredientEditablePatch }
+  | { type: "ingredient-specification-select"; recipeId: string; lineId: string; specificationId: string; displayLabel: string }
   | { type: "ingredient-rename"; recipeId: string; lineId: string; name: string }
   | { type: "ingredient-move"; recipeId: string; lineId: string; toIndex: number }
   | { type: "ingredient-work-stages-update"; recipeId: string; lineId: string; stages: CookbookV6Stage[] }
@@ -158,9 +159,24 @@ function applyEdit(document: CookbookV6Document, edit: CookbookV6Edit): void {
     case "ingredient-update": {
       const line = lineFor(recipe, edit.lineId);
       Object.assign(line, edit.patch);
+      if (line.kind === "prepared_recipe") {
+        line.ingredientSpecificationId = null;
+      } else {
+        line.componentRecipeId = null;
+      }
       if (edit.patch.amountText !== undefined || edit.patch.unitText !== undefined) {
         line.sourceDisplayText = quantityText(line);
       }
+      return;
+    }
+    case "ingredient-specification-select": {
+      const line = lineFor(recipe, edit.lineId);
+      if (line.kind !== "ingredient" || line.componentRecipeId !== null) {
+        fail("INVALID_INGREDIENT_IDENTITY_STATE");
+      }
+      line.ingredientSpecificationId = edit.specificationId;
+      line.name = edit.displayLabel;
+      line.ingredientId = null;
       return;
     }
     case "ingredient-rename":

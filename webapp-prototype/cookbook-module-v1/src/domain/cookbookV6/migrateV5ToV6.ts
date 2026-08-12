@@ -105,6 +105,7 @@ function migrateItem(
     unitText: quantity.unitText,
     sourceDisplayText,
     ingredientId: null,
+    ingredientSpecificationId: null,
     componentRecipeId: componentRecipeId ?? null,
     servingNote: nullableText(item.serving_note),
     costBasisText: nullableText(item.cost_basis_text),

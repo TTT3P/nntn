@@ -29,6 +29,7 @@ const validDocument = {
       unitText: "ฟอง",
       sourceDisplayText: "2 ฟอง",
       ingredientId: null,
+      ingredientSpecificationId: null,
       componentRecipeId: null,
       servingNote: "",
       costBasisText: "",
@@ -73,5 +74,24 @@ describe("parseCookbookV6", () => {
     const duplicateLine = structuredClone(validDocument);
     duplicateLine.recipes[0]!.ingredients.push(structuredClone(duplicateLine.recipes[0]!.ingredients[0]!));
     expect(() => parseCookbookV6(duplicateLine)).toThrow("INVALID_COOKBOOK_DOCUMENT");
+  });
+
+  test("parses and preserves a selected ingredient specification", () => {
+    const selected = structuredClone(validDocument);
+    Object.assign(selected.recipes[0]!.ingredients[0]!, {
+      ingredientSpecificationId: "spec-egg-size-2",
+    });
+
+    expect(parseCookbookV6(selected).recipes[0]!.ingredients[0]!.ingredientSpecificationId)
+      .toBe("spec-egg-size-2");
+  });
+
+  test("treats a pre-field V6 draft as unlinked without inventing an identity", () => {
+    const legacy = structuredClone(validDocument) as unknown as {
+      recipes: Array<{ ingredients: Array<Record<string, unknown>> }>;
+    };
+    delete legacy.recipes[0]!.ingredients[0]!.ingredientSpecificationId;
+
+    expect(parseCookbookV6(legacy).recipes[0]!.ingredients[0]!.ingredientSpecificationId).toBeNull();
   });
 });

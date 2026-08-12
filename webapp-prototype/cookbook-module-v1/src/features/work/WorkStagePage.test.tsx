@@ -99,7 +99,7 @@ function v6WorkDocument(): CookbookV6Document {
         yieldText: "", operationalNotes: [], methodDecisionNote: "",
         ingredients: [{
           lineId: "dep-line", name: "น้ำ", kind: "ingredient", amountText: "10", unitText: "กรัม",
-          sourceDisplayText: "10 กรัม", ingredientId: null, componentRecipeId: null, servingNote: "",
+          sourceDisplayText: "10 กรัม", ingredientId: null, ingredientSpecificationId: null, componentRecipeId: null, servingNote: "",
           costBasisText: "ห้ามแสดงต้นทุนลับ", decisionStatus: "confirmed", selectedSource: null, active: true,
         }],
         methodSteps: [{ stepId: "dep-step", stage: "prep", instruction: "ผสมซอส", order: 1 }],
@@ -113,12 +113,12 @@ function v6WorkDocument(): CookbookV6Document {
         ingredients: [
           {
             lineId: "rice", name: "ข้าวสุก", kind: "ingredient", amountText: "199", unitText: "กรัม",
-            sourceDisplayText: "199 กรัม", ingredientId: null, componentRecipeId: null, servingNote: "ตัก 199 กรัม",
+            sourceDisplayText: "199 กรัม", ingredientId: null, ingredientSpecificationId: null, componentRecipeId: null, servingNote: "ตัก 199 กรัม",
             costBasisText: "ห้ามแสดงต้นทุนลับ", decisionStatus: "confirmed", selectedSource: null, active: true,
           },
           {
             lineId: "removed-dep", name: "ซอสเตรียม", kind: "prepared_recipe", amountText: "1", unitText: "ชุด",
-            sourceDisplayText: "1 ชุด", ingredientId: null, componentRecipeId: "SRCP-001", servingNote: "",
+            sourceDisplayText: "1 ชุด", ingredientId: null, ingredientSpecificationId: null, componentRecipeId: "SRCP-001", servingNote: "",
             costBasisText: "", decisionStatus: "removed_by_editor", selectedSource: null, active: false,
           },
         ],

@@ -154,6 +154,7 @@ function buildEdits(original: CookbookV6Recipe, draft: RecipeDraft): CookbookV6E
           unitText,
           sourceDisplayText: unitText === "" ? line.amountText : `${line.amountText} ${unitText}`,
           ingredientId: line.ingredientId,
+          ingredientSpecificationId: line.ingredientSpecificationId,
           componentRecipeId: line.componentRecipeId,
           servingNote: line.servingNote,
           costBasisText: "",
@@ -423,7 +424,7 @@ export function RecipeEditor() {
           ...current,
           ingredients: [...current.ingredients, {
             lineId: nextId("ingredient"), name: "", kind: "ingredient", amountText: "", unitText: "", sourceDisplayText: "",
-            ingredientId: null, componentRecipeId: null, servingNote: "", costBasisText: "", decisionStatus: "", selectedSource: null,
+            ingredientId: null, ingredientSpecificationId: null, componentRecipeId: null, servingNote: "", costBasisText: "", decisionStatus: "", selectedSource: null,
             active: true, removed: false, unitSelection: "", customUnit: "", workStages: defaultIngredientWorkStages(current),
           }],
         }))}>เพิ่มวัตถุดิบ</button></div>

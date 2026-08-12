@@ -29,6 +29,7 @@ function recipe(workDocuments: CookbookV6Recipe["workDocuments"]): CookbookV6Rec
       unitText: "กรัม",
       sourceDisplayText: "500 กรัม",
       ingredientId: null,
+      ingredientSpecificationId: null,
       componentRecipeId: null,
       servingNote: "",
       costBasisText: "",

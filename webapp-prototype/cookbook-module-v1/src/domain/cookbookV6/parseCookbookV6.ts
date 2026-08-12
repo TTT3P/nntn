@@ -68,6 +68,7 @@ function parseIngredient(value: unknown): CookbookV6IngredientLine {
     unitText: stringValue(value.unitText),
     sourceDisplayText: stringValue(value.sourceDisplayText),
     ingredientId: identity(value.ingredientId),
+    ingredientSpecificationId: nullableString(value.ingredientSpecificationId ?? null),
     componentRecipeId: nullableString(value.componentRecipeId),
     servingNote: stringValue(value.servingNote),
     costBasisText: stringValue(value.costBasisText ?? ""),

@@ -185,7 +185,7 @@ function v6PrintDocument(): CookbookV6Document {
       yieldText: "", operationalNotes: [], methodDecisionNote: "",
       ingredients: [{
         lineId: "rice", name: "ข้าวสุก", kind: "ingredient", amountText: "199", unitText: "กรัม",
-        sourceDisplayText: "199 กรัม", ingredientId: null, componentRecipeId: null, servingNote: "ตัก 199 กรัม",
+        sourceDisplayText: "199 กรัม", ingredientId: null, ingredientSpecificationId: null, componentRecipeId: null, servingNote: "ตัก 199 กรัม",
         costBasisText: "ห้ามแสดงต้นทุนลับ", decisionStatus: "confirmed", selectedSource: null, active: true,
       }],
       methodSteps: [{ stepId: "service-step", stage: "service", instruction: "จัดจาน", order: 1 }],

@@ -11,6 +11,7 @@ export interface CookbookV6IngredientLine {
   unitText: string;
   sourceDisplayText: string;
   ingredientId: RecipeIdentity | null;
+  ingredientSpecificationId: string | null;
   componentRecipeId: string | null;
   servingNote: string;
   costBasisText: string;

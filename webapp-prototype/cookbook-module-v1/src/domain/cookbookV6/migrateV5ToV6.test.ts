@@ -46,6 +46,7 @@ describe("V5 to V6 migration", () => {
     for (const recipe of document.recipes) {
       for (const line of recipe.ingredients) {
         expect(formatV6Quantity(line)).toBe(line.sourceDisplayText);
+        expect(line.ingredientSpecificationId).toBeNull();
       }
     }
 
