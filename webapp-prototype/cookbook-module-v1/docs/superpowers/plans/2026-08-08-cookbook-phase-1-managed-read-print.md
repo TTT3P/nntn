@@ -4,9 +4,9 @@
 
 **Goal:** ย้าย Cookbook จาก local filesystem pilot ไปยัง managed document gateway ที่ TINE แก้ได้คนเดียว และเปิด kitchen view สำหรับอ่าน/พิมพ์โดยไม่มี write path พร้อมพิสูจน์ความครบของสูตร มือถือ และ A5 จากเครื่องพิมพ์จริง
 
-**Architecture:** ใช้ portable `KitchenSotGateway` เป็น deep module กลางและมี `KitchenSotDocumentStore` seam สำหรับ filesystem กับ managed store. แผนนี้ใช้ Cloudflare Workers + Static Assets + D1 และ Access email one-time PIN สำหรับ owner เป็น concrete planning baseline ที่ TINE ต้อง ratify ก่อน execution; kitchen-device session ยังรอ D13. Owner surface และ kitchen view surface เป็น fixed deployment capabilities ไม่ใช่ role model: owner ใช้ GET/PUT; kitchen ใช้ GET เท่านั้นและ backend ปฏิเสธ PUT
+**Architecture:** ใช้ portable `KitchenSotGateway` เป็น deep module กลางและมี `KitchenSotDocumentStore` seam สำหรับ filesystem กับ managed store. แผนนี้ใช้ private GitHub repository + dedicated Vercel project/domain, Vercel Functions และ Private Blob. Owner surface และ kitchen view surface เป็น fixed deployment capabilities ไม่ใช่ role model: owner ใช้ GET/PUT; kitchen ใช้ GET เท่านั้นและ backend ปฏิเสธ PUT. Session ของโน้ตบุ๊กครัวยังรอ D13
 
-**Tech Stack:** React 19, TypeScript 6, Vite 8, Vitest 4, Playwright 1.62, Cloudflare Workers Static Assets, D1, Cloudflare Access email one-time PIN for owner, D13-approved kitchen-device access, SHA-256, Google Chrome, physical A5 printer
+**Tech Stack:** React 19, TypeScript 6, Vite 8, Vitest 4, Playwright 1.62, private GitHub repository, Vercel static deployment, Vercel Functions, Vercel Private Blob, Vercel Authentication for the single TINE project member where plan/tier permits, D13-approved kitchen-notebook access, SHA-256, iPhone 15 Pro Max, notebook browser, physical A5 printer
 
 ## Global Constraints
 
@@ -16,8 +16,8 @@
 - project, domain, repository, pipeline, credentials และ data store ต้องแยกจาก Stock V1/V2 โดยเด็ดขาด
 - ห้ามแตะ Stock V1/V2, production Supabase เดิม, auth เดิม, production data, deployment เดิม, MAW หรือ CROO
 - V4 ต้องเก็บ exact bytes และ frozen SHA `09e5d64dc54fcd2103769088310d9028fe8317b11243c70341574465ed246f1d`; runtime ไม่มี V4 write/delete operation
-- real V5 baseline ตอนเขียนแผนคือ `2a715ce11bbc9cc58ce46bd89afc2b2d01dfaa7d91d92ced52beb9b605a7ce05`; test ทุกชุดต้องใช้ isolated copy/store และห้าม mutate real V5
-- V5 คง whole-document optimistic concurrency ด้วย `If-Match` + `base_sha256` + atomic compare-and-swap จนกว่า D8 จะถูกแก้ ADR
+- real V5 baseline ก่อนเพิ่ม RCP-026 คือ `2a715ce11bbc9cc58ce46bd89afc2b2d01dfaa7d91d92ced52beb9b605a7ce05`; owner-approved append ได้ current SHA `9da9f445d7757990af873eb89a47e103399cf5d81428423d02f4281d8ae637e7`. migration rehearsal ต้องยืนยัน SHA นี้หรือ SHA ที่ TINE บันทึกต่อจาก Recipe Studio อย่างชัดเจน. test ทุกชุดต้องใช้ isolated copy/store และห้าม mutate real V5
+- V5 คง whole-document optimistic concurrency ด้วย `If-Match` + `base_sha256` + Blob ETag `ifMatch`; D8 รับ contract นี้แล้วสำหรับ TINE editor คนเดียว
 - Production configuration ต้อง fail closed; ห้าม fallback ไป fixture/session-only โดยเงียบ
 - Kitchen surface ต้องไม่มี Recipe Studio route และ `PUT /__cookbook/v5-draft` ต้อง fail ที่ backend ไม่ใช่แค่ซ่อนปุ่ม
 - ห้ามใช้ provider default session lifetime เป็น D13; ต้องบันทึกตัวเลข lifetime, renewal mechanism และผู้รับผิดชอบให้ชัด
@@ -26,32 +26,32 @@
 - ก่อน implementation ให้ใช้ `superpowers:using-git-worktrees` เพื่อสร้าง isolated worktree ใน dedicated Cookbook repository
 - dependent gates รัน sequential และหยุดที่ failure แรก
 
-## Planning Baseline That Requires TINE Ratification
+## Accepted Planning Baseline and Remaining Gate
 
-แผนนี้ไม่อนุมัติ provider หรือ deployment เอง. ก่อน Task 2 ต้องแก้ ADR ให้บันทึกคำตอบจริงต่อไปนี้:
+แผนนี้ไม่อนุมัติการสร้าง resource หรือ deployment เอง. D8–D10 และ device class ของ D12 ได้รับคำตอบแล้ว; D13 และ exact notebook/printer inventory ยังต้องปิดก่อน kitchen GO:
 
 | Decision | Recommended Phase-1 value used by this plan | Stop condition |
 |---|---|---|
 | D8 concurrency | คง whole-document stale guard; TINE เป็น editor คนเดียว; ไม่มี merge | ถ้า TINE ต้องการ merge ให้หยุดและออกแบบ Phase 1 ใหม่ |
-| D9 ownership/provider | Cloudflare account/domain/secrets/backup owned by TINE; dedicated `nntn-cookbook` project/repository | ห้ามสร้าง resource ถ้ายังไม่มี named owner และ explicit approval |
+| D9 ownership/provider | private GitHub repository + dedicated Vercel project/domain/Functions/Private Blob owned by TINE; แยกจาก Stock | ห้ามสร้าง resource จนมี explicit resource/deploy approval |
 | D10 outage | fail closed พร้อมข้อความภาษาไทย; ใช้ A5 printed set ล่าสุดเป็น operational fallback; ไม่มี offline editing/cache ใน Phase 1 | ถ้าต้องการ offline cache ให้ทำ design แยกก่อน |
-| D12 devices | owner desktop Chrome + อุปกรณ์ครัวจริงอย่างน้อย 1 เครื่อง + เครื่องพิมพ์จริง 1 เครื่อง; บันทึกรุ่น/OS/browser/printer driver ก่อน test | ห้ามประกาศ GO ถ้ายังไม่มี inventory และ physical print evidence |
-| D13 kitchen session | ไม่มี default: TINE ต้องเลือก session lifetime เป็นตัวเลขและ renewal path ที่ทำงานได้เมื่อ TINE ไม่อยู่ เช่น device-bound credential/service token หรือวิธีอื่นที่ตรวจสอบได้ | ห้าม configure kitchen Access หรือประกาศ GO จน D13 ถูกบันทึกใน ADR |
-| Phase-1 access | Cloudflare Access email one-time PIN สำหรับ owner TINE; kitchen ใช้ D13-approved managed device session; ไม่มี anonymous internet read | ถ้าต้องการ anonymous หรือ staff login ให้แก้ ADR ก่อน |
+| D12 devices | owner = iPhone 15 Pro Max; kitchen = โน้ตบุ๊กที่ร้านมีอยู่; ไม่มี tablet scope. บันทึก exact OS/browser/printer driver ก่อน test | ห้ามประกาศ GO ถ้ายังไม่มี inventory ที่เหลือและ physical print evidence |
+| D13 kitchen session | ไม่มี default: TINE ต้องเลือก session lifetime เป็นตัวเลขและ renewal path ที่ทำงานได้เมื่อ TINE ไม่อยู่ | ห้าม configure kitchen access หรือประกาศ kitchen GO จน D13 ถูกบันทึกใน ADR |
+| Phase-1 access | owner TINE คนเดียวผ่าน protected owner deployment; kitchen notebook ใช้ D13-approved read-only session; ไม่มี anonymous internet read | ก่อนสร้าง resource ต้องยืนยัน Vercel plan/protection รองรับ production hostname ที่เลือก; ห้ามถือ account OTP เป็น kitchen auth |
 
 ## Definition of Phase-1 Complete
 
 Phase 1 เป็น **GO** ได้เมื่อครบทุกข้อพร้อมหลักฐาน:
 
-1. V5 มี 18 recipes, 126 items, unresolved item decision 0, provenance gap 0 และ unresolved blocker 0
-2. สูตรทั้ง 18 ให้ canonical readiness = READY; วิธีทำที่จำเป็นครบหรือมี explicit owner N/A; `yield_candidate_text` ทุกสูตรไม่ว่าง
+1. migration manifest และ V5 มี 19 recipes, 128 items (18 frozen-prefix recipes + owner-confirmed RCP-026), unresolved item decision 0, provenance gap 0 และ unresolved blocker 0
+2. สูตรทั้ง 19 ให้ canonical readiness = READY; วิธีทำที่จำเป็นครบหรือมี explicit owner N/A; `yield_candidate_text` ทุกสูตรไม่ว่าง
 3. Library, Detail, Work และ Print อ่าน managed `v5-current` เดียวกัน; origin ไม่ใช่ fixture/session-only
 4. TINE ผ่าน email one-time PIN และ save/reload Recipe Studio ได้บน owner surface
 5. Kitchen view แสดง Library/Detail/Work/Print แต่ไม่มี Recipe Studio route/nav และ PUT ถูก backend ปฏิเสธ
 6. สอง save จาก baseline เดียวกัน: request แรกผ่าน; request ที่สองได้ `409 STALE_DRAFT`; bytes แรกยัง authoritative
 7. V4 managed bytes SHA ตรง frozen SHA และไม่มี runtime write/delete route
 8. V5 import/export/restore รักษา exact bytes และ SHA; ไม่มี reorder/normalize noise
-9. Owner desktop และอุปกรณ์ครัวจริงที่ D12 ระบุใช้งานผ่าน HTTPS ได้เมื่อเครื่อง TINE ปิด
+9. iPhone 15 Pro Max และโน้ตบุ๊กครัวที่ D12 ระบุใช้งานผ่าน HTTPS ได้เมื่อเครื่อง TINE ปิด
 10. อุปกรณ์ครัวยังอ่าน/พิมพ์ได้หลังผ่าน session expiry/renewal หนึ่งรอบตาม D13 โดยไม่ให้ TINE ออก OTP, remote-login หรือมาอยู่หน้าเครื่อง
 11. A5 จากเครื่องพิมพ์จริงในร้านอ่านครบ ไม่มี clipping, blank tail หรือ app UI; A4/PDF automated gates ยังเขียว
 12. Kitchen documents ไม่แสดง `cost_basis_text`; removed dependencies ไม่กลับมา; operational facts ตรง raw source
@@ -86,16 +86,16 @@ nntn-cookbook/
     FileKitchenSotDocumentStore.ts
     cookbookSotHttpHandler.ts
     cookbookSotPlugin.ts
-  worker/
-    src/
-      index.ts
-      access.ts
-      D1KitchenSotDocumentStore.ts
-    migrations/
-      0001_cookbook_documents.sql
-    test/
-      gateway.worker.test.ts
-      surfaces.worker.test.ts
+  api/
+    cookbook/
+      [...route].ts
+  src/server/
+    access.ts
+    VercelBlobKitchenSotDocumentStore.ts
+    vercelCookbookHandler.ts
+    __tests__/
+      gateway.vercel.test.ts
+      surfaces.vercel.test.ts
   scripts/
     import-cookbook-artifacts.mjs
     export-cookbook-artifacts.mjs
@@ -105,7 +105,7 @@ nntn-cookbook/
     cookbook-managed-kitchen.spec.ts
     cookbook-draft-persistence.spec.ts
     media-print.spec.ts
-  wrangler.jsonc
+  vercel.json
 ```
 
 `KitchenSotGateway` owns business/persistence orchestration. Stores own exact-byte persistence. HTTP handlers own routes/auth/body/status. React owns presentation only
@@ -526,64 +526,57 @@ Report route matrix and request log. No role model or permission data may appear
 
 ---
 
-### Task 6: Add the Managed D1 Store and Two Fixed Worker Surfaces
+### Task 6: Add the Managed Private Blob Store and Two Fixed Vercel Function Surfaces
 
 **Files:**
-- Create: `worker/migrations/0001_cookbook_documents.sql`
-- Create: `worker/src/D1KitchenSotDocumentStore.ts`
-- Create: `worker/src/index.ts`
-- Create: `worker/src/access.ts`
-- Create: `worker/test/gateway.worker.test.ts`
-- Create: `worker/test/surfaces.worker.test.ts`
-- Create: `wrangler.jsonc`
+- Create: `api/cookbook/[...route].ts`
+- Create: `src/server/VercelBlobKitchenSotDocumentStore.ts`
+- Create: `src/server/vercelCookbookHandler.ts`
+- Create: `src/server/access.ts`
+- Create: `src/server/__tests__/gateway.vercel.test.ts`
+- Create: `src/server/__tests__/surfaces.vercel.test.ts`
+- Create: `vercel.json`
 - Modify: `package.json`
 - Modify: `package-lock.json`
 
 **Interfaces:**
 - Consumes: `KitchenSotDocumentStore`, `KitchenSotGateway`, accepted D9 provider/account, accepted D13 kitchen session and fixed surface mode
-- Produces: D1-backed compare-and-swap store; owner GET/PUT Worker; kitchen GET-only Worker
+- Produces: Private-Blob-backed compare-and-swap store; owner GET/PUT Function surface; kitchen GET-only Function surface
 
 - [ ] **Step 1: Re-check official provider docs**
 
-Before adding SDK/config, verify current official Cloudflare documentation for Workers Static Assets, D1 BLOB binding, local test pool, Access JWT validation and environment routing. Record documentation URLs and versions in `docs/PROVENANCE.md`
+Before adding SDK/config, verify current official Vercel documentation for Projects, Functions, Private Blob, `ifMatch` conditional writes, custom domains, deployment protection and authentication. Record documentation URLs and observed dates in `docs/PROVENANCE.md`. Confirm the selected plan protects the production hostname; Hobby preview protection alone is not sufficient evidence
 
-- [ ] **Step 2: Write the schema**
+- [ ] **Step 2: Define the exact blob key and metadata contract**
 
-Use an exact-byte document table:
+Use two fixed private blob keys and server-owned metadata:
 
-```sql
-CREATE TABLE cookbook_documents (
-  document_key TEXT PRIMARY KEY CHECK (document_key IN ('v4-source', 'v5-current')),
-  document_bytes BLOB NOT NULL,
-  sha256 TEXT NOT NULL CHECK (length(sha256) = 64),
-  source_sha256 TEXT NOT NULL CHECK (length(source_sha256) = 64),
-  generated_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL,
-  updated_by TEXT NOT NULL
-);
+```text
+cookbook/v4-source.json   immutable exact bytes + frozen sha256
+cookbook/v5-current.json  exact bytes + sha256 + source_sha256 + blob ETag
 ```
 
-Runtime has no migration or route that updates/deletes `v4-source`
+Runtime has no operation that overwrites/deletes `v4-source`. Do not use public blobs. Do not derive a user-controlled blob pathname
 
-- [ ] **Step 3: Write failing Worker store contract tests**
+- [ ] **Step 3: Write failing Vercel Blob store contract tests**
 
-Run Task 3's contract against local D1 and add:
+Run Task 3's contract against a fake Blob SDK boundary and add:
 
-- exact BLOB bytes round-trip;
+- exact private-blob bytes round-trip;
 - atomic first insert only when V5 absent and V4 SHA matches;
-- conditional update only when current SHA matches;
+- conditional update only when current SHA and ETag match;
 - concurrent same-base writes yield one saved and one stale;
-- V4 update/delete statement is absent from runtime adapter
+- V4 update/delete operation is absent from runtime adapter
 
 - [ ] **Step 4: Run RED**
 
 ```bash
-npx vitest run --config worker/vitest.config.ts worker/test/gateway.worker.test.ts
+npx vitest run src/server/__tests__/gateway.vercel.test.ts
 ```
 
-- [ ] **Step 5: Implement the D1 adapter**
+- [ ] **Step 5: Implement the Private Blob adapter**
 
-Use a single conditional SQL statement per first/subsequent write. Do not implement `read -> compare -> unconditional update`
+Use `@vercel/blob` private reads and `put(..., { ifMatch: currentEtag })` for subsequent writes. Keep `base_sha256` validation in the gateway. Do not implement `read -> compare -> unconditional overwrite`; map ETag mismatch to `STALE_DRAFT`
 
 - [ ] **Step 6: Write and implement surface tests**
 
@@ -595,25 +588,25 @@ kitchen: GET V4 = 200, GET V5 = 200/404, PUT V5 = 405 METHOD_NOT_ALLOWED
 unknown path/method: no datastore access
 ```
 
-Surface mode comes from trusted Worker environment binding. Do not trust request `Origin` or a browser-provided mode header
+Surface mode comes from trusted server-only Vercel environment configuration. Do not trust request `Origin`, query string or a browser-provided mode header
 
-- [ ] **Step 7: Add owner and kitchen-device Access verification**
+- [ ] **Step 7: Add owner and kitchen-notebook access verification**
 
-Owner verifies provider assertion and exact configured TINE email. Kitchen verifies only the D13-approved device credential/session and its renewal contract. Do not create users, roles or permission tables. Reject missing/invalid identity before reading data
+Owner verifies the Vercel-protected deployment assertion and exact configured TINE account/email; first confirm this protection applies to the chosen production hostname and plan. Kitchen verifies only the D13-approved notebook credential/session and renewal contract. Do not create users, roles or permission tables. Reject missing/invalid identity before reading data
 
-- [ ] **Step 8: Run Worker tests and secret scan**
+- [ ] **Step 8: Run Function tests and secret scan**
 
 ```bash
-npx vitest run --config worker/vitest.config.ts
+npx vitest run src/server/__tests__
 rg -n 'service_role|emjqulzikpxorvpaaiww|SUPABASE|stock\.' . \
   -g '!node_modules' -g '!docs/PRD.html'
 ```
 
-Expected: Worker tests pass; scan finds no active Stock/Supabase integration
+Expected: Function/store tests pass; scan finds no active Stock/Supabase integration
 
 - [ ] **Step 9: Checkpoint**
 
-Report local D1 schema hash, contract counts and surface evidence. Do not create remote D1/Worker resources without separate approval
+Report blob-key contract hash, test-double contract counts and surface evidence. Do not create remote Vercel/Blob resources without separate approval
 
 ---
 
@@ -625,17 +618,17 @@ Report local D1 schema hash, contract counts and surface evidence. Do not create
 - Modify: `src/app/App.tsx`
 - Modify: `vite.config.ts`
 - Create: `tests/cookbook-managed-owner.spec.ts`
-- Modify: `wrangler.jsonc`
+- Modify: `vercel.json`
 
 **Interfaces:**
-- Consumes: fixed Worker surface routes and runtime configuration from Task 5
+- Consumes: fixed Vercel Function surface routes and runtime configuration from Task 6
 - Produces: owner/kitchen production builds that use same-origin managed gateway and never fixture fallback
 
 - [ ] **Step 1: Write production-mode failure tests**
 
 Assert missing runtime config or unreachable managed gateway renders a blocking Thai error and does not mount fixture recipes
 
-- [ ] **Step 2: Write owner workflow E2E against local Worker+D1**
+- [ ] **Step 2: Write owner workflow E2E against local Vercel Function + fake Blob boundary**
 
 Cover load V5, edit one isolated field, save, reload, stale second page and exact persisted SHA. Never use real V5
 
@@ -677,12 +670,12 @@ Report build artifact hashes, endpoint request logs and absence of fixture fallb
 - Create: `docs/RUNBOOK-PHASE-1.md`
 
 **Interfaces:**
-- Consumes: explicit V4/V5 file paths, expected SHA values and target Worker environment
+- Consumes: explicit V4/V5 file paths, expected SHA values and target Vercel environment
 - Produces: idempotent staging seed, exact export receipt and verified restore procedure
 
 - [ ] **Step 1: Write isolated tool tests**
 
-Use temp files and local D1. Assert wrong SHA aborts before write, V4 cannot be overwritten, V5 import/export bytes are identical and restore returns the selected SHA
+Use temp files and a fake/in-memory Blob boundary. Assert wrong SHA aborts before write, V4 cannot be overwritten, V5 import/export bytes are identical and restore returns the selected SHA
 
 - [ ] **Step 2: Run RED**
 
@@ -726,8 +719,8 @@ Report isolated import/export SHA evidence. Do not point tools at real V5 until 
 
 The checker must fail with named counts for:
 
-- recipe count not 18;
-- item count not 126;
+- recipe count does not match the accepted migration manifest (current target 19);
+- item count does not match the accepted migration manifest (current target 128);
 - unresolved decision/provenance greater than 0;
 - unresolved blocker greater than 0;
 - canonical DRAFT recipe greater than 0;
@@ -767,7 +760,7 @@ npm run check:phase1-readiness -- \
   --input node_modules/.cache/phase1-evidence/v5-current.json
 ```
 
-Expected: exit 0 with `18 recipes`, `126 items`, `18 READY`, `0 unresolved decisions`, `0 unresolved blockers`, `0 missing yields`
+Expected: exit 0 with `19 recipes`, `128 items`, `19 READY`, `0 unresolved decisions`, `0 unresolved blockers`, `0 missing yields`
 
 - [ ] **Step 8: Checkpoint**
 
@@ -797,7 +790,7 @@ Import exact V4/V5 copies with the Task 8 tool. Compare downloaded bytes and SHA
 
 - [ ] **Step 3: Test the two surfaces**
 
-Owner: TINE identity may GET/PUT. Kitchen: D13-approved device session may GET; source-review route absent; PUT returns 405. Unauthenticated/expired access follows accepted D13 behavior
+Owner: TINE identity may GET/PUT. Kitchen: D13-approved notebook session may GET; source-review route absent; PUT returns 405. Unauthenticated/expired access follows accepted D13 behavior
 
 - [ ] **Step 4: Test concurrency**
 
@@ -817,7 +810,7 @@ Disable gateway access in staging. Assert app fails closed with the accepted Tha
 
 - [ ] **Step 8: Scan network boundaries**
 
-Capture browser and Worker logs. Fail if any request reaches Stock V1/V2, production Supabase, analytics, CDN media or unapproved domains
+Capture browser and Vercel Function logs. Fail if any request reaches Stock V1/V2, production Supabase, analytics, CDN media or unapproved domains
 
 - [ ] **Step 9: Checkpoint**
 
@@ -886,16 +879,16 @@ Independent verifier reviews raw logs and artifact hashes before physical device
 - Evidence outside git: `node_modules/.cache/phase1-evidence/devices/`
 
 **Interfaces:**
-- Consumes: D12 inventory, accepted D13 lifetime/renewal, staging owner/kitchen URLs and complete data
+- Consumes: D12 inventory (iPhone 15 Pro Max + existing kitchen notebook + printer), accepted D13 lifetime/renewal, staging owner/kitchen URLs and complete data
 - Produces: named-device and named-printer acceptance evidence
 
 - [ ] **Step 1: Record exact inventory**
 
-Record device make/model, OS version, Chrome version, viewport/orientation, printer make/model, driver/firmware, paper size and scaling setting. “Mobile passed” without this inventory is invalid
+Record iPhone 15 Pro Max iOS/browser/version/viewport/orientation; kitchen notebook make/model, OS/browser/version; and printer make/model, driver/firmware, paper size and scaling setting. ไม่มี tablet scope. “Mobile passed” หรือ “notebook passed” โดยไม่มี inventory นี้ใช้ไม่ได้
 
-- [ ] **Step 2: Provision the accepted kitchen-device session**
+- [ ] **Step 2: Provision the accepted kitchen-notebook session**
 
-Provision only the D13-approved device session. Staff do not receive owner credentials. Record its configured lifetime, renewal trigger, renewal owner and revocation path
+Provision only the D13-approved notebook session. Staff do not receive owner credentials. Record its configured lifetime, renewal trigger, renewal owner and revocation path
 
 - [ ] **Step 3: Prove unattended expiry and renewal**
 

@@ -257,11 +257,50 @@ function renderEditor(save = vi.fn<CookbookDocumentClient["save"]>(async (submit
   return { save };
 }
 
+test("uses one human primary work-sheet choice and keeps routing controls collapsed", async () => {
+  const user = userEvent.setup();
+  const { save } = renderEditor(undefined, "RCP-PREP-ONLY");
+
+  expect(await screen.findByRole("combobox", { name: "ชุดสูตร" })).toHaveValue("เตรียมเนื้อ");
+  expect(screen.getByText("ใช้รวมสูตรประเภทเดียวกันในคลังและศูนย์พิมพ์")).toBeVisible();
+  const primary = screen.getByRole("radiogroup", { name: "ใบงานหลักของสูตร" });
+  expect(within(primary).getByRole("radio", { name: "เตรียมล่วงหน้า" })).toBeChecked();
+  expect(screen.getByText("ทำเป็นหม้อหรือเป็นชุดก่อนเปิดขาย")).toBeVisible();
+  expect(screen.getByText("อยู่ในใบเตรียมล่วงหน้าตามสูตร")).toBeVisible();
+  expect(screen.queryByRole("group", { name: "กำหนดใบงานของวัตถุดิบ รายการ 1" })).not.toBeInTheDocument();
+  expect(save).not.toHaveBeenCalled();
+
+  await user.click(screen.getByText(/แยกบางรายการไปใบงานอื่น/u));
+  expect(screen.getByRole("group", { name: "กำหนดใบงานของวัตถุดิบ รายการ 1" })).toBeVisible();
+});
+
+test("does not guess a primary work sheet for a mixed legacy recipe", async () => {
+  renderEditor(undefined, "RCP-011");
+
+  const primary = await screen.findByRole("radiogroup", { name: "ใบงานหลักของสูตร" });
+  for (const radio of within(primary).getAllByRole("radio")) expect(radio).not.toBeChecked();
+  expect(screen.getByText("ยังไม่ได้เลือกใบงานหลัก · รายการเดิมจะไม่ถูกย้าย")).toBeVisible();
+});
+
+test("selects the first primary work sheet and saves active recipe content there", async () => {
+  const user = userEvent.setup();
+  const { save } = renderEditor(undefined, "RCP-NO-STAGE");
+
+  const primary = await screen.findByRole("radiogroup", { name: "ใบงานหลักของสูตร" });
+  await user.click(within(primary).getByRole("radio", { name: "เตรียมล่วงหน้า" }));
+  expect(screen.getByText("อยู่ในใบเตรียมล่วงหน้าตามสูตร")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "บันทึกสูตร" }));
+
+  const savedRecipe = vi.mocked(save).mock.calls[0]![0].recipes.find(({ recipeId }) => recipeId === "RCP-NO-STAGE");
+  expect(savedRecipe?.primaryWorkStage).toBe("prep");
+  expect(savedRecipe?.workDocuments.prep?.ingredientLineIds).toEqual(["unstaged-line"]);
+});
+
 test("preserves a legacy category until a standard print collection is selected", async () => {
   const user = userEvent.setup();
   renderEditor();
 
-  const category = await screen.findByRole("combobox", { name: "หมวดหมู่" });
+  const category = await screen.findByRole("combobox", { name: "ชุดสูตร" });
   expect(category).toHaveValue("หมวดเดิมจากระบบเก่า");
   expect(within(category).getByRole("option", { name: "หมวดเดิมจากระบบเก่า" })).toBeVisible();
 
@@ -270,17 +309,16 @@ test("preserves a legacy category until a standard print collection is selected"
   expect(category).toHaveValue("ซอสและน้ำจิ้ม");
 });
 
-test("shows current workstage counts and saves ingredient print membership", async () => {
+test("keeps ingredient routing available behind the advanced work-sheet section", async () => {
   const user = userEvent.setup();
   const { save } = renderEditor(undefined, "RCP-011");
 
-  expect(await screen.findByText("ใช้จัดกลุ่มสูตรในศูนย์พิมพ์ ไม่ได้กำหนดจุดงาน")).toBeVisible();
-  expect(screen.getByRole("heading", { name: "จุดงานและการพิมพ์" })).toBeVisible();
-  expect(screen.getByText("วัตถุดิบ 1 รายการ · ขั้นตอน 1 ขั้น")).toBeVisible();
+  expect(await screen.findByText("แยกไปใบเตรียมล่วงหน้า และ ปรุงหน้าเตา")).toBeVisible();
+  await user.click(screen.getByText(/แยกบางรายการไปใบงานอื่น/u));
 
-  const riceStages = screen.getByRole("group", { name: "พิมพ์วัตถุดิบนี้ในใบงาน รายการ 1" });
-  const prep = within(riceStages).getByRole("checkbox", { name: "เตรียม" });
-  const cook = within(riceStages).getByRole("checkbox", { name: "ปรุง" });
+  const riceStages = screen.getByRole("group", { name: "กำหนดใบงานของวัตถุดิบ รายการ 1" });
+  const prep = within(riceStages).getByRole("checkbox", { name: "เตรียมล่วงหน้า" });
+  const cook = within(riceStages).getByRole("checkbox", { name: "ปรุงหน้าเตา" });
   const service = within(riceStages).getByRole("checkbox", { name: "จัดเสิร์ฟ" });
   expect(prep).toBeChecked();
   expect(cook).toBeChecked();
@@ -290,9 +328,7 @@ test("shows current workstage counts and saves ingredient print membership", asy
   await user.click(cook);
   expect(within(riceStages).getByText("ยังไม่อยู่ในใบงาน — รายการนี้จะไม่ถูกพิมพ์")).toBeVisible();
   await user.click(service);
-  expect(screen.getByText("วัตถุดิบ 0 รายการ · ขั้นตอน 1 ขั้น")).toBeVisible();
-  expect(screen.getByText("วัตถุดิบ 1 รายการ · ขั้นตอน 1 ขั้น")).toBeVisible();
-  expect(screen.getByText("วัตถุดิบ 1 รายการ · ขั้นตอน 0 ขั้น")).toBeVisible();
+  expect(screen.getByText("แยกไปใบจัดเสิร์ฟ")).toBeVisible();
   await user.click(screen.getByRole("button", { name: "บันทึกสูตร" }));
 
   const savedRecipe = vi.mocked(save).mock.calls[0]![0].recipes.find(({ recipeId }) => recipeId === "RCP-011");
@@ -301,41 +337,42 @@ test("shows current workstage counts and saves ingredient print membership", asy
   expect(savedRecipe?.workDocuments.service?.ingredientLineIds).toEqual(["rice"]);
 });
 
-test("requires an explicit workstage for a new method step", async () => {
+test("requires an explicit work sheet for a new method step without a primary", async () => {
   const user = userEvent.setup();
   const { save } = renderEditor(undefined, "RCP-011");
 
-  const firstStage = await screen.findByLabelText("จุดงานของขั้นตอน ขั้นตอน 1");
+  await screen.findByRole("radiogroup", { name: "ใบงานหลักของสูตร" });
+  await user.click(screen.getByText(/แยกบางรายการไปใบงานอื่น/u));
+  const firstStage = screen.getByLabelText("ใบงานของขั้นตอน ขั้นตอน 1");
   expect(firstStage).toHaveValue("prep");
-  expect(screen.getByText("ขั้นตอนนี้จะพิมพ์ในใบงาน “เตรียม”")).toBeVisible();
+  expect(firstStage.closest(".recipe-editor__method-stage")).toHaveTextContent("แยกไปใบเตรียมล่วงหน้า");
 
   await user.click(screen.getByRole("button", { name: "เพิ่มขั้นตอน" }));
   await user.type(screen.getByLabelText("วิธีทำ ขั้นตอน 3"), "จัดใส่จาน");
-  const newStage = screen.getByLabelText("จุดงานของขั้นตอน ขั้นตอน 3");
+  const newStage = screen.getByLabelText("ใบงานของขั้นตอน ขั้นตอน 3");
   expect(newStage).toHaveValue("");
   await user.click(screen.getByRole("button", { name: "บันทึกสูตร" }));
 
-  expect(screen.getByRole("alert")).toHaveTextContent("เลือกจุดงานของขั้นตอนที่ 3");
+  expect(screen.getByRole("alert")).toHaveTextContent("เลือกใบงานของขั้นตอนที่ 3");
   expect(save).not.toHaveBeenCalled();
 
   await user.selectOptions(newStage, "service");
-  expect(screen.getByText("ขั้นตอนนี้จะพิมพ์ในใบงาน “จัดเสิร์ฟ”")).toBeVisible();
+  expect(newStage.closest(".recipe-editor__method-stage")).toHaveTextContent("แยกไปใบจัดเสิร์ฟ");
   await user.click(screen.getByRole("button", { name: "บันทึกสูตร" }));
 
   const savedRecipe = vi.mocked(save).mock.calls[0]![0].recipes.find(({ recipeId }) => recipeId === "RCP-011");
   expect(savedRecipe?.methodSteps[2]).toMatchObject({ instruction: "จัดใส่จาน", stage: "service" });
 });
 
-test("defaults a new ingredient from a pending first workstage", async () => {
+test("defaults a new ingredient from the selected primary work sheet", async () => {
   const user = userEvent.setup();
   const { save } = renderEditor(undefined, "RCP-NO-STAGE");
 
-  const existingStages = await screen.findByRole("group", { name: "พิมพ์วัตถุดิบนี้ในใบงาน รายการ 1" });
-  await user.click(within(existingStages).getByRole("checkbox", { name: "เตรียม" }));
+  const primary = await screen.findByRole("radiogroup", { name: "ใบงานหลักของสูตร" });
+  await user.click(within(primary).getByRole("radio", { name: "เตรียมล่วงหน้า" }));
   await user.click(screen.getByRole("button", { name: "เพิ่มวัตถุดิบ" }));
 
-  const newStages = screen.getByRole("group", { name: "พิมพ์วัตถุดิบนี้ในใบงาน รายการ 2" });
-  expect(within(newStages).getByRole("checkbox", { name: "เตรียม" })).toBeChecked();
+  expect(screen.getAllByText("อยู่ในใบเตรียมล่วงหน้าตามสูตร")).toHaveLength(2);
   await user.type(screen.getByLabelText("ชื่อวัตถุดิบ รายการ 2"), "วัตถุดิบใหม่");
   await user.click(screen.getByRole("button", { name: "บันทึกสูตร" }));
 
@@ -344,23 +381,23 @@ test("defaults a new ingredient from a pending first workstage", async () => {
   expect(savedRecipe?.workDocuments.prep?.ingredientLineIds).toContain(newLineId);
 });
 
-test("does not default a new ingredient after a pending second workstage", async () => {
+test("does not default a new ingredient when a mixed legacy recipe has no primary", async () => {
   const user = userEvent.setup();
-  const { save } = renderEditor(undefined, "RCP-PREP-ONLY");
+  const { save } = renderEditor(undefined, "RCP-011");
 
-  const existingStages = await screen.findByRole("group", { name: "พิมพ์วัตถุดิบนี้ในใบงาน รายการ 1" });
-  await user.click(within(existingStages).getByRole("checkbox", { name: "ปรุง" }));
+  await screen.findByText("ยังไม่ได้เลือกใบงานหลัก · รายการเดิมจะไม่ถูกย้าย");
   await user.click(screen.getByRole("button", { name: "เพิ่มวัตถุดิบ" }));
+  await user.click(screen.getByText(/แยกบางรายการไปใบงานอื่น/u));
 
-  const newStages = screen.getByRole("group", { name: "พิมพ์วัตถุดิบนี้ในใบงาน รายการ 2" });
-  expect(within(newStages).getByRole("checkbox", { name: "เตรียม" })).not.toBeChecked();
-  expect(within(newStages).getByRole("checkbox", { name: "ปรุง" })).not.toBeChecked();
+  const newStages = screen.getByRole("group", { name: "กำหนดใบงานของวัตถุดิบ รายการ 3" });
+  expect(within(newStages).getByRole("checkbox", { name: "เตรียมล่วงหน้า" })).not.toBeChecked();
+  expect(within(newStages).getByRole("checkbox", { name: "ปรุงหน้าเตา" })).not.toBeChecked();
   expect(within(newStages).getByRole("checkbox", { name: "จัดเสิร์ฟ" })).not.toBeChecked();
-  await user.type(screen.getByLabelText("ชื่อวัตถุดิบ รายการ 2"), "ไม่กำหนดจุดงาน");
+  await user.type(screen.getByLabelText("ชื่อวัตถุดิบ รายการ 3"), "ไม่กำหนดใบงาน");
   await user.click(screen.getByRole("button", { name: "บันทึกสูตร" }));
 
-  const savedRecipe = vi.mocked(save).mock.calls[0]![0].recipes.find(({ recipeId }) => recipeId === "RCP-PREP-ONLY");
-  const newLineId = savedRecipe?.ingredients.find(({ name }) => name === "ไม่กำหนดจุดงาน")?.lineId;
+  const savedRecipe = vi.mocked(save).mock.calls[0]![0].recipes.find(({ recipeId }) => recipeId === "RCP-011");
+  const newLineId = savedRecipe?.ingredients.find(({ name }) => name === "ไม่กำหนดใบงาน")?.lineId;
   expect(savedRecipe?.workDocuments.prep?.ingredientLineIds).not.toContain(newLineId);
   expect(savedRecipe?.workDocuments.cook?.ingredientLineIds).not.toContain(newLineId);
 });
@@ -369,14 +406,13 @@ test("defaults a new ingredient from the current document after saving without r
   const user = userEvent.setup();
   const { save } = renderEditor(undefined, "RCP-NO-STAGE");
 
-  const existingStages = await screen.findByRole("group", { name: "พิมพ์วัตถุดิบนี้ในใบงาน รายการ 1" });
-  await user.click(within(existingStages).getByRole("checkbox", { name: "เตรียม" }));
+  const primary = await screen.findByRole("radiogroup", { name: "ใบงานหลักของสูตร" });
+  await user.click(within(primary).getByRole("radio", { name: "เตรียมล่วงหน้า" }));
   await user.click(screen.getByRole("button", { name: "บันทึกสูตร" }));
   await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
 
   await user.click(screen.getByRole("button", { name: "เพิ่มวัตถุดิบ" }));
-  const newStages = screen.getByRole("group", { name: "พิมพ์วัตถุดิบนี้ในใบงาน รายการ 2" });
-  expect(within(newStages).getByRole("checkbox", { name: "เตรียม" })).toBeChecked();
+  expect(screen.getAllByText("อยู่ในใบเตรียมล่วงหน้าตามสูตร")).toHaveLength(2);
   await user.type(screen.getByLabelText("ชื่อวัตถุดิบ รายการ 2"), "เพิ่มหลังบันทึก");
   await user.click(screen.getByRole("button", { name: "บันทึกสูตร" }));
   await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
@@ -391,13 +427,14 @@ test("fills a blank recipe with an ingredient, a standard unit and a method step
   const { save } = renderEditor();
   expect(await screen.findByRole("heading", { name: "แก้ไขสูตร" })).toBeVisible();
 
+  const primary = screen.getByRole("radiogroup", { name: "ใบงานหลักของสูตร" });
+  await user.click(within(primary).getByRole("radio", { name: "เตรียมล่วงหน้า" }));
   await user.click(screen.getByRole("button", { name: "เพิ่มวัตถุดิบ" }));
   await user.type(screen.getByLabelText("ชื่อวัตถุดิบ รายการ 1"), "น้ำมันรำข้าว");
   await user.type(screen.getByLabelText("ปริมาณ รายการ 1"), "2");
   await user.selectOptions(screen.getByLabelText("หน่วย รายการ 1"), "ช้อนโต๊ะ");
   await user.click(screen.getByRole("button", { name: "เพิ่มขั้นตอน" }));
   await user.type(screen.getByLabelText("วิธีทำ ขั้นตอน 1"), "ตั้งกระทะให้ร้อน");
-  await user.selectOptions(screen.getByLabelText("จุดงานของขั้นตอน ขั้นตอน 1"), "prep");
   await user.click(screen.getByRole("button", { name: "บันทึกสูตร" }));
 
   expect(save).toHaveBeenCalledTimes(1);
@@ -522,7 +559,7 @@ test("blocks cancel and other SPA links while changes are unsaved", async () => 
   const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
   renderEditor();
   await screen.findByRole("heading", { name: "แก้ไขสูตร" });
-  await user.selectOptions(screen.getByLabelText("หมวดหมู่"), "ซอสและน้ำจิ้ม");
+  await user.selectOptions(screen.getByLabelText("ชุดสูตร"), "ซอสและน้ำจิ้ม");
 
   await user.click(screen.getByRole("link", { name: "ยกเลิก" }));
   expect(screen.getByRole("heading", { name: "แก้ไขสูตร" })).toBeVisible();
@@ -541,7 +578,7 @@ test("restores HashRouter history when Back or Forward is rejected", async () =>
   const go = vi.spyOn(window.history, "go").mockImplementation(() => undefined);
   renderEditor();
   await screen.findByRole("heading", { name: "แก้ไขสูตร" });
-  await user.selectOptions(screen.getByLabelText("หมวดหมู่"), "ซอสและน้ำจิ้ม");
+  await user.selectOptions(screen.getByLabelText("ชุดสูตร"), "ซอสและน้ำจิ้ม");
 
   window.dispatchEvent(new PopStateEvent("popstate", { state: { idx: -1 } }));
 

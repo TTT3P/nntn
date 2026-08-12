@@ -28,7 +28,7 @@ export const STANDARD_PRINT_COLLECTIONS: readonly PrintCollectionDefinition[] = 
   { key: "rice-sides", label: "ข้าวและเครื่องเคียง", category: "ข้าวและเครื่องเคียง" },
   { key: "stock-prep", label: "น้ำซุปและของเตรียม", category: "น้ำซุปและของเตรียม" },
   { key: "plating", label: "จัดจาน", category: "จัดจาน" },
-  { key: "unassigned", label: "ยังไม่จัดหมวด", category: null },
+  { key: "unassigned", label: "ยังไม่จัดชุดสูตร", category: null },
 ];
 
 function stableRecipeIdentity(recipeId: RecipeVersion["recipeId"]): string {

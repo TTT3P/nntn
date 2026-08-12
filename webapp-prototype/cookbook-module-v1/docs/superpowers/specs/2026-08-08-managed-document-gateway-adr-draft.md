@@ -1,6 +1,6 @@
 # ADR Draft — Managed Document Gateway สำหรับ Cookbook Production
 
-สถานะ: **Partially accepted / D5–D7 ปิดแล้ว; D8–D10, D12 และ D13 ยังรอ**
+สถานะ: **Partially accepted / D5–D10 ปิดแล้ว; D12 ปิดบางส่วน และ D13 ยังรอ**
 วันที่: 2026-08-08  
 ผู้ตัดสิน: TINE  
 ความเสี่ยง: **R2 / สูง**  
@@ -20,8 +20,13 @@ TINE เลือก **ทาง B — managed document gateway** สำหร�
 7. owner identity เป็น single-account gate ด้วยวิธีที่ง่ายที่สุดและยังปลอดภัย เช่น email one-time code;
 8. **ห้ามสร้าง role/permission model ตอนนี้**; ออกแบบ seam ให้เพิ่มภายหลังได้ แต่ห้ามสร้าง role table, role editor หรือ policy engine รอไว้ก่อน;
 9. การปล่อยใช้แบ่งเป็นสองจังหวะ: จังหวะ 1 ครัวอ่าน/พิมพ์เท่านั้น และจังหวะ 2 จึงเปิดให้พนักงานแก้เมื่อมี revision, structural edit ops และระบบสิทธิ์จริง
+10. D8 รับ whole-document stale guard เดิมสำหรับ TINE ซึ่งเป็น editor คนเดียว; Phase 1 ไม่มี merge;
+11. D9 ใช้ private GitHub repository และ dedicated Vercel project/domain/data resources ที่แยกจาก Stock โดย TINE เป็น owner;
+12. D10 fail closed พร้อมข้อความภาษาไทยเมื่อ managed gateway ใช้ไม่ได้ และใช้ชุด A5 ที่พิมพ์ล่าสุดเป็น operational fallback; ไม่มี offline edit/cache;
+13. D12 ระบุ owner test device เป็น iPhone 15 Pro Max และ kitchen read/print device เป็นโน้ตบุ๊กที่ร้านมีอยู่; ไม่มี tablet scope. รุ่น/OS/browser ของโน้ตบุ๊กและ printer/driver ยังต้องบันทึกตอน actual-device gate;
+14. D13 ยังเปิด: ต้องเคาะอายุ session และวิธีต่ออายุของโน้ตบุ๊กครัวเมื่อ TINE ไม่อยู่ก่อนเปิด kitchen surface จริง
 
-Decision นี้เลือก **รูปแบบสถาปัตยกรรมและ single-owner access** แล้ว แต่ยังไม่ได้เลือก provider/account owner, outage behavior หรือ actual-device matrix จึงยังไม่อนุญาตให้สร้าง backend หรือ deploy
+Decision นี้เลือก **รูปแบบสถาปัตยกรรม, provider และ single-owner access** แล้ว แต่ยังไม่อนุญาตให้สร้าง cloud resource หรือ deploy จนมีคำสั่งแยก. D12 inventory ยังไม่ครบและ D13 ยังบล็อก kitchen release
 
 ### Artifact baseline ตอนรับ decision
 
@@ -52,7 +57,7 @@ React UI
 รูปแบบเป้าหมายระดับสูง:
 
 ```text
-มือถือ/แท็บเล็ต/คอม
+มือถือ/โน้ตบุ๊ก/คอม
   -> HTTPS + single-account identity gate ของ TINE
   -> Cookbook owner surface + document gateway ใน environment แยก
        -> GET /__cookbook/v4
@@ -63,7 +68,7 @@ React UI
             v5-current: exact bytes + current SHA
 ```
 
-Provider ยังไม่ถูกเลือก. Cloudflare Workers + Static Assets + D1 เป็นตัวอย่างที่เหมาะกับรูปแบบนี้ แต่ **ไม่ถือว่าได้รับอนุมัติ** จาก ADR ฉบับนี้
+Provider ที่เลือกคือ dedicated Vercel project แยกจาก Stock: static build บน Vercel, same-origin Vercel Functions เป็น gateway และ Vercel Private Blob เก็บ exact document bytes. Source อยู่ใน private GitHub repository แยก. Managed store ต้องใช้ blob ETag conditional write (`ifMatch`) ร่วมกับ `base_sha256`; ห้าม read-compare แล้วเขียนทับแบบ unconditional
 
 ### Proposed Phase-1 access shape — รอ TINE รับ implementation plan
 
@@ -135,6 +140,10 @@ Production ต้องเลือก adapter ด้วย explicit configurati
 | D5 | ก่อนปล่อยใช้ ผู้ดูคือ TINE คนเดียว; จังหวะ 1 ครัวดูได้ผ่าน controlled kitchen view surface |
 | D6 | ผู้แก้คือ TINE คนเดียว; พนักงานแก้ไม่ได้ในจังหวะ 1 |
 | D7 | single-account identity gate; ใช้วิธีง่ายที่สุดที่ยังปลอดภัย เช่น email one-time code |
+| D8 | whole-document stale guard เพียงพอสำหรับ TINE ซึ่งเป็น editor คนเดียว; ไม่มี automatic merge ใน Phase 1 |
+| D9 | private GitHub repository + dedicated Vercel project/domain/Functions/Private Blob; TINE เป็น owner ของ account, secrets, backup และ recovery; แยกจาก Stock |
+| D10 | fail closed พร้อมข้อความไทย; ใช้ชุด A5 ที่พิมพ์ล่าสุดเป็น fallback; ไม่มี offline edit/cache |
+| D12 | owner: iPhone 15 Pro Max; kitchen: โน้ตบุ๊กที่ร้านมีอยู่; ไม่มี tablet. Exact OS/browser/printer inventory เก็บก่อน final GO |
 
 ### 5.2 Two-stage release
 
@@ -142,7 +151,7 @@ Production ต้องเลือก adapter ด้วย explicit configurati
 
 ปล่อยได้เมื่อครบทุกข้อ:
 
-1. สูตรทั้ง 18 แสดงข้อมูลปฏิบัติครบและไม่มี unresolved blocker/decision ที่ทำให้เอกสารใดเป็น DRAFT; owner N/A ใช้ได้เฉพาะเมื่อบันทึกตามกฎเดิม;
+1. สูตรทั้งหมดใน migration manifest (ปัจจุบัน 19 สูตรหลังเพิ่มไข่ข้น RCP-026) แสดงข้อมูลปฏิบัติครบและไม่มี unresolved blocker/decision ที่ทำให้เอกสารใดเป็น DRAFT; owner N/A ใช้ได้เฉพาะเมื่อบันทึกตามกฎเดิม;
 2. managed gateway เปิดจากมือถือหน้าเตาได้จริงโดยไม่พึ่งเครื่อง TINE;
 3. kitchen view surface ไม่มี Recipe Studio และ `PUT /__cookbook/v5-draft` ถูกปฏิเสธที่ backend;
 4. A5 จากเครื่องพิมพ์จริงในร้านผ่าน ไม่มีข้อความตัด หน้าเปล่า หรือ app UI;
@@ -160,17 +169,14 @@ Production ต้องเลือก adapter ด้วย explicit configurati
 
 เหตุผล: ทันทีที่คนอื่นแก้ได้ ระบบต้องตอบว่าใครแก้อะไรและย้อนกลับอย่างไร. จังหวะ 1 ทำให้ได้ feedback หน้าเตาเร็วโดยไม่เปิด write risk ให้พนักงาน
 
-### 5.3 Open decisions — ห้ามเดาแทน TINE
+### 5.3 Remaining decisions — ห้ามเดาแทน TINE
 
 | ID | Decision ที่ยังค้าง | ทำไมยังบล็อก |
 |---|---|---|
-| D8 | whole-document stale guard เพียงพอสำหรับ TINE คนเดียวหรือไม่ | ไม่บล็อก pure refactor แต่บล็อกการรับรอง concurrency contract ขั้นสุดท้าย |
-| D9 | provider และใครเป็นเจ้าของ account, domain, secret, backup และ recovery | บล็อก cloud resource, staging และ operational handoff |
-| D10 | เมื่อ backend/อินเทอร์เน็ตล่ม ให้ปิด, read-only cache หรือใช้เอกสารพิมพ์สำรอง | บล็อก outage acceptance และ cutover |
-| D12 | อุปกรณ์/เบราว์เซอร์และเครื่องพิมพ์จริงรุ่นใดต้องผ่าน | บล็อก final actual-device GO |
-| D13 | kitchen device session มีอายุเท่าใดและต่ออายุอย่างไรเมื่อ TINE ไม่อยู่ | บล็อก unattended-availability contract, Access configuration และ final GO |
+| D12 remainder | รุ่น/OS/browser ของโน้ตบุ๊กครัว และรุ่น/driver/settings ของเครื่องพิมพ์จริง | บล็อก final actual-device GO แต่ไม่บล็อก portable core หรือ local adapter work |
+| D13 | session ของโน้ตบุ๊กครัวมีอายุเท่าใดและต่ออายุอย่างไรเมื่อ TINE ไม่อยู่ | บล็อก unattended-availability contract, kitchen access configuration และ final GO |
 
-D5–D7 ไม่ใช่ blockers แล้ว. D9 เป็น hard blocker ก่อนสร้าง resource; D10, D12 และ D13 เป็น hard blockers ก่อน final GO. D8 ต้องปิดก่อนยืนยัน concurrency contract แต่ไม่จำเป็นต่อการแยก portable core. D13 ต้องระบุทั้งตัวเลข session lifetime และ renewal path; ห้ามใช้ค่า default ของ provider เป็นคำตอบ
+D5–D10 ไม่ใช่ decision blockers แล้ว แต่การสร้าง Vercel/GitHub resource และ deploy ยังต้องมีคำสั่งตรงแยกต่างหาก. D12 remainder และ D13 เป็น hard blockers ก่อน final GO. D13 ต้องระบุทั้งตัวเลข session lifetime และ renewal path; ห้ามใช้ค่า default ของ provider เป็นคำตอบ. Vercel deployment protection หรือ Vercel account OTP ไม่ถือเป็น end-user kitchen-session solution โดยอัตโนมัติ
 
 ## 6. Consequences
 
@@ -219,10 +225,8 @@ D5–D7 ไม่ใช่ blockers แล้ว. D9 เป็น hard blocker �
 
 ### ยัง blocked จริง
 
-- **D8:** final concurrency acceptance และการตัดสินว่า stale guard เดิมเพียงพอหรือไม่
-- **D9:** provider/account/domain, managed resource/schema, secrets, backup owner และ recovery owner
-- **D10:** outage UX, cached-read policy และ cutover/rollback acceptance
-- **D12:** actual mobile/browser/printer matrix และ final evidence
+- remote GitHub/Vercel resource creation, secrets และ staging: รอคำสั่งสร้าง resource/deploy แยกแม้ D9 ปิดแล้ว
+- **D12 remainder:** exact notebook OS/browser และ printer/driver/settings พร้อม final evidence
 - **D13:** kitchen-device session lifetime, renewal owner/mechanism และ expiry-cycle evidence ตอน TINE ไม่อยู่
 
 ไม่มีข้อใดอนุญาต cloud/backend/deploy ในรอบเอกสารนี้
@@ -236,11 +240,23 @@ D5–D7 ไม่ใช่ blockers แล้ว. D9 เป็น hard blocker �
 ADR ฉบับนี้พร้อมเปลี่ยนจาก `Partially accepted` เป็น `Accepted` เมื่อ:
 
 1. TINE รับหรือแก้ proposed owner/kitchen surface ใน implementation plan;
-2. D8–D10, D12 และ D13 มีคำตอบพร้อม acceptance owner;
-3. provider และ account owner ถูกเลือก;
+2. D12 inventory ที่เหลือและ D13 มีคำตอบพร้อม acceptance owner;
+3. Vercel/GitHub resource identities และ account owner ถูกบันทึกหลังได้รับคำสั่งสร้าง resource;
 4. independent reviewer ยืนยันว่า decision ไม่เปิดเส้นทางแตะ Stock V1/V2, ไม่ทำให้ V4 เขียนได้ และ kitchen surface เขียน V5 ไม่ได้;
 5. TINE อนุมัติ ADR ฉบับสมบูรณ์และ implementation plan ก่อน coding
 
 ## 11. Non-authorization
 
 ADR ฉบับนี้ไม่อนุมัติ commit, cloud resource, backend implementation, Supabase change, auth integration, production data access, deployment หรือการแก้ V4/V5
+
+## 12. Official provider references checked for this decision
+
+- GitHub private repositories: https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories
+- Vercel Projects and Git repository connection: https://vercel.com/docs/projects
+- Vercel Functions: https://vercel.com/docs/functions
+- Vercel Blob, private storage and conditional `ifMatch`: https://vercel.com/docs/vercel-blob
+- Vercel custom domains: https://vercel.com/docs/domains/set-up-custom-domain
+- Vercel deployment protection and plan limitations: https://vercel.com/docs/deployment-protection
+- Vercel Authentication scope: https://vercel.com/docs/deployment-protection/methods-to-protect-deployments/vercel-authentication
+
+ตรวจเมื่อ 2026-08-09. Implementation ต้อง re-check docs และ selected plan ก่อนสร้าง resource เพราะ protection ของ production domain ต่างจาก preview defaults และอาจขึ้นกับ plan/add-on

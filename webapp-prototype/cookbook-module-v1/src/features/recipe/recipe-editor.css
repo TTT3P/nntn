@@ -14,6 +14,16 @@
 .recipe-editor__section-heading { margin-bottom: 1rem; display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
 .recipe-editor__section-heading h2 { margin-bottom: 0; }
 .recipe-editor__section-heading button { color: #fff; border-color: var(--cb-green); background: var(--cb-green); font-weight: 700; }
+.recipe-editor__primary-work-sheet { margin: 0; padding: 0; border: 0; }
+.recipe-editor__primary-work-sheet legend { margin-bottom: .75rem; color: var(--cb-green); font-weight: 800; }
+.recipe-editor__primary-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.recipe-editor__primary-options label { min-height: 4.5rem; padding: .75rem; display: flex; grid-auto-flow: column; align-items: flex-start; gap: .7rem; border: 1px solid #bac8bc; border-radius: .75rem; background: #fff; cursor: pointer; }
+.recipe-editor__primary-options label:has(input:checked) { border-color: var(--cb-green); box-shadow: 0 0 0 2px rgba(23, 61, 32, .12); }
+.recipe-editor__primary-options input[type="radio"] { width: 1.25rem; min-height: 1.25rem; margin: .15rem 0 0; padding: 0; accent-color: var(--cb-green); }
+.recipe-editor__primary-options span { display: grid; gap: .2rem; }
+.recipe-editor__primary-options small { color: var(--cb-muted); font-size: .875rem; font-weight: 500; line-height: 1.45; }
+.recipe-editor__primary-outcome { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--cb-line); }
+.recipe-editor__primary-outcome p { margin: 0; color: var(--cb-muted); }
 .recipe-editor__stage-ledger { border-top: 1px solid var(--cb-line); }
 .recipe-editor__stage-row { min-height: 3.5rem; padding: .75rem 0; display: grid; grid-template-columns: minmax(8rem, .35fr) minmax(0, 1fr); gap: 1rem; align-items: center; border-bottom: 1px solid var(--cb-line); }
 .recipe-editor__stage-row:last-child { border-bottom: 0; }
@@ -32,12 +42,22 @@
 .recipe-editor__stage-membership p { margin: .5rem 0 0; color: #754b08; font-size: .875rem; }
 .recipe-editor__method-stage { min-width: 0; }
 .recipe-editor__method-stage select { width: 100%; }
+.recipe-editor__routing-badge { min-height: 2.25rem; margin: 0; padding: .45rem .65rem; display: flex; align-items: center; grid-column: 1 / -1; justify-self: start; border-radius: 999px; background: #edf3ee; color: var(--cb-green); font-size: .875rem; font-weight: 700; }
+.recipe-editor__advanced-routing { padding: 0; overflow: hidden; }
+.recipe-editor__advanced-routing summary { min-height: 4rem; padding: 1rem 1.25rem; display: grid; gap: .2rem; align-content: center; cursor: pointer; list-style-position: inside; }
+.recipe-editor__advanced-routing summary span { color: var(--cb-muted); font-size: .875rem; font-weight: 500; }
+.recipe-editor__advanced-routing[open] summary { border-bottom: 1px solid var(--cb-line); }
+.recipe-editor__routing-ledger { padding: 1rem 1.25rem 1.25rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.recipe-editor__routing-ledger h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
+.recipe-editor__routing-ledger .recipe-editor__stage-membership { padding: .75rem 0; }
+.recipe-editor__routing-ledger .recipe-editor__method-stage { padding: .75rem 0; border-bottom: 1px solid var(--cb-line); }
 .editor-row__actions { display: flex; gap: .4rem; }
 .editor-row__actions button { flex: 1; min-width: 3rem; }
 .recipe-editor__savebar { position: sticky; z-index: 10; bottom: 0; padding: .75rem; display: flex; justify-content: flex-end; gap: .5rem; border: 1px solid var(--cb-line); border-radius: .75rem; background: rgba(255, 255, 255, .97); box-shadow: 0 -8px 24px rgba(23, 61, 32, .08); }
 
 @media (max-width: 56rem) {
   .editor-row { grid-template-columns: 1fr 1fr; }
+  .recipe-editor__primary-options { grid-template-columns: 1fr; }
   .recipe-editor__stage-row { grid-template-columns: minmax(7rem, .4fr) minmax(0, 1fr); }
 }
 
@@ -45,6 +65,7 @@
   .recipe-editor__topline, .recipe-editor__section-heading { align-items: stretch; flex-direction: column; }
   .recipe-editor__topline > button { display: none; }
   .recipe-editor__basics, .editor-row { grid-template-columns: 1fr; }
+  .recipe-editor__routing-ledger { grid-template-columns: 1fr; }
   .recipe-editor__stage-row { grid-template-columns: 1fr; gap: .25rem; }
   .recipe-editor__wide { grid-column: auto; }
   .recipe-editor__savebar .button-link, .recipe-editor__savebar button { flex: 1; }

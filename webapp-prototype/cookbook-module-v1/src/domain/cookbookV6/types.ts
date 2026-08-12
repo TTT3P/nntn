@@ -47,6 +47,7 @@ export interface CookbookV6Recipe {
   name: string;
   kind: CookbookV6RecipeKind;
   category: string;
+  primaryWorkStage?: CookbookV6Stage;
   active: boolean;
   reviewState: string;
   sourceLocators: string[];

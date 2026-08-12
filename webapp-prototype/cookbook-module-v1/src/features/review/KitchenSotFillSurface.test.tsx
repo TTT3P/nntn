@@ -12,6 +12,7 @@ import {
   type KitchenSotDocument,
   type RecipeIdentity,
 } from "../../domain/sot/kitchenSotDocument";
+import { withOwnerConfirmedEggRecipe } from "../../test/ownerConfirmedEggRecipe";
 import { KitchenSotDraftProvider } from "./KitchenSotDraftProvider";
 import { KitchenSotFillSurface } from "./KitchenSotFillSurface";
 
@@ -87,6 +88,26 @@ test("renders the real recipe set as one operator worksheet", async () => {
   expect(screen.getByText("16 รายการรอกรอก/เคาะ")).toBeVisible();
   expect(screen.getByText("13 ตัวขวาง")).toBeVisible();
   expect(screen.getAllByRole("button", { name: /revision/u })).toHaveLength(18);
+});
+
+test("shows the owner-confirmed egg recipe as a two-item DRAFT without removed ingredients", async () => {
+  const document = withOwnerConfirmedEggRecipe(parseKitchenSotDocument(fixture));
+  const view = renderFillSurfaceWithDocument(document);
+
+  expect(await screen.findByText("19 สูตร")).toBeVisible();
+  expect(screen.getByText("4 เมนูขาย + 15 สูตรประกอบ")).toBeVisible();
+  await view.selectRecipe(18);
+
+  const article = screen.getByRole("article", { name: "รายละเอียดสูตร ไข่ข้น" });
+  expect(within(article).getByRole("status", { name: "สถานะสูตร" })).toHaveTextContent("DRAFT");
+  const egg = within(article).getByRole("group", { name: "ไข่ไก่" });
+  const seasoning = within(article).getByRole("group", { name: "รสดีก๋วยเตี๋ยวเข้มข้น" });
+  expect(within(egg).getByDisplayValue("2 ฟอง")).toBeVisible();
+  expect(within(seasoning).getByDisplayValue("ครึ่งช้อนชา (2.5g)")).toBeVisible();
+  expect(within(article).getByText("ยังไม่มีวิธีทำไข่ข้นที่เจ้าของหรือครัวยืนยัน"))
+    .toBeVisible();
+  expect(within(article).queryByText("น้ำปลาทิพรส")).not.toBeInTheDocument();
+  expect(within(article).queryByText(/ผงชูรส/u)).not.toBeInTheDocument();
 });
 
 test("filters the visible recipe queue without changing the selected raw recipe", async () => {

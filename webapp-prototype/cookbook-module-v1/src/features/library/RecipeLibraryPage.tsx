@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import type { CookbookSnapshot, RecipeIdentity, RecipeVersion, WorkStage } from "../../domain/cookbook/types";
 import { evaluateReadiness } from "../../domain/review/readiness";
 import { projectKitchenSotPrintSnapshot } from "../../domain/sot/kitchenSotPrintProjection";
+import { KITCHEN_PHASE_LABELS } from "../../domain/work/workSheetLanguage";
 import { usePrototype } from "../../prototype/PrototypeProvider";
 import { useOptionalCookbookDocument } from "../cookbook/CookbookDocumentProvider";
 import { encodeRecipeIdentity } from "../recipe/recipeRoute";
@@ -39,9 +40,7 @@ const STATUS_LABELS: Record<Exclude<RecipeStatusFilter, "all">, string> = {
 };
 
 const STAGE_LABELS: Record<Exclude<RecipeStageFilter, "all">, string> = {
-  prep: "เตรียม",
-  cook: "ปรุง",
-  service: "จัดเสิร์ฟ",
+  ...KITCHEN_PHASE_LABELS,
 };
 
 function visibleCode(recipe: RecipeVersion): string | null {
@@ -62,7 +61,7 @@ export function RecipeLibraryPage() {
   const serializedSearch = searchParams.toString();
   const pageTitle = state.mode === "work" ? "ใบงานครัว" : state.mode === "manage" ? "จัดการสูตร" : "สูตรอาหาร";
   const pageDescription = state.mode === "work"
-    ? "เลือกสูตรเพื่อเปิดใบงานตามจุดงาน"
+    ? "เลือกสูตรเพื่อเปิดใบงานที่ครัวต้องใช้"
     : state.mode === "manage"
       ? "เลือกสูตรที่ต้องการแก้ไขหรือเติมข้อมูล"
       : "ค้นหาและเปิดดูสูตรของร้านได้จากที่เดียว";
@@ -160,14 +159,14 @@ export function RecipeLibraryPage() {
             <option value="ready">พร้อมใช้</option>
             <option value="waiting">รอข้อมูล</option>
           </select></label>
-          <label>จุดงาน<select value={state.stage} onChange={(event) => updateUrl({ stage: event.target.value as RecipeStageFilter })}>
-            <option value="all">ทุกจุดงาน</option>
-            <option value="prep">เตรียม</option>
-            <option value="cook">ปรุง</option>
-            <option value="service">จัดเสิร์ฟ</option>
+          <label>ช่วงงานครัว<select value={state.stage} onChange={(event) => updateUrl({ stage: event.target.value as RecipeStageFilter })}>
+            <option value="all">ทุกใบงาน</option>
+            <option value="prep">{KITCHEN_PHASE_LABELS.prep}</option>
+            <option value="cook">{KITCHEN_PHASE_LABELS.cook}</option>
+            <option value="service">{KITCHEN_PHASE_LABELS.service}</option>
           </select></label>
-          <label>หมวดพิมพ์<select value={state.collection} onChange={(event) => updateUrl({ collection: event.target.value as RecipeLibraryUrlState["collection"] })}>
-            <option value="all">ทุกหมวด</option>
+          <label>ชุดสูตร<select value={state.collection} onChange={(event) => updateUrl({ collection: event.target.value as RecipeLibraryUrlState["collection"] })}>
+            <option value="all">ทุกชุดสูตร</option>
             {STANDARD_PRINT_COLLECTIONS.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
           </select></label>
         </div>}

@@ -49,6 +49,22 @@ describe("parseCookbookV6", () => {
     expect(parseCookbookV6(validDocument)).toEqual(validDocument);
   });
 
+  test("preserves an absent primary work sheet and accepts a valid explicit phase", () => {
+    expect(parseCookbookV6(validDocument).recipes[0]).not.toHaveProperty("primaryWorkStage");
+
+    const withPrimary = structuredClone(validDocument);
+    Object.assign(withPrimary.recipes[0]!, { primaryWorkStage: "prep" });
+
+    expect(parseCookbookV6(withPrimary).recipes[0]).toHaveProperty("primaryWorkStage", "prep");
+  });
+
+  test("rejects an unknown primary work sheet phase", () => {
+    const invalidPrimary = structuredClone(validDocument);
+    Object.assign(invalidPrimary.recipes[0]!, { primaryWorkStage: "packing" });
+
+    expect(() => parseCookbookV6(invalidPrimary)).toThrow("INVALID_COOKBOOK_DOCUMENT");
+  });
+
   test("rejects duplicate recipe and ingredient identities", () => {
     const duplicateRecipe = structuredClone(validDocument);
     duplicateRecipe.recipes.push(structuredClone(duplicateRecipe.recipes[0]!));

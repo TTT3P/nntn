@@ -89,30 +89,37 @@ test("uses the complete Cookbook flow on desktop and iPhone 15 Pro Max width", a
   await strictBrowserBoundary.drain();
 });
 
-test("keeps recipe workstage controls usable without overflow on desktop, notebook, and 430px width", async ({ page }) => {
+test("keeps primary and advanced work-sheet controls usable without overflow on desktop, notebook, and 430px width", async ({ page }) => {
   await page.goto("./#/recipes/RCP-021/edit");
-  const stageHeading = page.getByRole("heading", { name: "จุดงานและการพิมพ์" });
+  const stageHeading = page.getByRole("heading", { name: "ใบงานของสูตร" });
   await expect(stageHeading).toBeVisible();
   await stageHeading.scrollIntoViewIfNeeded();
 
-  const stageCheckboxTargets = page
-    .getByRole("group", { name: "พิมพ์วัตถุดิบนี้ในใบงาน รายการ 1" })
-    .locator("label");
-  const methodStageSelects = page.getByLabel(/จุดงานของขั้นตอน ขั้นตอน/u);
+  const primaryTargets = page.getByRole("radiogroup", { name: "ใบงานหลักของสูตร" }).locator("label");
+  const advancedSummary = page.locator("details.recipe-editor__advanced-routing > summary");
+  await advancedSummary.click();
+  const stageCheckboxTargets = page.getByRole("group", { name: "กำหนดใบงานของวัตถุดิบ รายการ 1" }).locator("label");
+  const methodStageSelects = page.getByLabel(/ใบงานของขั้นตอน ขั้นตอน/u);
 
   await expectNoHorizontalOverflow(page);
+  await expectMinimumTargetSize(primaryTargets);
+  await expectMinimumTargetSize(advancedSummary);
   await expectMinimumTargetSize(stageCheckboxTargets);
   await expectMinimumTargetSize(methodStageSelects);
 
   await page.setViewportSize({ width: 1280, height: 900 });
   await stageHeading.scrollIntoViewIfNeeded();
   await expectNoHorizontalOverflow(page);
+  await expectMinimumTargetSize(primaryTargets);
+  await expectMinimumTargetSize(advancedSummary);
   await expectMinimumTargetSize(stageCheckboxTargets);
   await expectMinimumTargetSize(methodStageSelects);
 
   await page.setViewportSize({ width: 430, height: 932 });
   await stageHeading.scrollIntoViewIfNeeded();
   await expectNoHorizontalOverflow(page);
+  await expectMinimumTargetSize(primaryTargets);
+  await expectMinimumTargetSize(advancedSummary);
   await expectMinimumTargetSize(stageCheckboxTargets);
   await expectMinimumTargetSize(methodStageSelects);
 });

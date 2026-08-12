@@ -16,7 +16,7 @@ Decision ที่รองรับ: [Managed document gateway ADR draft](./202
 - managed backend ไม่ copy business validation ไปเขียนซ้ำ;
 - V4 checksum, V5 transition, deterministic bytes และ stale guard ถูกทดสอบผ่าน interface เดียว;
 - filesystem-specific path/lock/rename logic ไม่หลุดเข้า managed runtime;
-- owner single-account identity gate และ kitchen-device access adapter สามารถเสียบเพิ่มโดยไม่แก้ domain validation และไม่ต้องสร้าง role model; kitchen session semantics ยังรอ D13
+- owner single-account identity gate และ kitchen-notebook access adapter สามารถเสียบเพิ่มโดยไม่แก้ domain validation และไม่ต้องสร้าง role model; kitchen session semantics ยังรอ D13
 
 ## 2. Current implementation facts
 
@@ -42,7 +42,7 @@ Decision ที่รองรับ: [Managed document gateway ADR draft](./202
 6. existing draft validation และ submitted transition validation;
 7. deterministic JSON serialization และ SHA response
 
-ข้อ 3–4 เป็น filesystem adapter implementation. ข้อ 5–7 เป็น behavior ที่ managed adapter ต้องใช้เหมือนกัน จึงควรอยู่หลัง seam กลาง ไม่ควร copy ไป Worker/Function ใหม่
+ข้อ 3–4 เป็น filesystem adapter implementation. ข้อ 5–7 เป็น behavior ที่ managed adapter ต้องใช้เหมือนกัน จึงควรอยู่หลัง seam กลาง ไม่ควร copy ไป Vercel Function ใหม่
 
 ## 3. Proposed module map
 
@@ -150,7 +150,7 @@ Error contract ที่ต้องรักษา:
 | `PRECONDITION_REQUIRED` | 428 | ขาด header/body precondition |
 | `WRITE_FAILED` | 500 | persistence ล้มและไม่ยืนยันว่าบันทึกสำเร็จ |
 
-ไม่มี role lookup หรือ permission table. Identity provider อาจจัดการ unauthenticated redirect/401 ที่ edge; application contract เดิมยังใช้ `METHOD_NOT_ALLOWED` เพื่อ fail closed เมื่อ kitchen view surface ถูกเรียกด้วย PUT. Provider-specific auth response ต้องระบุหลัง D9 ปิด และ kitchen-device lifetime/renewal ต้องระบุหลัง D13 ปิด
+ไม่มี role lookup หรือ permission table. Vercel/identity boundary อาจจัดการ unauthenticated redirect/401 ก่อนถึง handler; application contract เดิมยังใช้ `METHOD_NOT_ALLOWED` เพื่อ fail closed เมื่อ kitchen view surface ถูกเรียกด้วย PUT. Owner identity ต้องเป็นบัญชี TINE เดียว. Kitchen-notebook lifetime/renewal ต้องระบุหลัง D13 ปิด และห้ามถือว่า Vercel account OTP เป็น kitchen end-user auth
 
 ### 3.4 Filesystem adapter
 
@@ -169,16 +169,16 @@ Vite plugin เหลือเพียง wiring: สร้าง filesystem ad
 
 ### 3.5 Managed adapter — design constraint เท่านั้น
 
-Managed adapter ในอนาคตต้อง:
+Managed adapter สำหรับ Phase 1 คือ Vercel Private Blob adapter และต้อง:
 
 - อ่าน exact V4/V5 bytes จาก record แยก;
-- ทำ conditional update ที่ระดับ datastore ด้วย `expectedBaseSha256`;
-- ถือว่า affected rows ไม่เท่ากับ 1 คือ stale หรือ write failure ตามผลที่ datastore ยืนยันได้;
+- ทำ conditional update ด้วย Blob ETag `ifMatch` และ `expectedBaseSha256`;
+- ถือว่า ETag mismatch เป็น stale และห้าม overwrite;
 - ส่ง exact stored bytes/SHA กลับให้ gateway ตรวจ;
 - ไม่มี V4 update/delete operation ใน runtime role;
 - ไม่ log document bytes โดย default
 
-Provider-specific schema, SQL, SDK และ auth integration ยังถูก block โดย D9; kitchen-device session configuration และ renewal ถูก block โดย D13
+Vercel resource creation, SDK installation, secrets และ auth integration ยังต้องรอคำสั่ง implementation/resource แยก; kitchen-notebook session configuration และ renewal ถูก block โดย D13. Portable core ต้องไม่ import `@vercel/blob`
 
 ## 4. Data flow
 
@@ -186,7 +186,7 @@ Provider-specific schema, SQL, SDK และ auth integration ยังถูก
 
 ```text
 HTTP GET V5
-  -> verify TINE owner session or D13 kitchen-device session on the selected fixed surface
+  -> verify TINE owner session or D13 kitchen-notebook session on the selected fixed surface
   -> store.readFrozenSource()
   -> gateway verifies exact V4 SHA and parses V4
   -> store.readCurrentDraft()
@@ -313,19 +313,19 @@ Wave 1–2 เป็น behavior-preserving refactor และเริ่มไ
 
 ### Wave 3 — Managed adapter and production transport
 
-ถูก block จน D9, D13 และ provider/account owner ชัดเจน:
+Provider/owner ถูกเลือกแล้ว แต่ wave นี้ยังรอคำสั่ง implementation/resource แยกและ D13 สำหรับ kitchen surface:
 
-- provider schema/resources;
+- dedicated private GitHub repository และ Vercel project/domain/Functions/Private Blob;
 - atomic managed CAS;
 - single-account identity verification โดยไม่มี role model;
-- kitchen-device credential/session lifetime และ renewal mechanism ตาม D13;
+- kitchen-notebook credential/session lifetime และ renewal mechanism ตาม D13;
 - owner GET/PUT surface และ kitchen GET-only surface;
 - production config ที่ fail closed;
 - isolated staging import
 
 ### Wave 4 — Migration, recovery and actual-device proof
 
-ถูก block จน D10, D12 และ D13 ชัดเจน:
+D10 ปิดแล้ว; wave นี้ยังรอ D12 inventory ที่เหลือ, D13 และคำสั่ง staging/deploy แยก:
 
 - exact V4/V5 import;
 - backup/restore and rollback rehearsal;
@@ -337,9 +337,9 @@ Wave 1–2 เป็น behavior-preserving refactor และเริ่มไ
 ## 7. Work that must not begin now
 
 - install provider SDK หรือเพิ่ม dependency;
-- create Worker, database, Supabase project, domain, secret หรือ cloud account;
+- create Vercel project, Blob store, Function, domain, secret หรือ cloud account;
 - add login UI/token storage;
-- write provider-specific SQL/schema;
+- write provider-specific resource configuration;
 - change `App.tsx` production runtime selection;
 - import/copy real V4/V5 ไป external system;
 - deploy, commit หรือแก้ HANDOFF เป็น GO
@@ -359,20 +359,19 @@ Wave 1–2 เป็น behavior-preserving refactor และเริ่มไ
 1. current responsibilities และ proposed seams อ้างอิงไฟล์จริง;
 2. portable core มี interface เล็กและซ่อน invariant ที่ adapters ต้องใช้ร่วมกัน;
 3. filesystem-only defenses ไม่ถูกลดทอน;
-4. managed adapter ไม่มี provider assumption ที่ยังไม่เคาะ และ access design ไม่มี role model;
+4. managed adapter จำกัด provider assumption ไว้ใน Vercel Blob adapter และ access design ไม่มี role model;
 5. test map ครอบ core, adapter, browser client, UI และ actual-app E2E;
 6. start-now / wait-for-decision work แยกชัด;
 7. ไม่มี implementation, commit, cloud mutation หรือ real-data mutation จากเอกสารนี้
 
 ## 10. Open review questions
 
-คำถามเหล่านี้สำหรับ review หลัง TINE ตอบ D8–D10, D12 และ D13 ไม่ต้องตอบเพื่อเก็บเอกสาร draft:
+คำถามที่เหลือสำหรับ review ก่อน actual-device/deployment:
 
-1. provider ใดเป็นเจ้าของ identity gate, static assets, gateway และ datastore?
-2. D13 กำหนด kitchen-device session lifetime เป็นเท่าใด และอุปกรณ์ต่ออายุอย่างไรโดยไม่ต้องมี TINE?
-3. outage mode ต้องมี read-only cached snapshot หรือใช้เอกสารพิมพ์สำรอง?
-4. provider ที่เลือกมี atomic conditional write และ exact byte storage แบบใด?
-5. actual mobile/browser/printer matrix มีรุ่นใดบ้าง?
+1. D13 กำหนด session ของโน้ตบุ๊กครัวเป็นเท่าใด และต่ออายุอย่างไรโดยไม่ต้องมี TINE?
+2. exact OS/browser ของโน้ตบุ๊กครัวและ printer/driver/settings คืออะไร?
+3. Vercel production protection/identity configuration ใดให้ owner single-account gate โดยไม่สร้าง app role model?
+4. Blob backup/export retention และ recovery runbook ใช้ค่าจริงใดหลังสร้าง resource?
 
 ## 11. Non-authorization
 

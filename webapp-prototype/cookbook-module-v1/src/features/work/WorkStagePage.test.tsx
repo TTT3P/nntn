@@ -389,9 +389,9 @@ describe("WorkStagePage", () => {
       route,
     });
 
-    expect(screen.getByRole("alert")).toHaveAccessibleName("เปิดจุดงานไม่ได้");
+    expect(screen.getByRole("alert")).toHaveAccessibleName("เปิดใบงานไม่ได้");
     expect(screen.getByText("รหัสสูตรไม่ถูกต้องหรือไม่มีอยู่ในคลังสูตร")).toBeVisible();
-    expect(screen.queryByText("สร้างเอกสารจุดงานไม่ได้")).not.toBeInTheDocument();
+    expect(screen.queryByText("สร้างใบงานไม่ได้")).not.toBeInTheDocument();
   });
 
   test("shows only service steps and the 180 gram cooked rice portion", () => {
@@ -402,8 +402,8 @@ describe("WorkStagePage", () => {
     expect(screen.getByText("ข้าวหอมมะลิหุงสุก")).toBeVisible();
     expect(screen.getByText("180 กรัม")).toBeVisible();
     expect(screen.queryByText("72 กรัม")).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "จัดเสิร์ฟหน้าร้าน" })).toBeVisible();
-    expect(screen.queryByRole("heading", { name: "ครัวปรุง / BOM" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "จัดเสิร์ฟ" })).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "ปรุงหน้าเตา" })).not.toBeInTheDocument();
   });
 
   test("defaults a missing stage to all and labels stages in operational order", () => {
@@ -412,7 +412,7 @@ describe("WorkStagePage", () => {
       route: "/work/37",
     });
     const headings = screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent);
-    expect(headings).toEqual(["ผลิตซอสและของเตรียม", "ครัวปรุง / BOM", "จัดเสิร์ฟหน้าร้าน"]);
+    expect(headings).toEqual(["เตรียมล่วงหน้า", "ปรุงหน้าเตา", "จัดเสิร์ฟ"]);
   });
 
   test("accepts exact numeric and string identities and preserves them in stage links", () => {
@@ -423,7 +423,7 @@ describe("WorkStagePage", () => {
       route: `/work/${encodeRecipeIdentity("1")}?stage=prep`,
     });
     expect(screen.getByRole("heading", { level: 2, name: "สูตรข้อความ" })).toBeVisible();
-    expect(screen.getByRole("link", { name: "ครัวปรุง / BOM" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "ปรุงหน้าเตา" })).toHaveAttribute(
       "href",
       `/work/${encodeRecipeIdentity("1")}?stage=cook`,
     );
@@ -436,8 +436,8 @@ describe("WorkStagePage", () => {
         snapshot: makeSnapshot({ recipes: [stagedRecipe()] }),
         route: `/work/37?stage=${stage}`,
       });
-      expect(screen.getByRole("alert")).toHaveAccessibleName("จุดงานไม่ถูกต้อง");
-      expect(screen.getByRole("link", { name: "ดูทุกจุดงาน" })).toHaveAttribute("href", "/work/37?stage=all");
+      expect(screen.getByRole("alert")).toHaveAccessibleName("ใบงานไม่ถูกต้อง");
+      expect(screen.getByRole("link", { name: "ดูทุกใบงาน" })).toHaveAttribute("href", "/work/37?stage=all");
     },
   );
 
@@ -446,7 +446,7 @@ describe("WorkStagePage", () => {
       snapshot: makeSnapshot({ recipes: [stagedRecipe()] }),
       route: "/work/37?extra=1",
     });
-    expect(screen.getByRole("alert")).toHaveAccessibleName("จุดงานไม่ถูกต้อง");
+    expect(screen.getByRole("alert")).toHaveAccessibleName("ใบงานไม่ถูกต้อง");
   });
 
   test("updates the selected stage through accessible navigation", async () => {
@@ -456,10 +456,10 @@ describe("WorkStagePage", () => {
       route: "/work/37?stage=prep",
     });
 
-    await user.click(screen.getByRole("link", { name: "ครัวปรุง / BOM" }));
+    await user.click(screen.getByRole("link", { name: "ปรุงหน้าเตา" }));
 
-    expect(screen.getByRole("heading", { level: 3, name: "ครัวปรุง / BOM" })).toBeVisible();
-    expect(screen.queryByRole("heading", { level: 3, name: "ผลิตซอสและของเตรียม" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: "ปรุงหน้าเตา" })).toBeVisible();
+    expect(screen.queryByRole("heading", { level: 3, name: "เตรียมล่วงหน้า" })).not.toBeInTheDocument();
   });
 
   test("renders dependency-first recipes once and never projects unrelated recipes", () => {
@@ -492,15 +492,15 @@ describe("WorkStagePage", () => {
       snapshot: makeSnapshot({ recipes: [recipe] }),
       route: "/work/37?stage=all",
     });
-    expect(screen.getByRole("heading", { name: "ครัวปรุง / BOM" })).toBeVisible();
-    expect(screen.queryByRole("heading", { name: "ผลิตซอสและของเตรียม" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "ปรุงหน้าเตา" })).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "เตรียมล่วงหน้า" })).not.toBeInTheDocument();
     all.unmount();
 
     renderWork({
       snapshot: makeSnapshot({ recipes: [recipe] }),
       route: "/work/37?stage=service",
     });
-    expect(screen.getByText("เมนูนี้ไม่มีขั้นตอนในจุดงานที่เลือก")).toBeVisible();
+    expect(screen.getByText("สูตรนี้ไม่มีรายการในใบงานที่เลือก")).toBeVisible();
   });
 
   test("renders exact source fields without conversion and separates DRAFT from media gaps", () => {
@@ -526,7 +526,7 @@ describe("WorkStagePage", () => {
       snapshot: makeSnapshot({ recipes: [stagedRecipe()] }),
       route: "/work/01?stage=all",
     });
-    expect(screen.getByRole("alert")).toHaveAccessibleName("เปิดจุดงานไม่ได้");
+    expect(screen.getByRole("alert")).toHaveAccessibleName("เปิดใบงานไม่ได้");
     malformed.unmount();
 
     const root = stagedRecipe({
@@ -536,7 +536,7 @@ describe("WorkStagePage", () => {
       snapshot: makeSnapshot({ recipes: [root] }),
       route: "/work/37?stage=all",
     });
-    expect(screen.getByRole("alert")).toHaveAccessibleName("สร้างเอกสารจุดงานไม่ได้");
+    expect(screen.getByRole("alert")).toHaveAccessibleName("สร้างใบงานไม่ได้");
     expect(screen.getByRole("alert")).toHaveTextContent("ข้อมูลสูตรที่เกี่ยวข้องยังไม่ครบ");
   });
 
@@ -549,8 +549,8 @@ describe("WorkStagePage", () => {
       route: "/work/37?stage=all",
     });
 
-    expect(screen.getByRole("alert")).toHaveAccessibleName("สร้างเอกสารจุดงานไม่ได้");
-    expect(screen.queryByText("เปิดจุดงานไม่ได้")).not.toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveAccessibleName("สร้างใบงานไม่ได้");
+    expect(screen.queryByText("เปิดใบงานไม่ได้")).not.toBeInTheDocument();
   });
 
   test("surfaces work-document integrity errors without partial output", () => {
@@ -560,9 +560,9 @@ describe("WorkStagePage", () => {
       snapshot: makeSnapshot({ recipes: [recipe] }),
       route: "/work/37?stage=prep",
     });
-    expect(screen.getByRole("alert")).toHaveAccessibleName("สร้างเอกสารจุดงานไม่ได้");
+    expect(screen.getByRole("alert")).toHaveAccessibleName("สร้างใบงานไม่ได้");
     expect(screen.getByRole("alert")).toHaveTextContent("ข้อมูลสูตรที่เกี่ยวข้องยังไม่ครบ");
-    expect(screen.queryByRole("heading", { name: "ผลิตซอสและของเตรียม" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "เตรียมล่วงหน้า" })).not.toBeInTheDocument();
   });
 
   test("rejects duplicate selected identities before mixing recipe revisions", () => {
@@ -603,9 +603,9 @@ describe("WorkStagePage", () => {
       route: "/work/37?stage=prep",
     });
 
-    expect(screen.getByRole("alert")).toHaveAccessibleName("สร้างเอกสารจุดงานไม่ได้");
+    expect(screen.getByRole("alert")).toHaveAccessibleName("สร้างใบงานไม่ได้");
     expect(screen.getByRole("alert")).toHaveTextContent("ข้อมูลสูตรที่เกี่ยวข้องยังไม่ครบ");
-    expect(screen.queryByRole("heading", { name: "ผลิตซอสและของเตรียม" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "เตรียมล่วงหน้า" })).not.toBeInTheDocument();
   });
 
   test("does not introduce a nested main landmark", () => {

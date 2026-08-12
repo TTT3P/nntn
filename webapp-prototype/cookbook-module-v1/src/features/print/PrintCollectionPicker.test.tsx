@@ -69,7 +69,7 @@ describe("PrintCollectionPicker", () => {
     view.rerender(
       <MemoryRouter><PrintCollectionPicker {...props} activeMode="collection" activeCollectionKey="sauce" /></MemoryRouter>,
     );
-    expect(screen.getByRole("button", { name: "พิมพ์ทั้งหมวด ซอสและน้ำจิ้ม 2 สูตร" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "พิมพ์ชุดสูตร ซอสและน้ำจิ้ม 2 สูตร" })).toHaveAttribute("aria-pressed", "true");
     expect(selectedActions()).toHaveLength(1);
   });
 
@@ -78,11 +78,11 @@ describe("PrintCollectionPicker", () => {
     const props = pickerProps();
     renderPicker(<PrintCollectionPicker {...props} />);
 
-    expect(screen.getAllByRole("button", { name: /^พิมพ์ทั้งหมวด/u })).toHaveLength(7);
-    expect(screen.getByRole("button", { name: "พิมพ์ทั้งหมวด ซอสและน้ำจิ้ม 2 สูตร" })).toBeEnabled();
-    expect(screen.getByRole("button", { name: "พิมพ์ทั้งหมวด จัดจาน 0 สูตร" })).toBeDisabled();
+    expect(screen.getAllByRole("button", { name: /^พิมพ์ชุดสูตร/u })).toHaveLength(7);
+    expect(screen.getByRole("button", { name: "พิมพ์ชุดสูตร ซอสและน้ำจิ้ม 2 สูตร" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "พิมพ์ชุดสูตร จัดจาน 0 สูตร" })).toBeDisabled();
 
-    await user.click(screen.getByRole("button", { name: "พิมพ์ทั้งหมวด ซอสและน้ำจิ้ม 2 สูตร" }));
+    await user.click(screen.getByRole("button", { name: "พิมพ์ชุดสูตร ซอสและน้ำจิ้ม 2 สูตร" }));
     expect(props.onChooseCollection).toHaveBeenCalledWith("sauce");
 
     await user.click(screen.getByRole("button", { name: "ชุดงานวันนี้" }));
@@ -103,7 +103,7 @@ describe("PrintCollectionPicker", () => {
       />,
     );
 
-    expect(screen.getByRole("button", { name: "พิมพ์ทั้งหมวด ซอสและน้ำจิ้ม 2 สูตร" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "พิมพ์ชุดสูตร ซอสและน้ำจิ้ม 2 สูตร" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("checkbox", { name: "ซอส ก" })).toBeChecked();
     expect(screen.getByRole("checkbox", { name: "ซอส ข" })).not.toBeChecked();
 
@@ -180,7 +180,7 @@ describe("PrintCollectionPicker", () => {
   test("keeps empty collections visible with a filtered Recipe Management link", () => {
     renderPicker(<PrintCollectionPicker {...pickerProps()} />);
 
-    expect(screen.getAllByText("หมวดนี้ยังไม่มีสูตร").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("ชุดสูตรนี้ยังไม่มีสูตร").length).toBeGreaterThan(0);
     expect(screen.getByRole("link", { name: "ไปจัดการสูตร จัดจาน" })).toHaveAttribute(
       "href",
       "/recipes?mode=manage&collection=plating",
@@ -190,7 +190,7 @@ describe("PrintCollectionPicker", () => {
   test("links the exact uncategorized count to its allowlisted management filter", () => {
     renderPicker(<PrintCollectionPicker {...pickerProps()} />);
 
-    expect(screen.getByRole("link", { name: "จัดหมวดสูตร 1 สูตร" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "จัดชุดสูตร 1 สูตร" })).toHaveAttribute(
       "href",
       "/recipes?mode=manage&collection=unassigned",
     );

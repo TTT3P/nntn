@@ -44,64 +44,74 @@ test("persists the first editor save and rejects a stale second page without los
   await context.close();
 });
 
-test("uses one saved workstage projection in the editor, Work, and Print Center", async ({ page }) => {
+test("uses one primary work sheet in the editor while preserving Work, Print, and component ownership", async ({ page }) => {
   const ingredientName = "เนื้อแดดเดียว";
-  const movedStep = "ก่อนแพ็ค ตัดเนื้อให้เป็นชิ้นพอดีคำ ความยาวประมาณ 1.5 นิ้ว";
+  const cookStep = "ก่อนแพ็ค ตัดเนื้อให้เป็นชิ้นพอดีคำ ความยาวประมาณ 1.5 นิ้ว";
+  const before = await page.request.get("/__cookbook/v6-draft");
+  const beforeDocument = (await before.json()) as { document: { recipes: Array<{ recipeId: string }> } };
+  const componentBefore = structuredClone(beforeDocument.document.recipes.find(({ recipeId }) => recipeId === "RCP-009"));
 
   await page.goto("./#/recipes/RCP-021/edit");
   await expect(page.getByRole("heading", { name: "แก้ไขสูตร" })).toBeVisible();
 
+  const primary = page.getByRole("radiogroup", { name: "ใบงานหลักของสูตร" });
+  await expect(primary.getByRole("radio", { name: "เตรียมล่วงหน้า" })).not.toBeChecked();
+  await expect(primary.getByRole("radio", { name: "ปรุงหน้าเตา" })).not.toBeChecked();
+  await expect(primary.getByRole("radio", { name: "จัดเสิร์ฟ" })).not.toBeChecked();
+  await expect(page.getByText("ยังไม่ได้เลือกใบงานหลัก · รายการเดิมจะไม่ถูกย้าย")).toBeVisible();
+  await primary.getByRole("radio", { name: "จัดเสิร์ฟ" }).check();
+  await expect(page.getByText("แยกไปใบปรุงหน้าเตา และ จัดเสิร์ฟ").first()).toBeVisible();
+
+  await page.getByText(/แยกบางรายการไปใบงานอื่น/u).click();
   const ingredientStages = page.getByRole("group", {
-    name: "พิมพ์วัตถุดิบนี้ในใบงาน รายการ 1",
+    name: "กำหนดใบงานของวัตถุดิบ รายการ 1",
   });
-  await expect(ingredientStages.getByRole("checkbox", { name: "ปรุง" })).toBeChecked();
+  await expect(ingredientStages.getByRole("checkbox", { name: "ปรุงหน้าเตา" })).toBeChecked();
   await expect(ingredientStages.getByRole("checkbox", { name: "จัดเสิร์ฟ" })).toBeChecked();
-  await ingredientStages.getByRole("checkbox", { name: "เตรียม" }).check();
-  await ingredientStages.getByRole("checkbox", { name: "ปรุง" }).uncheck();
-  await page.getByLabel("จุดงานของขั้นตอน ขั้นตอน 1").selectOption("service");
+  await expect(ingredientStages.getByRole("checkbox", { name: "เตรียมล่วงหน้า" })).not.toBeChecked();
+  await expect(page.getByLabel("ใบงานของขั้นตอน ขั้นตอน 1")).toHaveValue("cook");
 
   await page.getByRole("button", { name: "บันทึกสูตร" }).click();
   await expect(page.getByRole("status")).toHaveText("บันทึกสูตรแล้ว");
 
   await page.reload();
-  await expect(ingredientStages.getByRole("checkbox", { name: "เตรียม" })).toBeChecked();
-  await expect(ingredientStages.getByRole("checkbox", { name: "ปรุง" })).not.toBeChecked();
+  await expect(primary.getByRole("radio", { name: "จัดเสิร์ฟ" })).toBeChecked();
+  await page.getByText(/แยกบางรายการไปใบงานอื่น/u).click();
+  await expect(ingredientStages.getByRole("checkbox", { name: "เตรียมล่วงหน้า" })).not.toBeChecked();
+  await expect(ingredientStages.getByRole("checkbox", { name: "ปรุงหน้าเตา" })).toBeChecked();
   await expect(ingredientStages.getByRole("checkbox", { name: "จัดเสิร์ฟ" })).toBeChecked();
-  await expect(page.getByLabel("จุดงานของขั้นตอน ขั้นตอน 1")).toHaveValue("service");
+  await expect(page.getByLabel("ใบงานของขั้นตอน ขั้นตอน 1")).toHaveValue("cook");
+
+  const after = await page.request.get("/__cookbook/v6-draft");
+  const afterDocument = (await after.json()) as { document: { recipes: Array<{ recipeId: string }> } };
+  expect(afterDocument.document.recipes.find(({ recipeId }) => recipeId === "RCP-009")).toEqual(componentBefore);
 
   await page.goto("./#/work/RCP-021?stage=prep");
-  const prepWork = page.getByRole("article", { name: "ข้าวขยำเนื้อแดดเดียว", exact: true });
-  await expect(prepWork.getByText(ingredientName, { exact: true })).toBeVisible();
-  await expect(prepWork.getByText(movedStep, { exact: true })).toHaveCount(0);
+  await expect(page.getByText("สูตรนี้ไม่มีรายการในใบงานที่เลือก")).toBeVisible();
 
   await page.goto("./#/work/RCP-021?stage=cook");
   const cookWork = page.getByRole("article", { name: "ข้าวขยำเนื้อแดดเดียว", exact: true });
-  await expect(cookWork.getByText(ingredientName, { exact: true })).toHaveCount(0);
-  await expect(cookWork.getByText(movedStep, { exact: true })).toHaveCount(0);
+  await expect(cookWork.getByText(ingredientName, { exact: true })).toBeVisible();
+  await expect(cookWork.getByText(cookStep, { exact: true })).toBeVisible();
 
   await page.goto("./#/work/RCP-021?stage=service");
   const serviceWork = page.getByRole("article", { name: "ข้าวขยำเนื้อแดดเดียว", exact: true });
   await expect(serviceWork.getByText(ingredientName, { exact: true })).toBeVisible();
-  await expect(serviceWork.getByText(movedStep, { exact: true })).toBeVisible();
+  await expect(serviceWork.getByText(cookStep, { exact: true })).toHaveCount(0);
 
   await page.goto("./#/print");
   await page.getByRole("searchbox", { name: "ค้นหาสูตร" }).fill("RCP-021");
   await page.getByRole("checkbox", { name: "ข้าวขยำเนื้อแดดเดียว · RCP-021" }).check();
   await page.locator("details.print-advanced > summary").click();
-  const printStage = page.getByRole("combobox", { name: "จุดงานที่จะพิมพ์" });
-
-  await printStage.selectOption("prep");
-  const prepPrint = page.getByRole("article", { name: /ข้าวขยำเนื้อแดดเดียว · ผลิตซอสและของเตรียม/u });
-  await expect(prepPrint.getByRole("rowheader", { name: new RegExp(`^${ingredientName}`, "u") })).toBeVisible();
-  await expect(prepPrint.getByText(movedStep, { exact: true })).toHaveCount(0);
+  const printStage = page.getByRole("combobox", { name: "เลือกใบงานที่จะพิมพ์" });
 
   await printStage.selectOption("cook");
-  const cookPrint = page.getByRole("article", { name: /ข้าวขยำเนื้อแดดเดียว · ครัวปรุง/u });
-  await expect(cookPrint.getByRole("rowheader", { name: new RegExp(`^${ingredientName}`, "u") })).toHaveCount(0);
-  await expect(cookPrint.getByText(movedStep, { exact: true })).toHaveCount(0);
+  const cookPrint = page.getByRole("article", { name: /ข้าวขยำเนื้อแดดเดียว · ปรุงหน้าเตา/u });
+  await expect(cookPrint.getByRole("rowheader", { name: new RegExp(`^${ingredientName}`, "u") })).toBeVisible();
+  await expect(cookPrint.getByText(cookStep, { exact: true })).toBeVisible();
 
   await printStage.selectOption("service");
-  const servicePrint = page.getByRole("article", { name: /ข้าวขยำเนื้อแดดเดียว · จัดเสิร์ฟหน้าร้าน/u });
+  const servicePrint = page.getByRole("article", { name: /ข้าวขยำเนื้อแดดเดียว · จัดเสิร์ฟ/u });
   await expect(servicePrint.getByRole("rowheader", { name: new RegExp(`^${ingredientName}`, "u") })).toBeVisible();
-  await expect(servicePrint.getByText(movedStep, { exact: true })).toBeVisible();
+  await expect(servicePrint.getByText(cookStep, { exact: true })).toHaveCount(0);
 });

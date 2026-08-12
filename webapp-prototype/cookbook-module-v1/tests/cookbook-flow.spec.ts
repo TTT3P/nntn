@@ -16,11 +16,11 @@ test("finds the Thai menu, opens its related recipes, and previews the 180 gram 
   await page.getByRole("searchbox", { name: "ค้นหาสูตร" }).fill("RCP-071");
   await page.getByRole("checkbox", { name: "ข้าวหน้าเนื้อตุ๋น · RCP-071" }).check();
   await page.locator("details.print-advanced > summary").click();
-  await page.getByRole("combobox", { name: /^จุดงาน/u }).selectOption("service");
+  await page.getByRole("combobox", { name: "เลือกใบงานที่จะพิมพ์" }).selectOption("service");
 
   await expect(page.getByRole("row", { name: /ข้าวหอมมะลิหุงสุก\s+180 กรัม/u })).toBeVisible();
   await expect(page.getByRole("row", { name: /72 กรัม/u })).toHaveCount(0);
-  await expect(page.getByText("จัดเสิร์ฟหน้าร้าน").first()).toBeVisible();
+  await expect(page.getByText("จัดเสิร์ฟ").first()).toBeVisible();
 });
 
 test("downloads the current Cookbook JSON before revoking its object URL", async ({ page }) => {

@@ -171,14 +171,14 @@ test("prints named collections and deduplicates the daily packet", async ({ page
   });
   await page.goto("./#/print");
 
-  await page.getByRole("button", { name: "พิมพ์ทั้งหมวด ซอสและน้ำจิ้ม 2 สูตร" }).click();
+  await page.getByRole("button", { name: "พิมพ์ชุดสูตร ซอสและน้ำจิ้ม 2 สูตร" }).click();
   await expect(page.getByRole("checkbox", { name: "ซอสทดสอบหนึ่ง · RCP-T6-SAUCE-A" })).toBeChecked();
   await expect(page.getByRole("checkbox", { name: "ซอสทดสอบสอง · RCP-T6-SAUCE-B" })).toBeChecked();
 
-  await page.getByRole("button", { name: "พิมพ์ทั้งหมวด เมนูอาหาร 2 สูตร" }).click();
+  await page.getByRole("button", { name: "พิมพ์ชุดสูตร เมนูอาหาร 2 สูตร" }).click();
   await page.getByRole("button", { name: /^A5 ใบงาน/u }).click();
   await page.locator("details.print-advanced > summary").click();
-  await page.getByRole("combobox", { name: /^จุดงาน/u }).selectOption("service");
+  await page.getByRole("combobox", { name: "เลือกใบงานที่จะพิมพ์" }).selectOption("service");
 
   await expect(page.getByRole("article", { name: /^เมนูทดสอบหนึ่ง ·/u })).toHaveCount(1);
   await expect(page.getByRole("article", { name: /^เมนูทดสอบสอง ·/u })).toHaveCount(1);
@@ -271,7 +271,7 @@ test("prints one A5 SOP without app-shell or blank trailing pages", async ({ pag
   await page.goto("./#/print");
   await setRecipeChecked(page, "ข้าวขยำเนื้อแดดเดียว · RCP-021", true);
   await page.locator("details.print-advanced > summary").click();
-  await page.getByRole("combobox", { name: /^จุดงาน/u }).selectOption("service");
+  await page.getByRole("combobox", { name: "เลือกใบงานที่จะพิมพ์" }).selectOption("service");
   await expect(page.locator(".workstation-sheet")).toHaveCount(1);
 
   await page.emulateMedia({ media: "print" });
@@ -305,7 +305,7 @@ test("shows exact operational facts on Work and Print without Service cost basis
   await page.goto("./#/print");
   await setRecipeChecked(page, "น้ำซุปก๋วยเตี๋ยว V3 · RCP-002", true);
   await expect(page.getByRole("article", {
-    name: /น้ำซุปก๋วยเตี๋ยว V3 · ผลิตซอสและของเตรียม/u,
+    name: /น้ำซุปก๋วยเตี๋ยว V3 · เตรียมล่วงหน้า/u,
   })).toHaveCount(2);
   await expect(page.getByText(
     "ใช้น้ำเปล่าประมาณ 50 ลิตร ต่อหม้อเบอร์ 70",
@@ -359,7 +359,7 @@ test("loads base-aware DEMO media, preserves step attachment, and fits real A5 c
   await page.goto("./#/print");
   await setRecipeChecked(page, "ข้าวหน้าเนื้อตุ๋น · RCP-071", true);
   await page.locator("details.print-advanced > summary").click();
-  await page.getByRole("combobox", { name: /^จุดงาน/u }).selectOption("service");
+  await page.getByRole("combobox", { name: "เลือกใบงานที่จะพิมพ์" }).selectOption("service");
 
   const sheets = page.locator(".workstation-sheet");
   await expect(sheets.first()).toBeVisible();
@@ -396,7 +396,7 @@ test("prints the confirmed flour quantities without clipping an A5 SOP", async (
   await setRecipeChecked(page, "เนื้อตุ๋น (ราดข้าว) · SRCP-019", true);
   await page.getByRole("button", { name: /^A5 ใบงาน/u }).click();
   await page.locator("details.print-advanced > summary").click();
-  await page.getByRole("combobox", { name: /^จุดงาน/u }).selectOption("prep");
+  await page.getByRole("combobox", { name: "เลือกใบงานที่จะพิมพ์" }).selectOption("prep");
 
   const sheets = page.locator(".workstation-sheet");
   await expect(sheets).toHaveCount(7);
@@ -429,7 +429,7 @@ test("prints a methodless recipe as one nonblank A5 DRAFT sheet", async ({ page 
   await setRecipeChecked(page, "ผงคั่วพริกเกลือ · SRCP-018", true);
   await page.getByRole("button", { name: /^A5 ใบงาน/u }).click();
   await page.locator("details.print-advanced > summary").click();
-  await page.getByRole("combobox", { name: /^จุดงาน/u }).selectOption("prep");
+  await page.getByRole("combobox", { name: "เลือกใบงานที่จะพิมพ์" }).selectOption("prep");
 
   const sheet = page.locator(".workstation-sheet");
   await expect(sheet).toHaveCount(1);
@@ -474,7 +474,7 @@ test("keeps every production fixture media sequence in its exact accessible step
   const sequences = [
     {
       stepId: "kitchen-v2-164-draft-001:prep:1",
-      cardName: /เนื้อตุ๋น \(ราดข้าว\) · ผลิตซอสและของเตรียม/u,
+      cardName: /เนื้อตุ๋น \(ราดข้าว\) · เตรียมล่วงหน้า/u,
       stepOrder: 1,
       alts: ["ภาพตัวอย่าง DEMO แสดงขนาดชิ้นเนื้อสำหรับขั้นตอนเตรียม"],
     },
@@ -486,7 +486,7 @@ test("keeps every production fixture media sequence in its exact accessible step
     },
     {
       stepId: "kitchen-v2-165-draft-001:service:2",
-      cardName: /ข้าวหน้าเนื้อตุ๋น · จัดเสิร์ฟหน้าร้าน/u,
+      cardName: /ข้าวหน้าเนื้อตุ๋น · จัดเสิร์ฟ/u,
       stepOrder: 2,
       alts: ["ภาพตัวอย่าง DEMO แสดงตำแหน่งอาหารในกล่องเดลิเวอรี"],
     },
@@ -513,7 +513,7 @@ test("renders A4 two-up sheets with an unclipped odd tail", async ({ page }) => 
   }
   await page.getByRole("button", { name: /^A4 สูตรเต็ม/u }).click();
   await page.locator("details.print-advanced > summary").click();
-  await page.getByRole("combobox", { name: /^จุดงาน/u }).selectOption("service");
+  await page.getByRole("combobox", { name: "เลือกใบงานที่จะพิมพ์" }).selectOption("service");
   const sheets = page.locator(".two-up-sheet");
   await expect(sheets).toHaveCount(2);
 
@@ -587,7 +587,7 @@ for (const viewport of [
     await page.goto("./#/print");
     await setRecipeChecked(page, "ข้าวหน้าเนื้อตุ๋น · RCP-071", true);
     await page.locator("details.print-advanced > summary").click();
-    await page.getByRole("combobox", { name: /^จุดงาน/u }).selectOption("service");
+    await page.getByRole("combobox", { name: "เลือกใบงานที่จะพิมพ์" }).selectOption("service");
     await expect(page.locator(".print-preview")).toBeVisible();
     const printOverflow = await page.evaluate(() => {
       const preview = document.querySelector<HTMLElement>(".print-preview");

@@ -136,12 +136,16 @@ function parseRecipe(value: unknown): CookbookV6Recipe {
 
   const source = value.lineage.source;
   if (source !== "v5" && source !== "catalog") invalid();
+  if (value.primaryWorkStage !== undefined && !STAGES.includes(value.primaryWorkStage as CookbookV6Stage)) invalid();
   return {
     recipeId: meaningfulString(value.recipeId),
     code: nullableString(value.code),
     name: meaningfulString(value.name),
     kind,
     category: stringValue(value.category),
+    ...(value.primaryWorkStage === undefined
+      ? {}
+      : { primaryWorkStage: value.primaryWorkStage as CookbookV6Stage }),
     active: booleanValue(value.active),
     reviewState: stringValue(value.reviewState),
     sourceLocators: stringArray(value.sourceLocators),

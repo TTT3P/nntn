@@ -26,6 +26,7 @@ import {
 import { evaluateReadiness } from "../../domain/review/readiness";
 import { projectKitchenSotPrintSnapshot } from "../../domain/sot/kitchenSotPrintProjection";
 import { projectWorkDocuments } from "../../domain/work/workDocuments";
+import { KITCHEN_PHASE_LABELS } from "../../domain/work/workSheetLanguage";
 import { usePrototype } from "../../prototype/PrototypeProvider";
 import { deriveRecipeMediaCoverage } from "../recipe/recipeMediaCoverage";
 import { decodeRecipeIdentity } from "../recipe/recipeRoute";
@@ -298,9 +299,9 @@ function plannerErrorMessage(error: unknown): string {
     return `เนื้อหาส่วน${sectionLabels[error.section]}เกินพื้นที่ A5 และไม่สามารถพิมพ์โดยตัดข้อมูลได้`;
   }
   if (isStandardError(error)) {
-    return `ข้อมูลชุดพิมพ์ไม่ถูกต้อง กรุณาตรวจสูตร จุดงาน และรูปประกอบ · ${error.name}: ${error.message}`;
+    return `ข้อมูลชุดพิมพ์ไม่ถูกต้อง กรุณาตรวจสูตร ใบงาน และรูปประกอบ · ${error.name}: ${error.message}`;
   }
-  return "ข้อมูลชุดพิมพ์ไม่ถูกต้อง กรุณาตรวจสูตร จุดงาน และรูปประกอบ";
+  return "ข้อมูลชุดพิมพ์ไม่ถูกต้อง กรุณาตรวจสูตร ใบงาน และรูปประกอบ";
 }
 
 function PreviewPage({
@@ -586,7 +587,7 @@ export function PrintCenterPage({
                   <span aria-hidden="true">▤</span><strong>A4 สูตรเต็ม</strong><small>สูตรอ้างอิงฉบับเต็ม</small>
                 </button>
                 <button type="button" aria-pressed={outputIntent === "station"} onClick={() => chooseOutput("station")}>
-                  <span aria-hidden="true">✓</span><strong>A5 ใบงาน</strong><small>ใช้ตามจุดครัว</small>
+                  <span aria-hidden="true">✓</span><strong>A5 ใบงาน</strong><small>ใช้ตามช่วงงานครัว</small>
                 </button>
                 <button type="button" aria-pressed={outputIntent === "booklet"} onClick={() => chooseOutput("booklet")}>
                   <span aria-hidden="true">▥</span><strong>พิมพ์เป็นเล่ม</strong><small>ปก สารบัญ และสูตร</small>
@@ -597,7 +598,7 @@ export function PrintCenterPage({
             <section className="print-selected" aria-label="รายการที่เลือก" aria-live="polite">
               <header><strong>เลือกแล้ว {selectedRecipes.length} สูตร</strong><button type="button" onClick={() => setSelectedKeys([])}>ล้างการเลือก</button></header>
               {selectedRecipes.length === 0
-                ? <p>เลือกสูตรจากหมวดด้านบน</p>
+                ? <p>เลือกสูตรจากชุดด้านบน</p>
                 : <div>{selectedRecipes.map((recipe) => <span className="print-selected-chip" key={identityKey(recipe.recipeId)}>{recipe.name}</span>)}</div>}
             </section>
 
@@ -619,12 +620,12 @@ export function PrintCenterPage({
                 <summary>ตั้งค่าการพิมพ์เพิ่มเติม</summary>
                 <div className="print-control-grid">
                   <label>
-                    จุดงานที่จะพิมพ์
+                    เลือกใบงานที่จะพิมพ์
                     <select value={stage} onChange={(event) => setStage(event.target.value as WorkStage | "all")}>
-                      <option value="all">ทุกจุดงาน</option>
-                      <option value="prep">เตรียม</option>
-                      <option value="cook">ปรุง</option>
-                      <option value="service">จัดเสิร์ฟ</option>
+                      <option value="all">ทุกใบงาน</option>
+                      <option value="prep">{KITCHEN_PHASE_LABELS.prep}</option>
+                      <option value="cook">{KITCHEN_PHASE_LABELS.cook}</option>
+                      <option value="service">{KITCHEN_PHASE_LABELS.service}</option>
                     </select>
                   </label>
                   <label>
@@ -635,7 +636,7 @@ export function PrintCenterPage({
                       setOutputIntent(nextTemplate === "two-up" ? "master" : "station");
                     }}>
                       <option value="auto">แนะนำอัตโนมัติ</option>
-                      <option value="station">A5 จุดงาน</option>
+                      <option value="station">A5 ใบงาน</option>
                       <option value="two-up">A4 สองใบต่อหน้า</option>
                     </select>
                   </label>
@@ -695,7 +696,7 @@ export function PrintCenterPage({
                 <span>{activeCollection?.label ?? (printSetMode.kind === "daily" ? "ชุดงานวันนี้" : "ชุดเลือกเอง")}</span>
                 <span>{selectedRecipes.length} สูตร</span>
                 <span>{outputCount} {outputIntent === "booklet" ? "หน้าสูตร" : "แผ่น"}</span>
-                <span>อ้างอิงสูตรนอกหมวด {projection.externalReferences.length} สูตร</span>
+                <span>อ้างอิงสูตรนอกชุด {projection.externalReferences.length} สูตร</span>
                 <span>{projection.duplicateFree ? "ไม่มีเอกสารซ้ำ" : "พบเอกสารซ้ำ"}</span>
               </div>
             )}
@@ -711,7 +712,7 @@ export function PrintCenterPage({
 
             {selectedIds.length === 0 && <p className="print-empty-state" role="status">เลือกอย่างน้อยหนึ่งสูตรเพื่อสร้างชุดพิมพ์</p>}
             {selectedIds.length > 0 && (outputIntent === "booklet" || multiplierValid) && planningError === null && outputCount === 0 && (
-              <p className="print-empty-state" role="status">ไม่มีเอกสารที่ตรงกับจุดงานและชุดที่เลือก</p>
+              <p className="print-empty-state" role="status">ไม่มีใบงานที่ตรงกับช่วงงานและชุดที่เลือก</p>
             )}
 
             {outputIntent === "booklet" && bookletRecipes.length > 0 && (

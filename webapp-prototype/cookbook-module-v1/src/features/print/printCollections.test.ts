@@ -28,7 +28,7 @@ describe("buildPrintCollections", () => {
       { key: "rice-sides", label: "ข้าวและเครื่องเคียง", ids: [] },
       { key: "stock-prep", label: "น้ำซุปและของเตรียม", ids: [] },
       { key: "plating", label: "จัดจาน", ids: [] },
-      { key: "unassigned", label: "ยังไม่จัดหมวด", ids: ["RCP-CUSTOM"] },
+      { key: "unassigned", label: "ยังไม่จัดชุดสูตร", ids: ["RCP-CUSTOM"] },
     ]);
 
     expect(customRecipe.category).toBe("หมวดเดิมจากระบบเก่า");
@@ -81,7 +81,7 @@ describe("buildPrintCollections", () => {
       { key: "rice-sides", label: "ข้าวและเครื่องเคียง", category: "ข้าวและเครื่องเคียง" },
       { key: "stock-prep", label: "น้ำซุปและของเตรียม", category: "น้ำซุปและของเตรียม" },
       { key: "plating", label: "จัดจาน", category: "จัดจาน" },
-      { key: "unassigned", label: "ยังไม่จัดหมวด", category: null },
+      { key: "unassigned", label: "ยังไม่จัดชุดสูตร", category: null },
     ]);
   });
 });

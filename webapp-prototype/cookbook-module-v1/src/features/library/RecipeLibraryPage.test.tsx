@@ -287,7 +287,7 @@ describe("RecipeLibraryPage", () => {
     expect(disclosure).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByLabelText("ประเภทสูตร")).toBeVisible();
     expect(screen.getByLabelText("สถานะข้อมูล")).toBeVisible();
-    expect(screen.getByLabelText("จุดงาน")).toBeVisible();
+    expect(screen.getByLabelText("ช่วงงานครัว")).toBeVisible();
   });
 
   test("shows named removable chips and clear-all only for active filters", async () => {
@@ -315,7 +315,7 @@ describe("RecipeLibraryPage", () => {
 
   test.each([
     ["ประเภทสูตร", "sellable_menu", "ข้าวหน้าเนื้อยากินิกุ"],
-    ["จุดงาน", "cook", "สูตรครัวปรุง"],
+    ["ช่วงงานครัว", "cook", "สูตรครัวปรุง"],
     ["สถานะข้อมูล", "waiting", "สูตรไม่มีวิธี"],
   ])("filters independently with %s", async (label, value, expectedName) => {
     const user = userEvent.setup();

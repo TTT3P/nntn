@@ -1,4 +1,5 @@
 import { parseCookbookV6 } from "./parseCookbookV6";
+import { inferPrimaryWorkStage, ingredientWorkStages } from "./recipeWorkSheets";
 import type {
   CookbookV6Document,
   CookbookV6IngredientLine,
@@ -21,6 +22,7 @@ export type MethodEditablePatch = Partial<Pick<CookbookV6MethodStep, "stage" | "
 
 export type CookbookV6Edit =
   | { type: "recipe-update"; recipeId: string; patch: RecipeEditablePatch }
+  | { type: "recipe-primary-work-stage-update"; recipeId: string; stage: CookbookV6Stage }
   | { type: "ingredient-add"; recipeId: string; afterLineId: string | null; line: CookbookV6IngredientLine; workStages?: CookbookV6Stage[] }
   | { type: "ingredient-update"; recipeId: string; lineId: string; patch: IngredientEditablePatch }
   | { type: "ingredient-rename"; recipeId: string; lineId: string; name: string }
@@ -76,6 +78,7 @@ function syncMethodOrder(recipe: CookbookV6Recipe): void {
 
 function stagesForNewLine(recipe: CookbookV6Recipe, requested: CookbookV6Stage[] | undefined): CookbookV6Stage[] {
   if (requested !== undefined) return [...new Set(requested)];
+  if (recipe.primaryWorkStage !== undefined) return [recipe.primaryWorkStage];
   const current = Object.keys(recipe.workDocuments) as CookbookV6Stage[];
   return current.length === 1 ? current : [];
 }
@@ -88,11 +91,56 @@ function ensureWorkDocument(recipe: CookbookV6Recipe, stage: CookbookV6Stage) {
   return created;
 }
 
+function changePrimaryWorkStage(recipe: CookbookV6Recipe, stage: CookbookV6Stage): void {
+  const previous = inferPrimaryWorkStage(recipe);
+  const hasWorkDocuments = Object.keys(recipe.workDocuments).length > 0;
+  recipe.primaryWorkStage = stage;
+
+  if (previous === null) {
+    if (!hasWorkDocuments) {
+      const document = ensureWorkDocument(recipe, stage);
+      document.ingredientLineIds = recipe.ingredients.filter(({ active }) => active).map(({ lineId }) => lineId);
+      document.stepIds = recipe.methodSteps.map(({ stepId }) => stepId);
+      for (const step of recipe.methodSteps) step.stage = stage;
+    }
+    return;
+  }
+  if (previous === stage) return;
+
+  const inheritedLineIds = recipe.ingredients
+    .filter(({ lineId }) => {
+      const stages = ingredientWorkStages(recipe, lineId);
+      return stages.length === 1 && stages[0] === previous;
+    })
+    .map(({ lineId }) => lineId);
+  const inheritedLineIdSet = new Set(inheritedLineIds);
+  const inheritedStepIds = recipe.methodSteps
+    .filter((step) => step.stage === previous)
+    .map(({ stepId }) => stepId);
+  const inheritedStepIdSet = new Set(inheritedStepIds);
+
+  for (const document of Object.values(recipe.workDocuments)) {
+    document.ingredientLineIds = document.ingredientLineIds.filter((lineId) => !inheritedLineIdSet.has(lineId));
+    document.stepIds = document.stepIds.filter((stepId) => !inheritedStepIdSet.has(stepId));
+  }
+  const nextDocument = ensureWorkDocument(recipe, stage);
+  nextDocument.ingredientLineIds.push(...inheritedLineIds);
+  nextDocument.stepIds.push(...inheritedStepIds);
+  for (const step of recipe.methodSteps) {
+    if (inheritedStepIdSet.has(step.stepId)) step.stage = stage;
+  }
+  syncIngredientOrder(recipe);
+  syncMethodOrder(recipe);
+}
+
 function applyEdit(document: CookbookV6Document, edit: CookbookV6Edit): void {
   const recipe = recipeFor(document, edit.recipeId);
   switch (edit.type) {
     case "recipe-update":
       Object.assign(recipe, edit.patch);
+      return;
+    case "recipe-primary-work-stage-update":
+      changePrimaryWorkStage(recipe, edit.stage);
       return;
     case "ingredient-add": {
       if (recipe.ingredients.some((line) => line.lineId === edit.line.lineId)) fail("DUPLICATE_INGREDIENT_LINE");

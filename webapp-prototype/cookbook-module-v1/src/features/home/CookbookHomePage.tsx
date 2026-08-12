@@ -44,7 +44,7 @@ export function CookbookHomePage() {
           <div className="section-heading"><div><h2 id="daily-work-title">งานประจำ</h2><p>เริ่มจากงานที่ต้องใช้ในครัววันนี้</p></div></div>
           <nav className="role-center__actions" aria-label="งานประจำ">
             <Link to="/recipes"><span aria-hidden="true">⌕</span><strong>ค้นหาและเปิดสูตร</strong><small>ดูวัตถุดิบ วิธีทำ และสูตรประกอบ</small><b aria-hidden="true">›</b></Link>
-            <Link to="/recipes?mode=work"><span aria-hidden="true">▤</span><strong>เปิดใบงานครัว</strong><small>เลือกสูตรและจุดงานที่ต้องใช้</small><b aria-hidden="true">›</b></Link>
+            <Link to="/recipes?mode=work"><span aria-hidden="true">▤</span><strong>เปิดใบงานครัว</strong><small>เลือกสูตรและช่วงงานที่ต้องใช้</small><b aria-hidden="true">›</b></Link>
             <Link to="/print"><span aria-hidden="true">▣</span><strong>จัดชุดพิมพ์</strong><small>เตรียม A5, A4 หรือหนังสือสูตร</small><b aria-hidden="true">›</b></Link>
           </nav>
         </section>

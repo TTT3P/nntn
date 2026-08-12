@@ -7,13 +7,10 @@ import type {
   WorkStage,
 } from "../../domain/cookbook/types";
 import type { MediaIndex, WorkstationPage } from "../../domain/print/printPlanner";
+import { KITCHEN_PHASE_LABELS } from "../../domain/work/workSheetLanguage";
 import { resolveSampleMediaUrl } from "../media/sampleMediaUrl";
 
-const STAGE_LABELS: Record<WorkStage, string> = {
-  prep: "ผลิตซอสและของเตรียม",
-  cook: "ครัวปรุง / BOM",
-  service: "จัดเสิร์ฟหน้าร้าน",
-};
+const STAGE_LABELS: Record<WorkStage, string> = KITCHEN_PHASE_LABELS;
 
 const ROLE_LABELS: Record<StepMediaLink["role"], string> = {
   before: "ก่อนทำ",

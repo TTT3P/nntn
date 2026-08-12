@@ -29,7 +29,7 @@ test("keeps normal Cookbook browsing and printing on the isolated loopback servi
   for (const stage of ["prep", "cook", "service", "all"] as const) {
     await page.goto(`./#/work/RCP-071?stage=${stage}`);
     await expect(page.getByRole("heading", { name: "ข้าวหน้าเนื้อตุ๋น", level: 2 })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "จุดงานไม่ถูกต้อง" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "ใบงานไม่ถูกต้อง" })).toHaveCount(0);
     await strictBrowserBoundary.drain();
   }
 
@@ -46,7 +46,7 @@ test("keeps normal Cookbook browsing and printing on the isolated loopback servi
   }
   await page.getByRole("button", { name: /^A4 สูตรเต็ม/u }).click();
   await page.locator("details.print-advanced > summary").click();
-  await page.getByRole("combobox", { name: /^จุดงาน/u }).selectOption("service");
+  await page.getByRole("combobox", { name: "เลือกใบงานที่จะพิมพ์" }).selectOption("service");
   await expect(page.locator(".two-up-sheet")).toHaveCount(2);
   await strictBrowserBoundary.drain();
 });

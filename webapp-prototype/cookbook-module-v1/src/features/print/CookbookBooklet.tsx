@@ -57,7 +57,7 @@ function RecipePage({
       <dl className="cookbook-recipe__facts">
         <div><dt>ผลผลิต</dt><dd>{recipe.yieldText ?? "รอเติมผลผลิต"}</dd></div>
         <div><dt>ประเภท</dt><dd>{recipe.kind === "sellable_menu" ? "เมนูและการประกอบ" : "สูตรเตรียม"}</dd></div>
-        <div><dt>หมวด</dt><dd>{recipe.category?.trim() || "ยังไม่จัดหมวด"}</dd></div>
+        <div><dt>ชุดสูตร</dt><dd>{recipe.category?.trim() || "ยังไม่จัดชุดสูตร"}</dd></div>
       </dl>
 
       <div className="cookbook-recipe__body">

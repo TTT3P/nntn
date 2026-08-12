@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import type { CookbookV6Edit } from "../../domain/cookbookV6/editCookbookV6";
+import {
+  inferPrimaryWorkStage,
+  ingredientStagesAfterPrimaryChange,
+  ingredientWorkStages,
+  methodStageAfterPrimaryChange,
+} from "../../domain/cookbookV6/recipeWorkSheets";
 import type { CookbookV6IngredientLine, CookbookV6MethodStep, CookbookV6Recipe, CookbookV6Stage } from "../../domain/cookbookV6/types";
+import { KITCHEN_PHASE_DESCRIPTIONS, KITCHEN_PHASE_LABELS } from "../../domain/work/workSheetLanguage";
 import { useCookbookDocument } from "../cookbook/CookbookDocumentProvider";
 import { STANDARD_PRINT_COLLECTIONS } from "../print/printCollections";
 import { CUSTOM_INGREDIENT_UNIT, normalizeSelectedUnit, STANDARD_INGREDIENT_UNITS } from "./ingredientUnits";
@@ -32,9 +39,9 @@ const STANDARD_CATEGORY_OPTIONS = STANDARD_PRINT_COLLECTIONS.flatMap((collection
 ));
 
 const WORK_STAGE_OPTIONS: { value: CookbookV6Stage; label: string }[] = [
-  { value: "prep", label: "เตรียม" },
-  { value: "cook", label: "ปรุง" },
-  { value: "service", label: "จัดเสิร์ฟ" },
+  { value: "prep", label: KITCHEN_PHASE_LABELS.prep },
+  { value: "cook", label: KITCHEN_PHASE_LABELS.cook },
+  { value: "service", label: KITCHEN_PHASE_LABELS.service },
 ];
 
 let localSequence = 0;
@@ -52,25 +59,8 @@ function unitDraft(unitText: string) {
   };
 }
 
-function ingredientWorkStages(workDocuments: CookbookV6Recipe["workDocuments"], lineId: string): CookbookV6Stage[] {
-  return WORK_STAGE_OPTIONS.flatMap(({ value }) => (
-    workDocuments[value]?.ingredientLineIds.includes(lineId) ? [value] : []
-  ));
-}
-
-function defaultIngredientWorkStages(original: CookbookV6Recipe, draft: RecipeDraft): CookbookV6Stage[] {
-  const effectiveStages = new Set<CookbookV6Stage>();
-  for (const { value } of WORK_STAGE_OPTIONS) {
-    if (original.workDocuments[value] !== undefined) effectiveStages.add(value);
-  }
-  for (const line of draft.ingredients) {
-    if (!line.removed) line.workStages.forEach((stage) => effectiveStages.add(stage));
-  }
-  for (const step of draft.methodSteps) {
-    if (!step.removed && step.stage !== "") effectiveStages.add(step.stage);
-  }
-  const stages = WORK_STAGE_OPTIONS.flatMap(({ value }) => effectiveStages.has(value) ? [value] : []);
-  return stages.length === 1 ? stages : [];
+function defaultIngredientWorkStages(draft: RecipeDraft): CookbookV6Stage[] {
+  return draft.primaryWorkStage === undefined ? [] : [draft.primaryWorkStage];
 }
 
 function sameStages(left: readonly CookbookV6Stage[], right: readonly CookbookV6Stage[]): boolean {
@@ -79,13 +69,15 @@ function sameStages(left: readonly CookbookV6Stage[], right: readonly CookbookV6
 
 function toDraft(recipe: CookbookV6Recipe): RecipeDraft {
   const { ingredients, methodSteps, workDocuments, ...recipeFields } = structuredClone(recipe);
+  void workDocuments;
   return {
     ...recipeFields,
+    primaryWorkStage: inferPrimaryWorkStage(recipe) ?? undefined,
     ingredients: ingredients.map((line) => ({
       ...line,
       removed: false,
       ...unitDraft(line.unitText),
-      workStages: ingredientWorkStages(workDocuments, line.lineId),
+      workStages: ingredientWorkStages(recipe, line.lineId),
     })),
     methodSteps: methodSteps.map((step) => ({ ...step, removed: false })),
   };
@@ -106,6 +98,13 @@ function buildEdits(original: CookbookV6Recipe, draft: RecipeDraft): CookbookV6E
       methodDecisionNote: draft.methodDecisionNote,
     },
   }];
+  if (draft.primaryWorkStage !== undefined && draft.primaryWorkStage !== original.primaryWorkStage) {
+    edits.push({
+      type: "recipe-primary-work-stage-update",
+      recipeId: original.recipeId,
+      stage: draft.primaryWorkStage,
+    });
+  }
   const originalLineIds = new Set(original.ingredients.map(({ lineId }) => lineId));
   for (const line of draft.ingredients) {
     if (originalLineIds.has(line.lineId) && line.removed) {
@@ -133,7 +132,7 @@ function buildEdits(original: CookbookV6Recipe, draft: RecipeDraft): CookbookV6E
           active: line.active,
         },
       });
-      const originalStages = ingredientWorkStages(original.workDocuments, line.lineId);
+      const originalStages = ingredientWorkStages(original, line.lineId);
       if (!sameStages(originalStages, line.workStages)) {
         edits.push({
           type: "ingredient-work-stages-update",
@@ -208,6 +207,21 @@ function moveItem<T>(values: T[], from: number, to: number): T[] {
   return next;
 }
 
+function ingredientRoutingLabel(stages: readonly CookbookV6Stage[], primary: CookbookV6Stage | undefined): string {
+  if (stages.length === 0) return "ยังไม่อยู่ในใบงาน — รายการนี้จะไม่ถูกพิมพ์";
+  if (primary !== undefined && stages.length === 1 && stages[0] === primary) {
+    return `อยู่ในใบ${KITCHEN_PHASE_LABELS[primary]}ตามสูตร`;
+  }
+  return `แยกไปใบ${stages.map((stage) => KITCHEN_PHASE_LABELS[stage]).join(" และ ")}`;
+}
+
+function methodRoutingLabel(stage: MethodDraft["stage"], primary: CookbookV6Stage | undefined): string {
+  if (stage === "") return "ยังไม่อยู่ในใบงาน — ขั้นตอนนี้จะไม่ถูกพิมพ์";
+  return stage === primary
+    ? `อยู่ในใบ${KITCHEN_PHASE_LABELS[stage]}ตามสูตร`
+    : `แยกไปใบ${KITCHEN_PHASE_LABELS[stage]}`;
+}
+
 export function RecipeEditor() {
   const { recipeId: routeSegment } = useParams();
   const cookbook = useCookbookDocument();
@@ -216,6 +230,7 @@ export function RecipeEditor() {
   const [draft, setDraft] = useState<RecipeDraft | null>(() => sourceRecipe === undefined ? null : toDraft(sourceRecipe));
   const [submitted, setSubmitted] = useState(false);
   const [validationMessage, setValidationMessage] = useState<string | null>(null);
+  const [advancedRoutingOpen, setAdvancedRoutingOpen] = useState(false);
 
   const draftChanged = sourceRecipe !== undefined && draft !== null && JSON.stringify(draft) !== JSON.stringify(toDraft(sourceRecipe));
   const hasUnsavedChanges = (draftChanged && !submitted) || cookbook.dirty;
@@ -302,6 +317,31 @@ export function RecipeEditor() {
     }));
   }
 
+  function selectPrimaryWorkStage(nextPrimary: CookbookV6Stage) {
+    const currentSource = sourceRecipe;
+    if (currentSource === undefined) return;
+    const hadWorkDocuments = Object.keys(currentSource.workDocuments).length > 0;
+    change((current) => {
+      const previousPrimary = current.primaryWorkStage ?? null;
+      return {
+        ...current,
+        primaryWorkStage: nextPrimary,
+        ingredients: current.ingredients.map((line) => ({
+          ...line,
+          workStages: line.active
+            ? ingredientStagesAfterPrimaryChange(line.workStages, previousPrimary, nextPrimary, hadWorkDocuments)
+            : line.workStages,
+        })),
+        methodSteps: current.methodSteps.map((step) => ({
+          ...step,
+          stage: step.stage === ""
+            ? (previousPrimary === null && !hadWorkDocuments ? nextPrimary : step.stage)
+            : methodStageAfterPrimaryChange(step.stage, previousPrimary, nextPrimary, hadWorkDocuments),
+        })),
+      };
+    });
+  }
+
   async function save() {
     const currentDraft = draft;
     const currentSource = sourceRecipe;
@@ -323,7 +363,7 @@ export function RecipeEditor() {
     if (visibleLines.some((line) => line.name.trim() === "")) return setValidationMessage("กรุณาระบุชื่อวัตถุดิบที่เพิ่ม");
     if (visibleSteps.some((step) => step.instruction.trim() === "")) return setValidationMessage("กรุณาระบุวิธีทำในขั้นตอนที่เพิ่ม");
     const blankStageIndex = currentDraft.methodSteps.findIndex((step) => !step.removed && step.stage === "");
-    if (blankStageIndex >= 0) return setValidationMessage(`เลือกจุดงานของขั้นตอนที่ ${blankStageIndex + 1}`);
+    if (blankStageIndex >= 0) return setValidationMessage(`เลือกใบงานของขั้นตอนที่ ${blankStageIndex + 1}`);
     cookbook.applyEdits(buildEdits(currentSource, currentDraft));
     setSubmitted(true);
     await cookbook.save();
@@ -344,29 +384,37 @@ export function RecipeEditor() {
         <label>ประเภทสูตร<select value={draft.kind} onChange={(event) => change((current) => ({ ...current, kind: event.target.value as CookbookV6Recipe["kind"] }))}>
           <option value="sellable_menu">เมนูขาย</option><option value="prepared_recipe">สูตรเตรียม</option><option value="sub_recipe">สูตรย่อย</option>
         </select></label>
-        <div className="recipe-editor__field-help"><label>หมวดหมู่<select value={draft.category} onChange={(event) => change((current) => ({ ...current, category: event.target.value }))}>
-          <option value="">ยังไม่จัดหมวด</option>
+        <div className="recipe-editor__field-help"><label>ชุดสูตร<select value={draft.category} onChange={(event) => change((current) => ({ ...current, category: event.target.value }))}>
+          <option value="">ยังไม่จัดชุดสูตร</option>
           {hasLegacyCategory && <option value={draft.category}>{draft.category}</option>}
           {STANDARD_CATEGORY_OPTIONS.map(({ label, value }) => <option key={value} value={value}>{label}</option>)}
-        </select></label><p>ใช้จัดกลุ่มสูตรในศูนย์พิมพ์ ไม่ได้กำหนดจุดงาน</p></div>
+        </select></label><p>ใช้รวมสูตรประเภทเดียวกันในคลังและศูนย์พิมพ์</p></div>
         <label>ผลผลิต<input value={draft.yieldText} onChange={(event) => change((current) => ({ ...current, yieldText: event.target.value }))} placeholder="เช่น 1 หม้อ หรือ 10 ที่" /></label>
         <label className="recipe-editor__toggle"><input type="checkbox" checked={draft.active} onChange={(event) => change((current) => ({ ...current, active: event.target.checked }))} />เปิดใช้งานสูตร</label>
         <label className="recipe-editor__wide">หมายเหตุหน้าครัว<textarea value={draft.operationalNotes.join("\n")} onChange={(event) => change((current) => ({ ...current, operationalNotes: event.target.value.split("\n") }))} /></label>
       </section>
 
       <section className="content-panel recipe-editor__work-summary">
-        <div className="recipe-editor__section-heading"><div><h2>จุดงานและการพิมพ์</h2><p>กำหนดว่าวัตถุดิบและขั้นตอนใดจะอยู่ในใบงานแต่ละจุด เมื่อเลือกจุดงานในศูนย์พิมพ์ ระบบจะแสดงเฉพาะรายการที่กำหนดไว้ที่นี่</p></div></div>
-        <div className="recipe-editor__stage-ledger" aria-live="polite">
-          {WORK_STAGE_OPTIONS.map(({ value, label }) => {
-            const ingredientCount = visibleLines.filter((line) => line.workStages.includes(value)).length;
-            const stepCount = visibleSteps.filter((step) => step.stage === value).length;
-            return <div className="recipe-editor__stage-row" key={value}>
-              <strong>{label}</strong>
-              {ingredientCount === 0 && stepCount === 0
-                ? <span>ยังไม่มีรายการในใบงานนี้</span>
-                : <span>วัตถุดิบ {ingredientCount} รายการ · ขั้นตอน {stepCount} ขั้น</span>}
-            </div>;
-          })}
+        <div className="recipe-editor__section-heading"><div><h2>ใบงานของสูตร</h2><p>เลือกช่วงหลักที่ครัวจะใช้สูตรนี้ ระบบจะจัดวัตถุดิบและวิธีทำให้อยู่ในใบเดียวกัน</p></div></div>
+        <fieldset className="recipe-editor__primary-work-sheet" role="radiogroup">
+          <legend>ใบงานหลักของสูตร</legend>
+          <div className="recipe-editor__primary-options">
+            {WORK_STAGE_OPTIONS.map(({ value, label }) => <label key={value}>
+              <input
+                aria-label={label}
+                type="radio"
+                name="primary-work-stage"
+                checked={draft.primaryWorkStage === value}
+                onChange={() => selectPrimaryWorkStage(value)}
+              />
+              <span><strong>{label}</strong><small>{KITCHEN_PHASE_DESCRIPTIONS[value]}</small></span>
+            </label>)}
+          </div>
+        </fieldset>
+        <div className="recipe-editor__primary-outcome" aria-live="polite">
+          {draft.primaryWorkStage === undefined
+            ? <p>ยังไม่ได้เลือกใบงานหลัก · รายการเดิมจะไม่ถูกย้าย</p>
+            : <p>สูตรนี้ใช้ใบ{KITCHEN_PHASE_LABELS[draft.primaryWorkStage]}เป็นหลัก · วัตถุดิบ {visibleLines.length} รายการ · ขั้นตอน {visibleSteps.length} ขั้น</p>}
         </div>
       </section>
 
@@ -376,7 +424,7 @@ export function RecipeEditor() {
           ingredients: [...current.ingredients, {
             lineId: nextId("ingredient"), name: "", kind: "ingredient", amountText: "", unitText: "", sourceDisplayText: "",
             ingredientId: null, componentRecipeId: null, servingNote: "", costBasisText: "", decisionStatus: "", selectedSource: null,
-            active: true, removed: false, unitSelection: "", customUnit: "", workStages: defaultIngredientWorkStages(sourceRecipe, current),
+            active: true, removed: false, unitSelection: "", customUnit: "", workStages: defaultIngredientWorkStages(current),
           }],
         }))}>เพิ่มวัตถุดิบ</button></div>
         <div className="recipe-editor__list">{draft.ingredients.map((line, index) => {
@@ -402,17 +450,7 @@ export function RecipeEditor() {
                 <option value="">เลือกสูตรเตรียม</option>
                 {componentRecipes.map((recipe) => <option key={recipe.recipeId} value={recipe.recipeId}>{recipe.name}{recipe.active ? "" : " (ปิดใช้งาน)"}</option>)}
               </select></label>}
-              <fieldset className="recipe-editor__stage-membership" aria-label={`พิมพ์วัตถุดิบนี้ในใบงาน รายการ ${number}`}>
-                <legend>พิมพ์วัตถุดิบนี้ในใบงาน</legend>
-                <div>{WORK_STAGE_OPTIONS.map(({ value, label }) => <label key={value}>
-                  <input type="checkbox" checked={line.workStages.includes(value)} onChange={(event) => patchIngredient(index, {
-                    workStages: event.target.checked
-                      ? [...line.workStages, value]
-                      : line.workStages.filter((stage) => stage !== value),
-                  })} />{label}
-                </label>)}</div>
-                {line.workStages.length === 0 && <p>ยังไม่อยู่ในใบงาน — รายการนี้จะไม่ถูกพิมพ์</p>}
-              </fieldset>
+              <p className="recipe-editor__routing-badge">{ingredientRoutingLabel(line.workStages, draft.primaryWorkStage)}</p>
               <label className="recipe-editor__toggle"><input type="checkbox" checked={line.active} onChange={(event) => patchIngredient(index, { active: event.target.checked })} />ใช้งานวัตถุดิบ รายการ {number}</label>
               <div className="editor-row__actions">
                 <button type="button" aria-label={`ย้ายวัตถุดิบรายการ ${number} ขึ้น`} disabled={index === 0} onClick={() => change((current) => ({ ...current, ingredients: moveItem(current.ingredients, index, index - 1) }))}>ขึ้น</button>
@@ -427,7 +465,7 @@ export function RecipeEditor() {
       <section className="content-panel">
         <div className="recipe-editor__section-heading"><div><h2>วิธีทำ</h2><p>เรียงตามลำดับที่พนักงานต้องทำจริง</p></div><button type="button" onClick={() => change((current) => ({
           ...current,
-          methodSteps: [...current.methodSteps, { stepId: nextId("method"), stage: "", instruction: "", order: current.methodSteps.length + 1, removed: false }],
+          methodSteps: [...current.methodSteps, { stepId: nextId("method"), stage: current.primaryWorkStage ?? "", instruction: "", order: current.methodSteps.length + 1, removed: false }],
         }))}>เพิ่มขั้นตอน</button></div>
         <div className="recipe-editor__list">{draft.methodSteps.map((step, index) => {
           const number = index + 1;
@@ -435,11 +473,7 @@ export function RecipeEditor() {
             <legend>ขั้นตอน {number}</legend>
             {step.removed ? <><p>รอลบเมื่อบันทึก</p><button type="button" onClick={() => patchMethod(index, { removed: false })}>เลิกทำ</button></> : <>
               <label className="recipe-editor__wide">วิธีทำ ขั้นตอน {number}<textarea value={step.instruction} onChange={(event) => patchMethod(index, { instruction: event.target.value })} /></label>
-              <div className="recipe-editor__method-stage">
-                <label htmlFor={`method-stage-${step.stepId}`}>จุดงานของขั้นตอน ขั้นตอน {number}</label>
-                <select id={`method-stage-${step.stepId}`} value={step.stage} onChange={(event) => patchMethod(index, { stage: event.target.value as MethodDraft["stage"] })}><option value="">เลือกจุดงาน</option>{WORK_STAGE_OPTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}</select>
-                {step.stage !== "" && <p>ขั้นตอนนี้จะพิมพ์ในใบงาน “{WORK_STAGE_OPTIONS.find(({ value }) => value === step.stage)?.label}”</p>}
-              </div>
+              <p className="recipe-editor__routing-badge">{methodRoutingLabel(step.stage, draft.primaryWorkStage)}</p>
               <div className="editor-row__actions">
                 <button type="button" aria-label={`ย้ายขั้นตอน ${number} ขึ้น`} disabled={index === 0} onClick={() => change((current) => ({ ...current, methodSteps: moveItem(current.methodSteps, index, index - 1) }))}>ขึ้น</button>
                 <button type="button" aria-label={`ย้ายขั้นตอน ${number} ลง`} disabled={index === draft.methodSteps.length - 1} onClick={() => change((current) => ({ ...current, methodSteps: moveItem(current.methodSteps, index, index + 1) }))}>ลง</button>
@@ -449,6 +483,45 @@ export function RecipeEditor() {
           </fieldset>;
         })}</div>
       </section>
+
+      <details className="content-panel recipe-editor__advanced-routing" open={advancedRoutingOpen}>
+        <summary onClick={(event) => { event.preventDefault(); setAdvancedRoutingOpen((open) => !open); }}><strong>แยกบางรายการไปใบงานอื่น</strong><span>ใช้เมื่อรายการหนึ่งต้องไปทำคนละช่วงกับใบงานหลักเท่านั้น</span></summary>
+        {advancedRoutingOpen && <div className="recipe-editor__routing-ledger">
+          <section aria-labelledby="ingredient-routing-title">
+            <h2 id="ingredient-routing-title">วัตถุดิบ</h2>
+            {draft.ingredients.map((line, index) => {
+              if (line.removed || !line.active) return null;
+              const number = index + 1;
+              return <fieldset className="recipe-editor__stage-membership" key={line.lineId} aria-label={`กำหนดใบงานของวัตถุดิบ รายการ ${number}`}>
+                <legend>{line.name.trim() || `รายการ ${number}`}</legend>
+                <div>{WORK_STAGE_OPTIONS.map(({ value, label }) => <label key={value}>
+                  <input type="checkbox" checked={line.workStages.includes(value)} onChange={(event) => patchIngredient(index, {
+                    workStages: event.target.checked
+                      ? [...line.workStages, value]
+                      : line.workStages.filter((stage) => stage !== value),
+                  })} />{label}
+                </label>)}</div>
+                {line.workStages.length === 0 && <p>ยังไม่อยู่ในใบงาน — รายการนี้จะไม่ถูกพิมพ์</p>}
+              </fieldset>;
+            })}
+          </section>
+          <section aria-labelledby="method-routing-title">
+            <h2 id="method-routing-title">วิธีทำ</h2>
+            {draft.methodSteps.map((step, index) => {
+              if (step.removed) return null;
+              const number = index + 1;
+              return <div className="recipe-editor__method-stage" key={step.stepId}>
+                <label htmlFor={`method-stage-${step.stepId}`}>ใบงานของขั้นตอน ขั้นตอน {number}</label>
+                <select id={`method-stage-${step.stepId}`} value={step.stage} onChange={(event) => patchMethod(index, { stage: event.target.value as MethodDraft["stage"] })}>
+                  <option value="">เลือกใบงาน</option>
+                  {WORK_STAGE_OPTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                </select>
+                <p>{methodRoutingLabel(step.stage, draft.primaryWorkStage)}</p>
+              </div>;
+            })}
+          </section>
+        </div>}
+      </details>
 
       <div className="recipe-editor__savebar"><Link className="button-link" to={`/recipes/${encodedId}`}>ยกเลิก</Link><button className="button-link button-link--primary" type="submit" disabled={!hasUnsavedChanges || cookbook.saveState === "saving"}>บันทึกสูตร</button></div>
     </form>

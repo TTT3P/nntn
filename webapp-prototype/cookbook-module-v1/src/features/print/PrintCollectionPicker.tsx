@@ -62,14 +62,14 @@ export function PrintCollectionPicker({
           <button
             type="button"
             key={collection.key}
-            aria-label={`พิมพ์ทั้งหมวด ${collection.label} ${collection.recipes.length} สูตร`}
+            aria-label={`พิมพ์ชุดสูตร ${collection.label} ${collection.recipes.length} สูตร`}
             aria-pressed={activeMode === "collection" && activeCollectionKey === collection.key}
             disabled={collection.recipes.length === 0}
             onClick={() => onChooseCollection(collection.key)}
           >
             <strong>{collection.label}</strong>
             <span>{collection.recipes.length} สูตร</span>
-            <small>พิมพ์ทั้งหมวด</small>
+            <small>พิมพ์ทั้งชุด</small>
           </button>
         ))}
       </div>
@@ -116,7 +116,7 @@ export function PrintCollectionPicker({
               <div className="print-collection__body">
                 {collection.recipes.length === 0 ? (
                   <p className="print-collection__empty">
-                    <span>หมวดนี้ยังไม่มีสูตร</span>
+                    <span>ชุดสูตรนี้ยังไม่มีสูตร</span>
                     <Link to={`/recipes?mode=manage&collection=${collection.key}`} aria-label={`ไปจัดการสูตร ${collection.label}`}>
                       ไปจัดการสูตร
                     </Link>
@@ -151,8 +151,8 @@ export function PrintCollectionPicker({
                   ))}
                   </div>
                   {collection.key === "unassigned" && (
-                    <Link to="/recipes?mode=manage&collection=unassigned" aria-label={`จัดหมวดสูตร ${collection.recipes.length} สูตร`}>
-                      จัดหมวดสูตร {collection.recipes.length} สูตร
+                    <Link to="/recipes?mode=manage&collection=unassigned" aria-label={`จัดชุดสูตร ${collection.recipes.length} สูตร`}>
+                      จัดชุดสูตร {collection.recipes.length} สูตร
                     </Link>
                   )}
                 </>}

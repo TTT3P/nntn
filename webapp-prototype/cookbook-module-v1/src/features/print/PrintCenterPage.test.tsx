@@ -227,8 +227,8 @@ describe("PrintCenterPage", () => {
     expect(screen.getByRole("button", { name: /A4 สูตรเต็ม/u })).toBeVisible();
     expect(screen.getByRole("button", { name: /A5 ใบงาน/u })).toBeVisible();
     expect(screen.getByRole("button", { name: /พิมพ์เป็นเล่ม/u })).toBeVisible();
-    expect(screen.getByRole("button", { name: "พิมพ์ทั้งหมวด ซอสและน้ำจิ้ม 1 สูตร" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "พิมพ์ทั้งหมวด เมนูอาหาร 1 สูตร" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "พิมพ์ชุดสูตร ซอสและน้ำจิ้ม 1 สูตร" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "พิมพ์ชุดสูตร เมนูอาหาร 1 สูตร" })).toBeVisible();
     expect(screen.getByRole("option", { name: "ใช้คู่มือเตรียมกลาง" })).toBeVisible();
     expect(screen.getByRole("option", { name: "แนบของที่ต้องเตรียมครั้งเดียว" })).toBeVisible();
   });
@@ -245,7 +245,7 @@ describe("PrintCenterPage", () => {
       }),
     });
 
-    await user.click(screen.getByRole("button", { name: "พิมพ์ทั้งหมวด ซอสและน้ำจิ้ม 2 สูตร" }));
+    await user.click(screen.getByRole("button", { name: "พิมพ์ชุดสูตร ซอสและน้ำจิ้ม 2 สูตร" }));
 
     expect(screen.getByRole("checkbox", { name: "ซอส ก · RCP-SA" })).toBeChecked();
     expect(screen.getByRole("checkbox", { name: "ซอส ข · RCP-SB" })).toBeChecked();
@@ -258,7 +258,7 @@ describe("PrintCenterPage", () => {
       snapshot: makeSnapshot({ recipes: sharedRiceCollectionRecipes() }),
     });
 
-    await user.click(screen.getByRole("button", { name: "พิมพ์ทั้งหมวด เมนูอาหาร 2 สูตร" }));
+    await user.click(screen.getByRole("button", { name: "พิมพ์ชุดสูตร เมนูอาหาร 2 สูตร" }));
 
     expect(screen.queryByRole("article", { name: /^ข้าวญี่ปุ่นหุงสุก ·/u })).not.toBeInTheDocument();
     expect(screen.getAllByText("ข้าวญี่ปุ่นหุงสุก · RCP-RICE")).toHaveLength(2);
@@ -267,7 +267,7 @@ describe("PrintCenterPage", () => {
     expect(within(proof!).getByText("เมนูอาหาร")).toBeVisible();
     expect(within(proof!).getByText("2 สูตร")).toBeVisible();
     expect(within(proof!).getByText("2 แผ่น")).toBeVisible();
-    expect(within(proof!).getByText("อ้างอิงสูตรนอกหมวด 1 สูตร")).toBeVisible();
+    expect(within(proof!).getByText("อ้างอิงสูตรนอกชุด 1 สูตร")).toBeVisible();
     expect(within(proof!).getByText("ไม่มีเอกสารซ้ำ")).toBeVisible();
   });
 
@@ -287,7 +287,7 @@ describe("PrintCenterPage", () => {
     expect(within(proof!).getByText("ชุดงานวันนี้")).toBeVisible();
     expect(within(proof!).getByText("2 สูตร")).toBeVisible();
     expect(within(proof!).getByText("3 แผ่น")).toBeVisible();
-    expect(within(proof!).getByText("อ้างอิงสูตรนอกหมวด 0 สูตร")).toBeVisible();
+    expect(within(proof!).getByText("อ้างอิงสูตรนอกชุด 0 สูตร")).toBeVisible();
     expect(within(proof!).getByText("ไม่มีเอกสารซ้ำ")).toBeVisible();
     expect(view.container).not.toHaveTextContent(/cost|ต้นทุน/iu);
   });
@@ -457,7 +457,7 @@ describe("PrintCenterPage", () => {
     expect(await screen.findByRole("article", { name: /ไข่ข้น/u })).toBeVisible();
     expect(screen.getAllByRole("checkbox")).toHaveLength(19);
     const cards = await screen.findAllByRole("article", {
-      name: /ไข่ข้น · ครัวปรุง/u,
+      name: /ไข่ข้น · ปรุงหน้าเตา/u,
     });
     expect(cards).toHaveLength(1);
     const card = cards[0]!;
@@ -514,7 +514,7 @@ describe("PrintCenterPage", () => {
     renderWithKitchenSotDocument(parseKitchenSotDocument(fixture), [2]);
 
     const cards = await screen.findAllByRole("article", {
-      name: /น้ำซุปก๋วยเตี๋ยว V3 · ผลิตซอสและของเตรียม/u,
+      name: /น้ำซุปก๋วยเตี๋ยว V3 · เตรียมล่วงหน้า/u,
     });
     expect(cards).toHaveLength(2);
     expect(screen.getByText("ใช้น้ำเปล่าประมาณ 50 ลิตร ต่อหม้อเบอร์ 70"))
@@ -534,7 +534,7 @@ describe("PrintCenterPage", () => {
     renderWithKitchenSotDocument(parseKitchenSotDocument(fixture), [159]);
 
     const cards = await screen.findAllByRole("article", {
-      name: /ข้าวหน้าเนื้อยากินิกุ · จัดเสิร์ฟหน้าร้าน/u,
+      name: /ข้าวหน้าเนื้อยากินิกุ · จัดเสิร์ฟ/u,
     });
     expect(cards.length).toBeGreaterThan(0);
     expect(within(cards[0]!).getByText("ตักข้าวหุงสุก 180 กรัม")).toBeVisible();
@@ -553,7 +553,7 @@ describe("PrintCenterPage", () => {
       renderWithKitchenSotDocument(document, [recipeId]);
 
       const cards = await screen.findAllByRole("article", {
-        name: new RegExp(`${recipe.recipe_name} · ผลิตซอสและของเตรียม`, "u"),
+        name: new RegExp(`${recipe.recipe_name} · เตรียมล่วงหน้า`, "u"),
       });
       expect(cards).toHaveLength(recipeId === 2 ? 2 : 1);
       expect(within(cards[0]!).getByText("สถานะสูตร: ข้อมูลยังไม่ครบ")).toBeVisible();
@@ -578,7 +578,7 @@ describe("PrintCenterPage", () => {
     await user.click(advancedSummary);
     const advancedSettings = advancedSummary.closest("details");
     expect(advancedSettings).not.toBeNull();
-    expect(screen.getByRole("combobox", { name: "จุดงานที่จะพิมพ์" })).toBeVisible();
+    expect(screen.getByRole("combobox", { name: "เลือกใบงานที่จะพิมพ์" })).toBeVisible();
     expect(screen.getByRole("combobox", { name: "รูปแบบกระดาษ" })).toBeVisible();
     const multiplier = screen.getByRole("spinbutton", { name: "จำนวนรอบการผลิต" });
     expect(multiplier).toBeVisible();
@@ -622,10 +622,10 @@ describe("PrintCenterPage", () => {
     const user = userEvent.setup();
     renderWithPrototype(<PrintCenterPage initialRecipeIds={[165]} />, { snapshot: firstSet });
 
-    await user.selectOptions(screen.getByLabelText("จุดงานที่จะพิมพ์"), "service");
+    await user.selectOptions(screen.getByLabelText("เลือกใบงานที่จะพิมพ์"), "service");
 
-    expect(screen.getAllByText("จัดเสิร์ฟหน้าร้าน").length).toBeGreaterThan(0);
-    expect(screen.queryByText("ผลิตซอสและของเตรียม")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("article", { name: /จัดเสิร์ฟ/u }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("article", { name: /เตรียมล่วงหน้า/u })).not.toBeInTheDocument();
   });
 
   test("forces service multiplier to one while all-stage service facts stay per serving", async () => {
@@ -640,7 +640,7 @@ describe("PrintCenterPage", () => {
     expect(screen.getByText("180 กรัม")).toBeVisible();
     expect(screen.queryByText("72 กรัม")).not.toBeInTheDocument();
 
-    await user.selectOptions(screen.getByLabelText("จุดงานที่จะพิมพ์"), "service");
+    await user.selectOptions(screen.getByLabelText("เลือกใบงานที่จะพิมพ์"), "service");
     expect(screen.getByLabelText("จำนวนรอบการผลิต")).toHaveValue(1);
     expect(screen.getByLabelText("จำนวนรอบการผลิต")).toBeDisabled();
   });

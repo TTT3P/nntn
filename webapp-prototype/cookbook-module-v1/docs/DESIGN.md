@@ -1,33 +1,42 @@
-# Intelligent CookingBook Module V1 — Design
+# NNTN Cookbook — Design
 
-วันที่: 2026-08-04
-สถานะ: Approved direction; written specification pending final user review
+วันที่ปรับล่าสุด: 2026-08-10
+สถานะ: Active — production-use direction approved by TINE
+
+## Source of truth
+
+- Primary product surfaces: ERP Role Center, Recipe Library, Recipe Detail, Recipe Editor, Work documents, Print Center, Branch & Menu, Measurement Knowledge and Settings
+- Active implementation specification: `docs/superpowers/specs/2026-08-10-production-cookbook-85-recipe-editor-design.md`
+- Product Design v2 specification: `docs/superpowers/specs/2026-08-10-cookbook-erp-product-design-v2.md`
+- Visual references: `webapp-prototype/preview-branch-menu.png`, `webapp-prototype/preview-desktop.png`, `webapp-prototype/preview-food-cost-knowledge.png`, `webapp-prototype/preview-print-center.png`, `webapp-prototype/preview-kitchen-sot-desktop.png` and `webapp-prototype/preview-kitchen-sot-mobile.png`
+- Data evidence: V5 current document plus the 85-recipe original-source index; their identity union is 87 because V5 adds two cooked-rice prepared recipes
+- Older source-review and operator-worksheet sections below are retained only as historical constraints for source fidelity; they do not define the default product workflow
 
 ## 1. Summary
 
-สร้าง CookingBook เป็นเว็บแอปแยกสำหรับงานครัวของ NNTN ก่อน โดยไม่แก้หรือพึ่งพาโค้ด frontend ของระบบ NNTN ที่ใช้งานอยู่ แอปใหม่ใช้ React, TypeScript และ Vite และยึดข้อมูลสูตรที่ตรวจจากต้นฉบับเป็นหลัก
+สร้าง Cookbook เป็นเว็บแอปแยกสำหรับงานครัวของ NNTN โดยไม่แก้หรือพึ่งพา frontend ของ Stock V1/V2 แอปใช้ React, TypeScript และ Vite และยึดข้อมูลสูตรที่ตรวจจากต้นฉบับเป็นหลัก
 
-V1 ต้องช่วยให้ผู้ใช้เห็นความสัมพันธ์ของเมนูขาย สูตรเตรียม และวัตถุดิบ แยกเอกสารตามจุดงาน เตรียมของ ครัวปรุง และจัดเสิร์ฟ แนบรูปหลายรูปกับแต่ละขั้นตอน และสร้างเอกสาร A5 สำหรับใช้งานจริง
+หน้าหลักของผลิตภัณฑ์คือคลังสูตรอาหาร ไม่ใช่หน้าตรวจข้อมูล ผู้ใช้เปิดสูตร อ่านส่วนผสมและวิธีทำ แก้ไขรายการวัตถุดิบ เลือกหน่วยหน้างาน และพิมพ์ใบงานได้จากเส้นทางเดียว ข้อมูลที่มีแล้วต้องแสดงทันที ข้อมูลที่ยังขาดให้เว้นว่างและเติมภายหลังโดยไม่ขวางการใช้สูตรอื่น
 
-ระบบนี้ใช้ในธุรกิจ NNTN ก่อน แต่โครงสร้างภายในต้องไม่ผูก business logic กับหน้าเว็บเดิมหรือ branding จนย้ายไปเป็นผลิตภัณฑ์ไม่ได้ V1 ยังเป็น single-organization application และไม่มี multi-tenant, billing หรือ AI ที่สร้างหรือแก้สูตรเอง
+ทะเบียน V1 มี 85 สูตร และ V5 เพิ่มสูตรเตรียมข้าวหุงสุกใหม่อีก 2 สูตร ผลรวมแบบไม่ซ้ำจึงเป็น 87 สูตร: 51 เมนูขาย, 35 สูตรเตรียม และ 1 สูตรย่อย ข้อมูล 19 สูตรที่ยืนยันแล้วมาจาก V5; อีก 68 สูตรเริ่มจากชื่อ รหัส และประเภทที่มีในทะเบียนต้นฉบับ แล้วให้ทีมเติมเนื้อหาภายหลัง
 
 ## 2. Product Position
 
-CookingBook V1 เป็น vertical module ที่ทำงานได้ด้วยตัวเอง ไม่ใช่การ rewrite NNTN ทั้งระบบ
+Cookbook เป็นแอปที่ทำงานได้ด้วยตัวเอง ไม่ใช่การ rewrite NNTN ทั้งระบบ
 
 ```text
 NNTN frontend ปัจจุบัน
 └── ใช้งานต่อ โดย CookingBook V1 ไม่ import โค้ดหรือ CSS จากระบบนี้
 
-CookingBook Module V1
-├── Recipe source review
-├── Recipe graph and prepared components
-├── Work-stage documents
-├── Step-linked media
-└── Print Center
+NNTN Cookbook
+├── คลังสูตร 87 สูตร
+├── หน้าดูและแก้ไขสูตร
+├── ใบงานตามจุดครัว
+├── รูปประกอบขั้นตอน
+└── ศูนย์พิมพ์
 
-Shared Supabase project — phase after prototype
-└── Shared canonical ingredient IDs
+Managed document gateway — deployment phase
+└── V6 current document and guarded writes
 ```
 
 การเชื่อมต่อระหว่างระบบจำกัดอยู่ที่ data contract เช่น `ingredient_id`, recipe identity, user identity และสิทธิ์ใน Supabase ไม่แชร์ component, global CSS, browser globals, `auth.js` หรือสูตรคำนวณจาก frontend เดิม
@@ -41,8 +50,9 @@ Shared Supabase project — phase after prototype
 5. รองรับรูปหลายรูปเรียงตามขั้นตอน รวมถึงขนาดหั่น สี ความสุก ความข้น และตำแหน่งจัดเสิร์ฟ
 6. ทยอยเติมรูปได้ สูตรที่ยังไม่มีรูปยังดูและพิมพ์ได้
 7. พิมพ์ A5 แนวนอนเป็นค่าเริ่มต้น และจัดสองใบลง A4 ได้
-8. ทำให้ revision, provenance, blocker และสถานะตรวจสอบมองเห็นได้
-9. เตรียม boundary สำหรับเชื่อม Supabase และ ingredient master เดิม โดย prototype ไม่เขียน production
+8. แสดงสถานะด้วยคำที่คนใช้งานเข้าใจ: `พร้อมใช้` และ `รอข้อมูล`
+9. ให้ผู้ใช้เพิ่ม ลบ เปลี่ยนชื่อวัตถุดิบ และเลือกหน่วยหน้างานได้
+10. แยกข้อมูลต้นฉบับและข้อมูลเชิงเทคนิคออกจากเส้นทางใช้งานหลัก
 
 ## 4. Non-goals for V1
 
@@ -52,7 +62,7 @@ Shared Supabase project — phase after prototype
 - ไม่ทำ Supabase production migration, bucket หรือ RLS ใน prototype phase
 - ไม่ทำ Google Sheet เป็น operational source of truth
 - ไม่ทำ multi-tenant, subscription, billing หรือ marketplace
-- ไม่ให้ AI เดาปริมาณ หน่วย conversion วิธีทำ หรือผลผลิต
+- ไม่เดาปริมาณ แปลงหน่วย วิธีทำ หรือผลผลิตเมื่อไม่มีข้อมูลยืนยัน
 - ไม่ทำ direct printer hardware integration
 
 ## 5. Technology and Isolation
@@ -62,8 +72,8 @@ Shared Supabase project — phase after prototype
 - React
 - TypeScript
 - Vite
-- Static deployment compatible with GitHub Pages
-- Hash-based client routing for the first hosted version to avoid server rewrite requirements
+- Production build deployable บน Vercel จาก GitHub repository แยก
+- Route และ asset path ต้องทำงานตรงกันทั้ง local preview และ hosted build
 
 ### 5.2 Repository boundary
 
@@ -189,17 +199,77 @@ WorkDocument อ้าง step และ ingredient line เดิม ไม่�
 
 ## 8. Workflows and Screens
 
+### ERP Role Center and application shell — active product workflow
+
+Cookbook เปิดที่ `ภาพรวม` ซึ่งเป็นศูนย์งาน ไม่เปิดเข้ารายการสูตรโดยตรง โครงนำทางต้องคงที่ทั้งระบบเพื่อให้ผู้ใช้รู้ว่ากำลังทำงานส่วนใดและกลับไปงานหลักได้ในคลิกเดียว
+
+- desktop ใช้ sidebar กว้างประมาณ 256px และ content canvas แบบ fluid ตาม mock เดิม;
+- mobile ใช้ top bar และ drawer ที่ปิดได้ พื้นที่กดไม่น้อยกว่า 44px;
+- เมนูหลักเรียงตามงาน: ภาพรวม, สูตรอาหาร, สูตรเตรียม, ใบงานครัว, ศูนย์พิมพ์, สาขาและเมนู, Measurement Knowledge และตั้งค่า;
+- `จัดการสูตร` เป็น action ของคลังสูตร ไม่เป็นระบบคู่ขนานกับสูตรอาหาร;
+- หน้าแรกแสดง quick actions และตัวเลขที่ derive จาก document ปัจจุบันเท่านั้น ห้ามสร้างยอดสมมติ กราฟปลอม หรือ recent activity ที่ไม่มี timestamp;
+- หน้า Branch & Menu, Measurement Knowledge และ Settings ใช้ production page template และ honest empty state จนกว่าจะต่อข้อมูลจริง ห้ามเติม mock business data;
+- shell, page header, toolbar, data list, form section, empty state, status badge และ action bar เป็น component/pattern กลาง ไม่สร้างหน้าตาใหม่รายหน้า;
+- ข้อมูล V4/V5/V6, readiness, persistence, dependency และ print planning เป็น domain behavior เดิม ห้ามให้การเปลี่ยน presentation เขียนหรือ normalize ข้อมูล.
+
+### Brand and visual language
+
+- บุคลิก: สุขุม, เป็นเครื่องมือปฏิบัติงานจริง, อ่านง่าย และมีเอกลักษณ์ร้าน;
+- สีหลัก: deep kitchen green, white/cool neutral surfaces และ brass accent เฉพาะ action หรือเส้นแบ่งสำคัญ;
+- พื้นหลังหลักใช้ neutral ที่ไม่อ่านเป็น cream/sand template; สี ivory ใช้เฉพาะปุ่มหรือจุดเน้นขนาดเล็ก;
+- heading ใช้ Thai-capable serif fallback เมื่อเป็นชื่อหน้า/ชื่อสูตร และ body ใช้ Thai-capable system sans; ห้ามบังคับ Inter;
+- hierarchy ต้องอ่านได้ใน grayscale ก่อนใช้สี: ชื่อหน้า > งานหลัก > ข้อมูลสนับสนุน;
+- radius ใช้ 4px, 8px และ 16px; spacing ใช้ 4, 8, 12, 16, 24, 32, 48 และ 64px;
+- ห้าม nested cards, side-stripe accent, gradient text, glassmorphism, metric-card grid ซ้ำ ๆ, decorative 01/02/03 และตัวอักษรต่ำกว่า 12px;
+- icon ใช้เพื่อช่วยจำงานและต้องมี label ภาษาไทยเสมอ ไม่ใช้ icon เป็นความหมายเพียงอย่างเดียว.
+
+### Accessibility and interaction states
+
+- เป้าหมาย WCAG 2.2 AA: contrast body text 4.5:1, keyboard navigation, visible focus และ semantic landmarks;
+- loading แสดง skeleton หรือข้อความงานที่กำลังเปิดโดยรักษา layout;
+- empty state อธิบายว่าพื้นที่นี้ใช้ทำอะไรและมี next action ที่ทำได้จริง;
+- error บอกสิ่งที่ผู้ใช้ทำต่อได้ ไม่แสดงศัพท์ schema, adapter หรือ source internals;
+- success ใช้ status region ที่ไม่บังงานและไม่พึ่งสี;
+- motion ใช้เฉพาะ drawer/overlay, transform หรือ opacity และรองรับ `prefers-reduced-motion`;
+- desktop target 1440px ตาม mock, notebook target 1280px, mobile target 393px และ touch target อย่างน้อย 44px.
+
 ### Recipe Library
 
 ค้นด้วยชื่อเมนู ไม่บังคับให้จำรหัส กรองตามชนิด จุดงาน blocker วิธีทำ และความครบของรูป
+
+#### Friendly view modes — active product workflow
+
+หน้า `สูตรอาหาร` ต้องเปิดด้วยโหมดอ่านง่าย ไม่ใช่ dashboard และไม่ใช่ตารางจัดการ ผู้ใช้เห็นช่องค้นหา รายการสูตร และข้อมูลจำเป็นต่อการเลือกสูตรเท่านั้น
+
+- ค่าเริ่มต้นคือ `ดูง่าย`: สูตรหนึ่งรายการต่อหนึ่งแถว กดได้ทั้งแถว แสดงชื่อ รหัส ประเภท สถานะ และจำนวนวัตถุดิบ
+- `รายการย่อ` เป็นมุมมองเสริมสำหรับกวาดดู 87 สูตรเร็วขึ้น โดยใช้ข้อมูลชุดเดียวกันและไม่เพิ่ม action แก้ไข
+- หน้า `จัดการสูตร` ใช้ตารางเฉพาะบนจอที่กว้างพอ พร้อมปุ่ม `แก้ไข`; บนมือถือกลับเป็นรายการเต็มความกว้าง
+- ตัด summary-card grid ออกจากเส้นทางอ่านสูตร แสดงจำนวนผลลัพธ์เป็นข้อความสั้นแทน
+- แสดงช่องค้นหาเป็น control หลัก ตัวกรองประเภท สถานะ และจุดงานอยู่หลัง disclosure `ตัวกรอง`
+- view mode อยู่ใน query string (`view=read|compact`) เพื่อให้ Back, Forward, bookmark และการส่งลิงก์ทำงานคาดเดาได้
+- งานอ่านและงานแก้ต้องไม่ปะปน: หน้าอ่านไม่มีปุ่มแก้ไขซ้ำทุกแถว; ผู้ใช้เข้าหน้าแก้ผ่าน `จัดการสูตร` หรือ action ใน Recipe Detail
+- ทุกแถวสูงอย่างน้อย 48px, ใช้งานด้วยแป้นพิมพ์ได้, มี focus state ชัด และสถานะไม่พึ่งสีอย่างเดียว
 
 ### Recipe Detail and Graph
 
 แสดงเมนูหลัก สูตรประกอบ และวัตถุดิบเป็นต้นไม้ ผู้ใช้เปิดลงไปดูซอส น้ำซุป หรือของเตรียมได้โดยไม่หลงว่าเป็น ingredient ธรรมดา
 
-### Source Review
+### Recipe Editor — active product workflow
+
+ผู้ใช้เปิดสูตรจากคลังแล้วกด `แก้ไขสูตร` เพื่อแก้ข้อมูลทั่วไป เพิ่ม ลบ เปลี่ยนชื่อ และเรียงวัตถุดิบ กรอกปริมาณ เลือกหน่วยหน้างาน และจัดลำดับวิธีทำ ช่องที่ยังไม่มีข้อมูลปล่อยว่างได้และแสดง `ทีมครัวเติมภายหลัง` โดยไม่เปลี่ยนทั้งแอปให้เป็นหน้าตรวจข้อมูล
+
+- Recipe Detail เป็น read-first; editor เป็น action ที่ตั้งใจเปิด
+- รายการวัตถุดิบใช้คอลัมน์ชื่อ ปริมาณ หน่วย และการจัดการแถวแบบฟอร์มมาตรฐาน
+- หน่วยมาตรฐานเลือกจากรายการ และมี `หน่วยอื่น` สำหรับเก็บข้อความตามหน้างานแบบ verbatim
+- primary action คือ `บันทึกสูตร`
+- คำศัพท์เชิงระบบและการย้ายข้อมูลไม่ปรากฏบนหน้าจอปกติ
+- Library แสดงครบ 87 สูตร; สูตรที่ยังไม่มีรายละเอียดเปิดและแก้ไขได้ตามปกติ
+
+### Historical source-fill workflow — not the default product UI
 
 เทียบลายมือ, DOCX, V2 และรายการจากเว็บเดิม โดยค่าจากลายมือใหม่เป็นหลักเมื่อมีการแก้ ผู้ใช้เห็น provenance และ unresolved items เป็นชื่อเมนู ไม่ต้องไล่หารหัส
+
+ข้อกำหนดในส่วนนี้รักษาไว้เพื่อความถูกต้องของข้อมูลเดิมและเครื่องมือขั้นสูงเท่านั้น Active product workflow และข้อความบนจอให้ยึด Recipe Editor specification ลงวันที่ 2026-08-10 เมื่อข้อความขัดกัน
 
 #### Operator fill-surface contract
 

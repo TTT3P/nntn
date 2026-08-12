@@ -4,6 +4,7 @@ import { buildRecipeGraph, dependencyFirstOrder, UnknownRecipeError } from "../.
 import { evaluateReadiness } from "../../domain/review/readiness";
 import { projectKitchenSotPrintSnapshot } from "../../domain/sot/kitchenSotPrintProjection";
 import { projectWorkDocuments, type ProjectedWorkDocument } from "../../domain/work/workDocuments";
+import { KITCHEN_PHASE_LABELS } from "../../domain/work/workSheetLanguage";
 import { usePrototype } from "../../prototype/PrototypeProvider";
 import { StepMediaEditor } from "../media/StepMediaEditor";
 import { useOptionalCookbookDocument } from "../cookbook/CookbookDocumentProvider";
@@ -12,11 +13,7 @@ import { deriveRecipeMediaCoverage } from "../recipe/recipeMediaCoverage";
 import { useOptionalKitchenSotDraft } from "../review/KitchenSotDraftProvider";
 
 const STAGES: WorkStage[] = ["prep", "cook", "service"];
-const STAGE_LABELS: Record<WorkStage, string> = {
-  prep: "ผลิตซอสและของเตรียม",
-  cook: "ครัวปรุง / BOM",
-  service: "จัดเสิร์ฟหน้าร้าน",
-};
+const STAGE_LABELS: Record<WorkStage, string> = KITCHEN_PHASE_LABELS;
 
 function sameIdentity(left: RecipeIdentity, right: RecipeIdentity): boolean {
   return typeof left === typeof right && left === right;
@@ -50,7 +47,7 @@ function sourceFact(line: IngredientLine): string | null {
 function WorkRouteError() {
   return (
     <section role="alert" aria-labelledby="work-route-error-title">
-      <h2 id="work-route-error-title">เปิดจุดงานไม่ได้</h2>
+      <h2 id="work-route-error-title">เปิดใบงานไม่ได้</h2>
       <p>รหัสสูตรไม่ถูกต้องหรือไม่มีอยู่ในคลังสูตร</p>
       <Link to="/recipes">กลับไปคลังสูตรอาหาร</Link>
     </section>
@@ -182,9 +179,9 @@ export function WorkStagePage() {
   if (requestedStage === null) {
     return (
       <section role="alert" aria-labelledby="work-stage-error-title">
-        <h2 id="work-stage-error-title">จุดงานไม่ถูกต้อง</h2>
-        <p>เลือกจุดงานจากเมนูที่กำหนด</p>
-        <Link to={`/work/${encodeRecipeIdentity(identity)}?stage=all`}>ดูทุกจุดงาน</Link>
+        <h2 id="work-stage-error-title">ใบงานไม่ถูกต้อง</h2>
+        <p>เลือกใบงานจากเมนูที่กำหนด</p>
+        <Link to={`/work/${encodeRecipeIdentity(identity)}?stage=all`}>ดูทุกใบงาน</Link>
       </section>
     );
   }
@@ -226,7 +223,7 @@ export function WorkStagePage() {
     }
     return (
       <section role="alert" aria-labelledby="work-document-error-title">
-        <h2 id="work-document-error-title">สร้างเอกสารจุดงานไม่ได้</h2>
+        <h2 id="work-document-error-title">สร้างใบงานไม่ได้</h2>
         <p>ข้อมูลสูตรที่เกี่ยวข้องยังไม่ครบ กรุณากลับไปตรวจสูตรอาหาร</p>
         <Link to="/recipes">กลับไปคลังสูตรอาหาร</Link>
       </section>
@@ -239,16 +236,16 @@ export function WorkStagePage() {
         <Link to={`/recipes/${encodeRecipeIdentity(recipe.recipeId)}`}>กลับไปหน้าสูตร</Link>
         <h2 id="work-stage-title">{recipe.name}</h2>
       </header>
-      <nav aria-label="เลือกจุดงาน">
+      <nav aria-label="เลือกใบงาน">
         <ul>
           {STAGES.map((stage) => (
             <li key={stage}><Link to={`/work/${encodeRecipeIdentity(recipe.recipeId)}?stage=${stage}`}>{STAGE_LABELS[stage]}</Link></li>
           ))}
-          <li><Link to={`/work/${encodeRecipeIdentity(recipe.recipeId)}?stage=all`}>ทุกจุดงาน</Link></li>
+          <li><Link to={`/work/${encodeRecipeIdentity(recipe.recipeId)}?stage=all`}>ทุกใบงาน</Link></li>
         </ul>
       </nav>
 
-      {documents.length === 0 && requestedStage !== "all" && <p role="status">เมนูนี้ไม่มีขั้นตอนในจุดงานที่เลือก</p>}
+      {documents.length === 0 && requestedStage !== "all" && <p role="status">สูตรนี้ไม่มีรายการในใบงานที่เลือก</p>}
       {STAGES.map((stage) => {
         const stageDocuments = documents.filter((document) => document.stage === stage);
         if (stageDocuments.length === 0) return null;

@@ -75,6 +75,100 @@ function makeLine(lineId: string, name: string, amountText = "", unitText = ""):
 }
 
 describe("applyCookbookV6Edits", () => {
+  test("sets the first primary work sheet and assigns every active line and method", () => {
+    const original = makeDocument();
+    const recipe = original.recipes[0]!;
+    recipe.workDocuments = {};
+    recipe.ingredients.push({ ...makeLine("inactive", "วัตถุดิบปิด"), active: false });
+
+    const edited = applyCookbookV6Edits(original, [{
+      type: "recipe-primary-work-stage-update",
+      recipeId: "RCP-026",
+      stage: "prep",
+    }]);
+
+    expect(edited.recipes[0]?.primaryWorkStage).toBe("prep");
+    expect(edited.recipes[0]?.methodSteps[0]?.stage).toBe("prep");
+    expect(edited.recipes[0]?.workDocuments).toEqual({
+      prep: { stage: "prep", scalable: false, ingredientLineIds: ["egg"], stepIds: ["mix"] },
+    });
+  });
+
+  test("records a primary work sheet on a mixed legacy recipe without changing existing routing", () => {
+    const original = makeDocument();
+    const recipe = original.recipes[0]!;
+    recipe.workDocuments.prep = {
+      stage: "prep",
+      scalable: true,
+      ingredientLineIds: ["egg"],
+      stepIds: [],
+    };
+    const routingBefore = structuredClone(recipe.workDocuments);
+    const methodsBefore = structuredClone(recipe.methodSteps);
+
+    const edited = applyCookbookV6Edits(original, [{
+      type: "recipe-primary-work-stage-update",
+      recipeId: "RCP-026",
+      stage: "cook",
+    }]);
+
+    expect(edited.recipes[0]?.primaryWorkStage).toBe("cook");
+    expect(edited.recipes[0]?.workDocuments).toEqual(routingBefore);
+    expect(edited.recipes[0]?.methodSteps).toEqual(methodsBefore);
+  });
+
+  test("moves only exact inherited routing when the explicit primary work sheet changes", () => {
+    const original = makeDocument();
+    const recipe = original.recipes[0]!;
+    recipe.primaryWorkStage = "prep";
+    recipe.ingredients.push(makeLine("salt", "เกลือ"), makeLine("note", "ของจัดเสิร์ฟ"));
+    recipe.methodSteps.push(
+      { stepId: "prep-only", stage: "prep", instruction: "เตรียมไว้", order: 2 },
+      { stepId: "service-only", stage: "service", instruction: "จัดจาน", order: 3 },
+    );
+    recipe.workDocuments = {
+      prep: { stage: "prep", scalable: true, ingredientLineIds: ["egg", "salt"], stepIds: ["prep-only"] },
+      service: { stage: "service", scalable: false, ingredientLineIds: ["salt", "note"], stepIds: ["service-only"] },
+    };
+
+    const edited = applyCookbookV6Edits(original, [{
+      type: "recipe-primary-work-stage-update",
+      recipeId: "RCP-026",
+      stage: "cook",
+    }]);
+
+    const result = edited.recipes[0]!;
+    expect(result.primaryWorkStage).toBe("cook");
+    expect(result.workDocuments.prep?.ingredientLineIds).toEqual(["salt"]);
+    expect(result.workDocuments.cook?.ingredientLineIds).toEqual(["egg"]);
+    expect(result.workDocuments.service?.ingredientLineIds).toEqual(["salt", "note"]);
+    expect(result.methodSteps.find(({ stepId }) => stepId === "prep-only")?.stage).toBe("cook");
+    expect(result.methodSteps.find(({ stepId }) => stepId === "service-only")?.stage).toBe("service");
+    expect(result.workDocuments.cook?.stepIds).toEqual(["prep-only"]);
+    expect(result.workDocuments.service?.stepIds).toEqual(["service-only"]);
+  });
+
+  test("does not change a component recipe when its parent menu changes primary work sheet", () => {
+    const original = makeDocument();
+    const parent = original.recipes[0]!;
+    const component = original.recipes[1]!;
+    parent.ingredients.push({
+      ...makeLine("broth", "น้ำซุป"),
+      kind: "prepared_recipe",
+      ingredientId: null,
+      componentRecipeId: component.recipeId,
+    });
+    const componentBefore = structuredClone(component);
+
+    const edited = applyCookbookV6Edits(original, [{
+      type: "recipe-primary-work-stage-update",
+      recipeId: parent.recipeId,
+      stage: "service",
+    }]);
+
+    expect(edited.recipes[1]).toEqual(componentBefore);
+  });
+
   test("moves one ingredient across work stages without changing recipe content or another recipe", () => {
     const original = makeDocument();
     const edited = applyCookbookV6Edits(original, [{
