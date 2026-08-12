@@ -4,6 +4,7 @@ import {
   selectEffectiveObservation,
   validateYieldEvidence,
 } from "./ingredientPolicy.ts";
+import { findSelectableSpecification } from "./ingredientSpecificationCatalog.ts";
 import type { IngredientMasterSnapshot } from "./types.ts";
 
 export type RecipeLineCostIdentityResult =
@@ -40,12 +41,9 @@ export function projectRecipeLineCostIdentity(
 ): RecipeLineCostIdentityResult {
   const specificationId = line.ingredientSpecificationId;
   const specification = specificationId === null
-    ? undefined
-    : master.specifications.find((candidate) =>
-      candidate.specificationId === specificationId &&
-      candidate.status === "active" &&
-      candidate.approvalState === "approved");
-  if (specificationId === null || specification === undefined) {
+    ? null
+    : findSelectableSpecification(master, specificationId);
+  if (specificationId === null || specification === null) {
     return { state: "missing-specification", specificationId };
   }
 

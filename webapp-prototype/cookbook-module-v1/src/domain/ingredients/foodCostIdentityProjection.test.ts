@@ -149,6 +149,24 @@ describe("projectRecipeLineCostIdentity", () => {
       .toEqual({ state: "missing-specification", specificationId: null });
   });
 
+  test.each([
+    ["inactive", (snapshot: ReturnType<typeof master>) => {
+      snapshot.ingredients[0]!.status = "inactive";
+    }],
+    ["missing", (snapshot: ReturnType<typeof master>) => {
+      snapshot.ingredients = [];
+    }],
+  ] as const)("rejects a specification whose owning ingredient is %s", (_, arrange) => {
+    const snapshot = master();
+    arrange(snapshot);
+
+    expect(projectRecipeLineCostIdentity(line("spec-oyster-mae-krua"), snapshot, SNAPSHOT_AT))
+      .toEqual({
+        state: "missing-specification",
+        specificationId: "spec-oyster-mae-krua",
+      });
+  });
+
   test("treats pending cost evidence as unavailable", () => {
     const snapshot = master();
     snapshot.costObservations.push({
