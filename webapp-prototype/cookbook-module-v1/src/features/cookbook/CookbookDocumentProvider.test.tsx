@@ -4,6 +4,7 @@ import { expect, test, vi } from "vitest";
 import { CookbookDocumentHttpError, type CookbookDocumentClient } from "../../data/CookbookDocumentClient";
 import type { CookbookV6Document } from "../../domain/cookbookV6/types";
 import { makeSnapshot } from "../../test/builders";
+import { makeIngredientMasterSnapshot } from "../../test/ingredientBuilders";
 import { CookbookDocumentProvider, useCookbookDocument } from "./CookbookDocumentProvider";
 
 const document: CookbookV6Document = {
@@ -53,6 +54,7 @@ function Probe() {
       </label>
       <button type="submit">บันทึกสูตร</button>
       <output aria-label="จำนวนสูตร">{cookbook.snapshot.recipes.length}</output>
+      <output aria-label="สถานะอนุมัติ">{cookbook.snapshot.recipes[0]?.reviewState ?? "-"}</output>
     </form>
   );
 }
@@ -81,4 +83,40 @@ test("keeps unsaved editor state after a stale save", async () => {
   expect(input).toHaveValue("ไข่ข้นกระทะ");
   expect(screen.getByRole("alert")).toHaveTextContent("มีการบันทึกจากหน้าต่างอื่น");
   expect(screen.getByLabelText("จำนวนสูตร")).toHaveTextContent("1");
+});
+
+test("projects recipe approval against the loaded Ingredient Master", async () => {
+  const selectedDocument = structuredClone(document);
+  const recipe = selectedDocument.recipes[0]!;
+  recipe.reviewState = "confirmed_by_owner";
+  recipe.ingredients = [{
+    lineId: "egg",
+    name: "ไข่ไก่ เบอร์ 2",
+    kind: "ingredient",
+    amountText: "2",
+    unitText: "ฟอง",
+    sourceDisplayText: "2 ฟอง",
+    ingredientId: null,
+    ingredientSpecificationId: "missing-from-master",
+    componentRecipeId: null,
+    servingNote: "",
+    costBasisText: "",
+    decisionStatus: "confirmed_by_owner",
+    selectedSource: "owner_confirmation",
+    active: true,
+  }];
+  recipe.methodSteps = [{ stepId: "cook", stage: "cook", instruction: "ทำไข่ข้น", order: 1 }];
+  recipe.workDocuments = { cook: { stage: "cook", scalable: false, ingredientLineIds: ["egg"], stepIds: ["cook"] } };
+  const client: CookbookDocumentClient = {
+    load: vi.fn(async () => ({ document: selectedDocument, baseSha256: "c".repeat(64), origin: "v6-draft" as const, path: "draft.json" })),
+    save: vi.fn(),
+  };
+
+  render(<CookbookDocumentProvider
+    client={client}
+    mediaSnapshot={makeSnapshot({ recipes: [], media: [], stepMedia: [] })}
+    ingredientMaster={makeIngredientMasterSnapshot()}
+  ><Probe /></CookbookDocumentProvider>);
+
+  expect(await screen.findByLabelText("สถานะอนุมัติ")).toHaveTextContent("blocked");
 });

@@ -56,6 +56,12 @@ describe("AppRoutes", () => {
     expect(await screen.findByRole("heading", { name: heading })).toBeVisible();
   });
 
+  test("renders the unavailable Ingredient Master create boundary", () => {
+    render(<MemoryRouter initialEntries={["/ingredients/new?returnTo=%2Frecipes%2FRCP-011%2Fedit&lineId=line-1"]}><AppRoutes /></MemoryRouter>);
+    expect(screen.getByRole("heading", { name: "การเพิ่มทะเบียนวัตถุดิบยังไม่เปิดใช้" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "กลับไปแก้สูตร" })).toHaveAttribute("href", "/recipes/RCP-011/edit");
+  });
+
   test("keeps the operational Work page available", () => {
     render(
       <PrototypeProvider initialSnapshot={makeSnapshot({ recipes: [makeRecipe({ recipeId: 159, name: "ข้าวหน้าเนื้อยากินิกุ" })] })}>

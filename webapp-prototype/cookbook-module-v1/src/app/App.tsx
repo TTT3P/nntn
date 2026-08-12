@@ -6,12 +6,16 @@ import {
 } from "../data/CookbookDocumentClient";
 import { FixtureCookbookRepository } from "../data/FixtureCookbookRepository";
 import { CookbookDocumentProvider } from "../features/cookbook/CookbookDocumentProvider";
+import { HttpIngredientMasterClient } from "../data/ingredients/HttpIngredientMasterClient";
+import type { IngredientMasterClient } from "../data/ingredients/IngredientMasterClient";
+import { IngredientMasterProvider, useIngredientMaster } from "../features/ingredients/IngredientMasterProvider";
 import { PrototypeProvider, usePrototype } from "../prototype/PrototypeProvider";
 import { AppRouter } from "./router";
 import "./styles.css";
 
 const fixtureRepository = new FixtureCookbookRepository();
 const defaultDocumentClient = new HttpCookbookDocumentClient();
+const defaultIngredientMasterClient = new HttpIngredientMasterClient();
 
 function CookbookDocumentBoundary({
   children,
@@ -21,8 +25,13 @@ function CookbookDocumentBoundary({
   client: CookbookDocumentClient;
 }) {
   const { snapshot } = usePrototype();
+  const ingredientMaster = useIngredientMaster();
   return (
-    <CookbookDocumentProvider client={client} mediaSnapshot={snapshot}>
+    <CookbookDocumentProvider
+      client={client}
+      mediaSnapshot={snapshot}
+      ingredientMaster={ingredientMaster.state === "ready" ? ingredientMaster.snapshot : null}
+    >
       {children}
     </CookbookDocumentProvider>
   );
@@ -31,9 +40,11 @@ function CookbookDocumentBoundary({
 export function App({
   repository = fixtureRepository,
   documentClient,
+  ingredientMasterClient = defaultIngredientMasterClient,
 }: {
   repository?: CookbookRepository;
   documentClient?: CookbookDocumentClient | null;
+  ingredientMasterClient?: IngredientMasterClient;
 }) {
   const activeDocumentClient = documentClient === undefined
     ? (repository === fixtureRepository ? defaultDocumentClient : undefined)
@@ -42,11 +53,13 @@ export function App({
 
   return (
     <PrototypeProvider repository={repository}>
-      {activeDocumentClient === undefined ? routes : (
-        <CookbookDocumentBoundary client={activeDocumentClient}>
-          {routes}
-        </CookbookDocumentBoundary>
-      )}
+      <IngredientMasterProvider client={ingredientMasterClient}>
+        {activeDocumentClient === undefined ? routes : (
+          <CookbookDocumentBoundary client={activeDocumentClient}>
+            {routes}
+          </CookbookDocumentBoundary>
+        )}
+      </IngredientMasterProvider>
     </PrototypeProvider>
   );
 }

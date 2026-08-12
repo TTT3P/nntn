@@ -3,9 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { Link, MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, expect, test, vi } from "vitest";
 import type { CookbookDocumentClient } from "../../data/CookbookDocumentClient";
+import type { IngredientMasterClient } from "../../data/ingredients/IngredientMasterClient";
 import type { CookbookV6Document } from "../../domain/cookbookV6/types";
 import { makeSnapshot } from "../../test/builders";
+import { makeIngredientMasterSnapshot } from "../../test/ingredientBuilders";
 import { CookbookDocumentProvider } from "../cookbook/CookbookDocumentProvider";
+import { IngredientMasterProvider } from "../ingredients/IngredientMasterProvider";
 import { RecipeEditor } from "./RecipeEditor";
 
 const v6Document: CookbookV6Document = {
@@ -236,31 +239,128 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+function ingredientMasterClient(): IngredientMasterClient {
+  const snapshot = makeIngredientMasterSnapshot();
+  snapshot.ingredients[0]!.primaryName = "ซอสหอยนางรม";
+  const names = ["วัตถุดิบใหม่", "ไม่กำหนดใบงาน", "เพิ่มหลังบันทึก", "น้ำมันรำข้าว", "ไข่ไก่", "รายการแรก", "รายการสอง", "น้ำปลา"];
+  snapshot.ingredients.push(...names.map((name, index) => ({
+    ingredientId: `ing-test-${index}`,
+    primaryName: name,
+    category: "ทดสอบ",
+    status: "active" as const,
+    costingState: "requires_specification" as const,
+  })));
+  snapshot.specifications = [{
+    specificationId: "spec-oyster-mae-krua",
+    ingredientId: snapshot.ingredients[0]!.ingredientId,
+    label: "ซอสหอยนางรม แม่ครัว",
+    attributes: { brand: "แม่ครัว" },
+    status: "active",
+    approvalState: "approved",
+  }, {
+    specificationId: "spec-oyster-gold-label",
+    ingredientId: snapshot.ingredients[0]!.ingredientId,
+    label: "ซอสหอยนางรม ฉลากทอง",
+    attributes: { brand: "ฉลากทอง" },
+    status: "active",
+    approvalState: "approved",
+  }, ...names.map((name, index) => ({
+    specificationId: `spec-test-${index}`,
+    ingredientId: `ing-test-${index}`,
+    label: name,
+    attributes: {},
+    status: "active" as const,
+    approvalState: "approved" as const,
+  }))];
+  return { load: vi.fn(async () => ({ snapshot, revision: "e".repeat(64) })) };
+}
+
+async function selectIngredient(user: ReturnType<typeof userEvent.setup>, number: number, name: string) {
+  const picker = screen.getByRole("combobox", { name: `วัตถุดิบ รายการ ${number}` });
+  await user.clear(picker);
+  await user.type(picker, name);
+  await user.click(screen.getByRole("option", { name: new RegExp(`^${name}`, "u") }));
+}
+
 function renderEditor(save = vi.fn<CookbookDocumentClient["save"]>(async (submitted) => ({
   document: submitted,
   sha256: "d".repeat(64),
   base_sha256: "d".repeat(64),
   generatedAt: submitted.generatedAt,
   path: "draft.json",
-})), recipeId = "RCP-010") {
+})), recipeId = "RCP-010", masterClient = ingredientMasterClient()) {
   const client: CookbookDocumentClient = {
     load: vi.fn(async () => ({ document: v6Document, baseSha256: "c".repeat(64), origin: "synthesized" as const, path: "draft.json" })),
     save,
   };
   render(
-    <CookbookDocumentProvider client={client} mediaSnapshot={makeSnapshot({ recipes: [], media: [], stepMedia: [] })}>
-      <MemoryRouter initialEntries={[`/recipes/${recipeId}/edit`]}>
-        <Link to="/print">ศูนย์พิมพ์ทดสอบ</Link>
-        <Routes>
-          <Route path="/recipes/:recipeId/edit" element={<RecipeEditor />} />
-          <Route path="/recipes/:recipeId" element={<h1>หน้ารายละเอียดสูตร</h1>} />
-          <Route path="/print" element={<h1>หน้าศูนย์พิมพ์</h1>} />
-        </Routes>
-      </MemoryRouter>
-    </CookbookDocumentProvider>,
+    <IngredientMasterProvider client={masterClient}>
+      <CookbookDocumentProvider client={client} mediaSnapshot={makeSnapshot({ recipes: [], media: [], stepMedia: [] })}>
+        <MemoryRouter initialEntries={[`/recipes/${recipeId}/edit`]}>
+          <Link to="/print">ศูนย์พิมพ์ทดสอบ</Link>
+          <Routes>
+            <Route path="/recipes/:recipeId/edit" element={<RecipeEditor />} />
+            <Route path="/recipes/:recipeId" element={<h1>หน้ารายละเอียดสูตร</h1>} />
+            <Route path="/print" element={<h1>หน้าศูนย์พิมพ์</h1>} />
+          </Routes>
+        </MemoryRouter>
+      </CookbookDocumentProvider>
+    </IngredientMasterProvider>,
   );
   return { save };
 }
+
+test("selects one approved ingredient specification and saves its culinary identity", async () => {
+  const user = userEvent.setup();
+  const { save } = renderEditor(undefined, "RCP-011");
+
+  const ingredient = await screen.findByRole("combobox", { name: "วัตถุดิบ รายการ 1" });
+  await user.clear(ingredient);
+  await user.type(ingredient, "ซอสหอย");
+  await user.click(screen.getByRole("option", { name: /ซอสหอยนางรม แม่ครัว/u }));
+  await user.click(screen.getByRole("button", { name: "บันทึกสูตร" }));
+
+  const savedLine = vi.mocked(save).mock.calls[0]![0].recipes
+    .find(({ recipeId }) => recipeId === "RCP-011")?.ingredients[0];
+  expect(savedLine).toMatchObject({
+    name: "ซอสหอยนางรม แม่ครัว",
+    ingredientId: null,
+    ingredientSpecificationId: "spec-oyster-mae-krua",
+    componentRecipeId: null,
+  });
+  expect(screen.queryByText(/เชื่อม.*ต้นทุน|cost/iu)).not.toBeInTheDocument();
+});
+
+test("keeps the recipe readable but blocks selection and save while the Ingredient Master is unavailable", async () => {
+  const user = userEvent.setup();
+  const unavailable: IngredientMasterClient = { load: vi.fn(async () => { throw new Error("offline"); }) };
+  const { save } = renderEditor(undefined, "RCP-011", unavailable);
+
+  expect(await screen.findByRole("heading", { name: "แก้ไขสูตร" })).toBeVisible();
+  expect(await screen.findByText("ทะเบียนวัตถุดิบยังไม่พร้อม")).toBeVisible();
+  expect(screen.getByRole("combobox", { name: "วัตถุดิบ รายการ 1" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "บันทึกสูตร" })).toBeDisabled();
+  await user.click(screen.getByRole("button", { name: "บันทึกสูตร" }));
+  expect(save).not.toHaveBeenCalled();
+});
+
+test("keeps an unresolved legacy direct line as a draft with no manufactured specification", async () => {
+  const user = userEvent.setup();
+  const { save } = renderEditor(undefined, "RCP-011");
+
+  const amount = await screen.findByLabelText("ปริมาณ รายการ 1");
+  await user.clear(amount);
+  await user.type(amount, "2");
+  await user.click(screen.getByRole("button", { name: "บันทึกสูตร" }));
+
+  const savedLine = vi.mocked(save).mock.calls[0]![0].recipes
+    .find(({ recipeId }) => recipeId === "RCP-011")?.ingredients[0];
+  expect(savedLine).toMatchObject({
+    name: "ข้าวสวย",
+    ingredientSpecificationId: null,
+    componentRecipeId: null,
+  });
+});
 
 test("uses one human primary work-sheet choice and keeps routing controls collapsed", async () => {
   const user = userEvent.setup();
@@ -378,7 +478,7 @@ test("defaults a new ingredient from the selected primary work sheet", async () 
   await user.click(screen.getByRole("button", { name: "เพิ่มวัตถุดิบ" }));
 
   expect(screen.getAllByText("อยู่ในใบเตรียมล่วงหน้าตามสูตร")).toHaveLength(2);
-  await user.type(screen.getByLabelText("ชื่อวัตถุดิบ รายการ 2"), "วัตถุดิบใหม่");
+  await selectIngredient(user, 2, "วัตถุดิบใหม่");
   await user.click(screen.getByRole("button", { name: "บันทึกสูตร" }));
 
   const savedRecipe = vi.mocked(save).mock.calls[0]![0].recipes.find(({ recipeId }) => recipeId === "RCP-NO-STAGE");
@@ -398,7 +498,7 @@ test("does not default a new ingredient when a mixed legacy recipe has no primar
   expect(within(newStages).getByRole("checkbox", { name: "เตรียมล่วงหน้า" })).not.toBeChecked();
   expect(within(newStages).getByRole("checkbox", { name: "ปรุงหน้าเตา" })).not.toBeChecked();
   expect(within(newStages).getByRole("checkbox", { name: "จัดเสิร์ฟ" })).not.toBeChecked();
-  await user.type(screen.getByLabelText("ชื่อวัตถุดิบ รายการ 3"), "ไม่กำหนดใบงาน");
+  await selectIngredient(user, 3, "ไม่กำหนดใบงาน");
   await user.click(screen.getByRole("button", { name: "บันทึกสูตร" }));
 
   const savedRecipe = vi.mocked(save).mock.calls[0]![0].recipes.find(({ recipeId }) => recipeId === "RCP-011");
@@ -418,7 +518,7 @@ test("defaults a new ingredient from the current document after saving without r
 
   await user.click(screen.getByRole("button", { name: "เพิ่มวัตถุดิบ" }));
   expect(screen.getAllByText("อยู่ในใบเตรียมล่วงหน้าตามสูตร")).toHaveLength(2);
-  await user.type(screen.getByLabelText("ชื่อวัตถุดิบ รายการ 2"), "เพิ่มหลังบันทึก");
+  await selectIngredient(user, 2, "เพิ่มหลังบันทึก");
   await user.click(screen.getByRole("button", { name: "บันทึกสูตร" }));
   await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
 
@@ -435,7 +535,7 @@ test("fills a blank recipe with an ingredient, a standard unit and a method step
   const primary = screen.getByRole("radiogroup", { name: "ใบงานหลักของสูตร" });
   await user.click(within(primary).getByRole("radio", { name: "เตรียมล่วงหน้า" }));
   await user.click(screen.getByRole("button", { name: "เพิ่มวัตถุดิบ" }));
-  await user.type(screen.getByLabelText("ชื่อวัตถุดิบ รายการ 1"), "น้ำมันรำข้าว");
+  await selectIngredient(user, 1, "น้ำมันรำข้าว");
   await user.type(screen.getByLabelText("ปริมาณ รายการ 1"), "2");
   await user.selectOptions(screen.getByLabelText("หน่วย รายการ 1"), "ช้อนโต๊ะ");
   await user.click(screen.getByRole("button", { name: "เพิ่มขั้นตอน" }));
@@ -458,7 +558,7 @@ test("keeps blank optional fields and a custom kitchen unit verbatim", async () 
   const { save } = renderEditor();
   await screen.findByRole("heading", { name: "แก้ไขสูตร" });
   await user.click(screen.getByRole("button", { name: "เพิ่มวัตถุดิบ" }));
-  await user.type(screen.getByLabelText("ชื่อวัตถุดิบ รายการ 1"), "ไข่ไก่");
+  await selectIngredient(user, 1, "ไข่ไก่");
   await user.type(screen.getByLabelText("ปริมาณ รายการ 1"), "2");
   await user.selectOptions(screen.getByLabelText("หน่วย รายการ 1"), "__custom__");
   await user.type(screen.getByLabelText("หน่วยอื่น รายการ 1"), "ฟองใหญ่");
@@ -474,11 +574,11 @@ test("reorders rows and allows a pending removal to be undone", async () => {
   renderEditor();
   await screen.findByRole("heading", { name: "แก้ไขสูตร" });
   await user.click(screen.getByRole("button", { name: "เพิ่มวัตถุดิบ" }));
-  await user.type(screen.getByLabelText("ชื่อวัตถุดิบ รายการ 1"), "รายการแรก");
+  await selectIngredient(user, 1, "รายการแรก");
   await user.click(screen.getByRole("button", { name: "เพิ่มวัตถุดิบ" }));
-  await user.type(screen.getByLabelText("ชื่อวัตถุดิบ รายการ 2"), "รายการสอง");
+  await selectIngredient(user, 2, "รายการสอง");
   await user.click(screen.getByRole("button", { name: "ย้ายวัตถุดิบรายการ 2 ขึ้น" }));
-  expect(screen.getByLabelText("ชื่อวัตถุดิบ รายการ 1")).toHaveValue("รายการสอง");
+  expect(screen.getByRole("combobox", { name: "วัตถุดิบ รายการ 1" })).toHaveValue("รายการสอง");
 
   await user.click(screen.getByRole("button", { name: "ลบวัตถุดิบรายการ 1" }));
   const removed = screen.getByRole("group", { name: "แถววัตถุดิบ รายการ 1" });
@@ -550,7 +650,7 @@ test("edits recipe code and recipe and ingredient active states", async () => {
   await user.type(screen.getByLabelText("รหัสสูตร"), "RCP-011-NEW");
   await user.click(screen.getByLabelText("เปิดใช้งานสูตร"));
   await user.click(screen.getByRole("button", { name: "เพิ่มวัตถุดิบ" }));
-  await user.type(screen.getByLabelText("ชื่อวัตถุดิบ รายการ 1"), "น้ำปลา");
+  await selectIngredient(user, 1, "น้ำปลา");
   await user.click(screen.getByLabelText("ใช้งานวัตถุดิบ รายการ 1"));
   await user.click(screen.getByRole("button", { name: "บันทึกสูตร" }));
 

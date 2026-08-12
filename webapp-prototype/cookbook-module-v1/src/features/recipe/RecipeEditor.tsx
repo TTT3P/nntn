@@ -10,6 +10,8 @@ import {
 import type { CookbookV6IngredientLine, CookbookV6MethodStep, CookbookV6Recipe, CookbookV6Stage } from "../../domain/cookbookV6/types";
 import { KITCHEN_PHASE_DESCRIPTIONS, KITCHEN_PHASE_LABELS } from "../../domain/work/workSheetLanguage";
 import { useCookbookDocument } from "../cookbook/CookbookDocumentProvider";
+import { useIngredientMaster } from "../ingredients/IngredientMasterProvider";
+import { IngredientSpecificationPicker } from "../ingredients/IngredientSpecificationPicker";
 import { STANDARD_PRINT_COLLECTIONS } from "../print/printCollections";
 import { CUSTOM_INGREDIENT_UNIT, normalizeSelectedUnit, STANDARD_INGREDIENT_UNITS } from "./ingredientUnits";
 import { decodeRecipeIdentity, encodeRecipeIdentity } from "./recipeRoute";
@@ -132,6 +134,20 @@ function buildEdits(original: CookbookV6Recipe, draft: RecipeDraft): CookbookV6E
           active: line.active,
         },
       });
+      const originalLine = original.ingredients.find(({ lineId }) => lineId === line.lineId)!;
+      if (
+        line.kind === "ingredient" &&
+        line.ingredientSpecificationId !== null &&
+        line.ingredientSpecificationId !== originalLine.ingredientSpecificationId
+      ) {
+        edits.push({
+          type: "ingredient-specification-select",
+          recipeId: original.recipeId,
+          lineId: line.lineId,
+          specificationId: line.ingredientSpecificationId,
+          displayLabel: line.name,
+        });
+      }
       const originalStages = ingredientWorkStages(original, line.lineId);
       if (!sameStages(originalStages, line.workStages)) {
         edits.push({
@@ -226,6 +242,7 @@ function methodRoutingLabel(stage: MethodDraft["stage"], primary: CookbookV6Stag
 export function RecipeEditor() {
   const { recipeId: routeSegment } = useParams();
   const cookbook = useCookbookDocument();
+  const ingredientMaster = useIngredientMaster();
   const identity = routeSegment === undefined ? null : decodeRecipeIdentity(routeSegment);
   const sourceRecipe = identity === null ? undefined : cookbook.document.recipes.find((recipe) => recipe.recipeId === identity);
   const [draft, setDraft] = useState<RecipeDraft | null>(() => sourceRecipe === undefined ? null : toDraft(sourceRecipe));
@@ -347,6 +364,7 @@ export function RecipeEditor() {
     const currentDraft = draft;
     const currentSource = sourceRecipe;
     if (currentDraft === null || currentSource === undefined) return;
+    if (ingredientMaster.state !== "ready") return setValidationMessage("ทะเบียนวัตถุดิบยังไม่พร้อม");
     const visibleLines = currentDraft.ingredients.filter((line) => !line.removed);
     const visibleSteps = currentDraft.methodSteps.filter((step) => !step.removed);
     if (currentDraft.name.trim() === "") return setValidationMessage("กรุณาระบุชื่อสูตร");
@@ -377,6 +395,7 @@ export function RecipeEditor() {
       </div>
 
       {validationMessage !== null && <p role="alert">{validationMessage}</p>}
+      {ingredientMaster.state !== "ready" && <p role="status">ทะเบียนวัตถุดิบยังไม่พร้อม</p>}
 
       <section className="content-panel recipe-editor__basics">
         <h2>ข้อมูลสูตร</h2>
@@ -433,7 +452,6 @@ export function RecipeEditor() {
           return <fieldset className={line.removed ? "editor-row editor-row--removed" : "editor-row"} key={line.lineId} aria-label={`แถววัตถุดิบ รายการ ${number}`}>
             <legend>รายการ {number}</legend>
             {line.removed ? <><p>รอลบเมื่อบันทึก</p><button type="button" onClick={() => patchIngredient(index, { removed: false })}>เลิกทำ</button></> : <>
-              <label>ชื่อวัตถุดิบ รายการ {number}<input value={line.name} onChange={(event) => patchIngredient(index, { name: event.target.value })} /></label>
               <label>ปริมาณ รายการ {number}<input inputMode="decimal" value={line.amountText} onChange={(event) => patchIngredient(index, { amountText: event.target.value })} /></label>
               <label>หน่วย รายการ {number}<select value={line.unitSelection} onChange={(event) => patchIngredient(index, { unitSelection: event.target.value, customUnit: event.target.value === CUSTOM_INGREDIENT_UNIT ? line.customUnit : "" })}>
                 <option value="">ไม่ระบุหน่วย</option>{STANDARD_INGREDIENT_UNITS.map((unit) => <option key={unit} value={unit}>{unit}</option>)}<option value={CUSTOM_INGREDIENT_UNIT}>หน่วยอื่น</option>
@@ -441,8 +459,24 @@ export function RecipeEditor() {
               {line.unitSelection === CUSTOM_INGREDIENT_UNIT && <label>หน่วยอื่น รายการ {number}<input value={line.customUnit} onChange={(event) => patchIngredient(index, { customUnit: event.target.value })} /></label>}
               <label>ประเภทวัตถุดิบ รายการ {number}<select value={line.kind} onChange={(event) => {
                 const kind = event.target.value as IngredientDraft["kind"];
-                patchIngredient(index, { kind, componentRecipeId: kind === "ingredient" ? null : line.componentRecipeId });
+                patchIngredient(index, kind === "ingredient"
+                  ? { kind, componentRecipeId: null }
+                  : { kind, componentRecipeId: line.componentRecipeId, ingredientId: null, ingredientSpecificationId: null });
               }}><option value="ingredient">วัตถุดิบ</option><option value="prepared_recipe">สูตรเตรียม</option></select></label>
+              {line.kind === "ingredient" && <IngredientSpecificationPicker
+                snapshot={ingredientMaster.snapshot}
+                value={line.ingredientSpecificationId}
+                initialLabel={line.name}
+                label={`วัตถุดิบ รายการ ${number}`}
+                disabled={ingredientMaster.state !== "ready"}
+                createHref={`/ingredients/new?returnTo=${encodeURIComponent(`/recipes/${encodedId}/edit`)}&lineId=${encodeURIComponent(line.lineId)}`}
+                onSelect={({ specificationId, displayLabel }) => patchIngredient(index, {
+                  ingredientSpecificationId: specificationId,
+                  ingredientId: null,
+                  componentRecipeId: null,
+                  name: displayLabel,
+                })}
+              />}
               {line.kind === "prepared_recipe" && <label>สูตรเตรียม รายการ {number}<select required={line.active} value={line.componentRecipeId ?? ""} onChange={(event) => {
                 const componentRecipeId = event.target.value || null;
                 const selected = componentRecipes.find((recipe) => recipe.recipeId === componentRecipeId);
@@ -524,7 +558,7 @@ export function RecipeEditor() {
         </div>}
       </details>
 
-      <div className="recipe-editor__savebar"><Link className="button-link" to={`/recipes/${encodedId}`}>ยกเลิก</Link><button className="button-link button-link--primary" type="submit" disabled={!hasUnsavedChanges || cookbook.saveState === "saving"}>บันทึกสูตร</button></div>
+      <div className="recipe-editor__savebar"><Link className="button-link" to={`/recipes/${encodedId}`}>ยกเลิก</Link><button className="button-link button-link--primary" type="submit" disabled={!hasUnsavedChanges || cookbook.saveState === "saving" || ingredientMaster.state !== "ready"}>บันทึกสูตร</button></div>
     </form>
   );
 }

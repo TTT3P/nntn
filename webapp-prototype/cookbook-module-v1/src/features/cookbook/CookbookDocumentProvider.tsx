@@ -14,6 +14,7 @@ import type { CookbookSnapshot, RecipeIdentity } from "../../domain/cookbook/typ
 import { applyCookbookV6Edits, type CookbookV6Edit } from "../../domain/cookbookV6/editCookbookV6";
 import { projectCookbookV6 } from "../../domain/cookbookV6/projectCookbookV6";
 import type { CookbookV6Document } from "../../domain/cookbookV6/types";
+import type { IngredientMasterSnapshot } from "../../domain/ingredients/types";
 
 export interface CookbookDocumentContextValue {
   document: CookbookV6Document;
@@ -55,10 +56,12 @@ export function CookbookDocumentProvider({
   children,
   client,
   mediaSnapshot,
+  ingredientMaster = null,
 }: {
   children: ReactNode;
   client: CookbookDocumentClient;
   mediaSnapshot: CookbookSnapshot;
+  ingredientMaster?: IngredientMasterSnapshot | null;
 }) {
   const [state, setState] = useState<State>({ status: "loading", client });
   const stateRef = useRef(state);
@@ -169,7 +172,7 @@ export function CookbookDocumentProvider({
     }
   }
 
-  const projection = projectCookbookV6(state.document, mediaSnapshot);
+  const projection = projectCookbookV6(state.document, mediaSnapshot, ingredientMaster);
   const value: CookbookDocumentContextValue = {
     document: state.document,
     loadedDocument: state.loadedDocument,
