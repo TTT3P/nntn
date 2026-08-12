@@ -11,6 +11,10 @@ import { useIngredientMaster } from "./IngredientMasterProvider.tsx";
 import "./ingredient-replacement.css";
 
 type SubmissionState = "idle" | "saving" | "saved" | "error";
+type ImpactState =
+  | { status: "incomplete" }
+  | { status: "ready"; impact: IngredientReplacementImpact }
+  | { status: "error" };
 
 function recipeKindLabel(kind: "sellable_menu" | "prepared_recipe" | "sub_recipe"): string {
   if (kind === "sellable_menu") return "สูตรเมนู";
@@ -45,27 +49,33 @@ export function IngredientReplacementPage() {
   );
   const oldOptions = useMemo(() => {
     if (master === null) return [];
-    const used = new Set(cookbook.document.recipes.flatMap(({ ingredients }) =>
+    const used = new Set(cookbook.loadedDocument.recipes.flatMap(({ ingredients }) =>
       ingredients.flatMap(({ ingredientSpecificationId }) =>
         ingredientSpecificationId === null ? [] : [ingredientSpecificationId])));
     return master.specifications.filter(({ specificationId, approvalState }) =>
       used.has(specificationId) && approvalState === "approved")
       .sort((left, right) => left.label.localeCompare(right.label, "th"));
-  }, [cookbook.document, master]);
+  }, [cookbook.loadedDocument, master]);
 
-  const impact = useMemo(() => {
-    if (master === null || oldSpecificationId === "" || newSpecificationId === "") return null;
-    try {
-      return analyzeIngredientReplacement(
-        cookbook.document,
-        master,
-        oldSpecificationId,
-        newSpecificationId,
-      );
-    } catch {
-      return null;
+  const impactState = useMemo<ImpactState>(() => {
+    if (master === null || oldSpecificationId === "" || newSpecificationId === "") {
+      return { status: "incomplete" };
     }
-  }, [cookbook.document, master, newSpecificationId, oldSpecificationId]);
+    try {
+      return {
+        status: "ready",
+        impact: analyzeIngredientReplacement(
+          cookbook.loadedDocument,
+          master,
+          oldSpecificationId,
+          newSpecificationId,
+        ),
+      };
+    } catch {
+      return { status: "error" };
+    }
+  }, [cookbook.loadedDocument, master, newSpecificationId, oldSpecificationId]);
+  const impact = impactState.status === "ready" ? impactState.impact : null;
   const affectedRecipes = impact === null ? [] : impactByRecipe(impact);
   const selectedHasMissingEvidence = affectedRecipes.some(({ recipeId, lines }) =>
     selectedRecipeIds.has(recipeId) && lines.some(({ compatibility }) => compatibility === "missing-conversion-evidence"));
@@ -104,8 +114,13 @@ export function IngredientReplacementPage() {
         revisionLedgerRevision: revisions.revision,
         createdAt: new Date().toISOString(),
       }, {
-        cookbook: { read: async () => ({ document: cookbook.document, revision: cookbook.baseSha256 }) },
-        ingredientMaster: { read: async () => ({ snapshot: master, revision: ingredientMaster.revision! }) },
+        cookbook: {
+          read: async () => {
+            const loaded = await cookbook.readLatest();
+            return { document: loaded.document, revision: loaded.baseSha256 };
+          },
+        },
+        ingredientMaster: { read: ingredientMaster.readLatest },
         recipeRevisions: revisions.store,
       });
       await revisions.reload();
@@ -151,6 +166,12 @@ export function IngredientReplacementPage() {
             </select>
           </label>
         </section>
+
+        {impactState.status === "error" && (
+          <p className="ingredient-replacement__warning" role="alert">
+            ตรวจสอบผลกระทบไม่ได้ วัตถุดิบที่เลือกอาจไม่พร้อมใช้งาน กรุณาเลือกใหม่
+          </p>
+        )}
 
         {impact !== null && <>
           <section className="ingredient-replacement__summary" aria-label="สรุปผลกระทบ">

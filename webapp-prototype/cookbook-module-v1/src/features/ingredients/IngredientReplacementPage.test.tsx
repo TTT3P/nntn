@@ -77,14 +77,34 @@ function replacementFixture() {
   return { document, master };
 }
 
-function renderPage(store = new InMemoryRecipeRevisionStore()) {
+function renderPage({
+  store = new InMemoryRecipeRevisionStore(),
+  cookbookLoads,
+  masterLoads,
+}: {
+  store?: InMemoryRecipeRevisionStore;
+  cookbookLoads?: ReturnType<typeof replacementFixture>[];
+  masterLoads?: ReturnType<typeof replacementFixture>[];
+} = {}) {
   const { document, master } = replacementFixture();
   const cookbookClient: CookbookDocumentClient = {
-    load: vi.fn(async () => ({ document, baseSha256: COOKBOOK_REVISION, origin: "v6-draft" as const, path: "draft.json" })),
+    load: vi.fn()
+      .mockResolvedValueOnce({ document, baseSha256: COOKBOOK_REVISION, origin: "v6-draft" as const, path: "draft.json" })
+      .mockResolvedValue({
+        document: cookbookLoads?.[0]?.document ?? document,
+        baseSha256: cookbookLoads === undefined ? COOKBOOK_REVISION : "e".repeat(64),
+        origin: "v6-draft" as const,
+        path: "draft.json",
+      }),
     save: vi.fn(),
   };
   const masterClient: IngredientMasterClient = {
-    load: vi.fn(async () => ({ snapshot: master, revision: MASTER_REVISION })),
+    load: vi.fn()
+      .mockResolvedValueOnce({ snapshot: master, revision: MASTER_REVISION })
+      .mockResolvedValue({
+        snapshot: masterLoads?.[0]?.master ?? master,
+        revision: masterLoads === undefined ? MASTER_REVISION : "f".repeat(64),
+      }),
   };
   render(
     <IngredientMasterProvider client={masterClient}>
@@ -95,7 +115,7 @@ function renderPage(store = new InMemoryRecipeRevisionStore()) {
       </CookbookDocumentProvider>
     </IngredientMasterProvider>,
   );
-  return { store };
+  return { store, document, master, cookbookClient, masterClient };
 }
 
 test("shows explicit impact and keeps every affected recipe unchecked by default", async () => {
@@ -138,4 +158,40 @@ test("creates drafts only for owner-selected compatible recipes and keeps approv
     .toEqual([expect.objectContaining({ recipeId: "RCP-101", status: "draft" })]);
   expect(stored?.ledger.records.find(({ recipeId, revisionNumber }) => recipeId === "RCP-101" && revisionNumber === 1))
     .toMatchObject({ status: "approved", snapshot: { ingredients: [expect.objectContaining({ ingredientSpecificationId: OLD_SPEC })] } });
+});
+
+test("re-reads persisted Cookbook and Ingredient Master and publishes nothing when either revision changed", async () => {
+  const user = userEvent.setup();
+  const store = new InMemoryRecipeRevisionStore();
+  const compareAndSwap = vi.spyOn(store, "compareAndSwap");
+  const changed = replacementFixture();
+  changed.document.recipes[0]!.name = "สูตรถูกแก้จากอีกหน้าต่าง";
+  const { cookbookClient, masterClient } = renderPage({
+    store,
+    cookbookLoads: [changed],
+    masterLoads: [changed],
+  });
+  await user.selectOptions(await screen.findByLabelText("วัตถุดิบเดิม"), OLD_SPEC);
+  await user.selectOptions(screen.getByLabelText("วัตถุดิบใหม่"), NEW_SPEC);
+  await user.click(screen.getByRole("checkbox", { name: /RCP-101/ }));
+  await user.click(screen.getByRole("button", { name: "สร้างร่างสูตรที่เลือก" }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("ข้อมูลอาจมีการเปลี่ยนแปลง");
+  expect(cookbookClient.load).toHaveBeenCalledTimes(2);
+  expect(masterClient.load).toHaveBeenCalledTimes(2);
+  expect(compareAndSwap).not.toHaveBeenCalled();
+  expect(await store.read()).toBeNull();
+});
+
+test("shows a fail-closed alert when a selected specification becomes unselectable", async () => {
+  const user = userEvent.setup();
+  const { master } = renderPage();
+  await screen.findByLabelText("วัตถุดิบเดิม");
+  master.specifications.find(({ specificationId }) => specificationId === NEW_SPEC)!.status = "inactive";
+  await user.selectOptions(screen.getByLabelText("วัตถุดิบเดิม"), OLD_SPEC);
+  await user.selectOptions(screen.getByLabelText("วัตถุดิบใหม่"), NEW_SPEC);
+
+  expect(screen.getByRole("alert")).toHaveTextContent("ตรวจสอบผลกระทบไม่ได้");
+  expect(screen.queryByText(/สูตรได้รับผลกระทบ/)).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "สร้างร่างสูตรที่เลือก" })).not.toBeInTheDocument();
 });

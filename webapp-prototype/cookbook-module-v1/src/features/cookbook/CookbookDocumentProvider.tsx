@@ -23,6 +23,7 @@ export interface CookbookDocumentContextValue {
   recipeDraftById: ReadonlyMap<RecipeIdentity, boolean>;
   origin: "synthesized" | "v6-draft";
   readonly baseSha256: string;
+  readLatest(): ReturnType<CookbookDocumentClient["load"]>;
   dirty: boolean;
   saveState: "idle" | "saving" | "saved" | "stale" | "error";
   saveMessage: string | null;
@@ -181,6 +182,7 @@ export function CookbookDocumentProvider({
     recipeDraftById: projection.recipeDraftById,
     origin: state.origin,
     baseSha256: state.baseSha256,
+    readLatest: () => client.load(),
     dirty: state.dirty,
     saveState: state.saveState,
     saveMessage: state.saveMessage,

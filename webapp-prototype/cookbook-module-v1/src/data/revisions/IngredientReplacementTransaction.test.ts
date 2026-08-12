@@ -1,9 +1,11 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import type { CookbookV6Document, CookbookV6IngredientLine } from "../../domain/cookbookV6/types.ts";
 import { materializeCurrentRevisionLedger } from "../../domain/ingredients/recipeRevisionLedger.ts";
 import type { IngredientMasterSnapshot } from "../../domain/ingredients/types.ts";
 import { makeCookbookV6Document, makeIngredientMasterSnapshot } from "../../test/ingredientBuilders.ts";
 import { InMemoryRecipeRevisionStore } from "./InMemoryRecipeRevisionStore.ts";
+import { HttpRecipeRevisionStore } from "./HttpRecipeRevisionStore.ts";
+import type { RecipeRevisionStore } from "./RecipeRevisionStore.ts";
 import { executeIngredientReplacement } from "./IngredientReplacementTransaction.ts";
 
 const OLD_SPEC = "spec-oyster-sauce-standard";
@@ -73,7 +75,7 @@ function fixture(): { document: CookbookV6Document; master: IngredientMasterSnap
 function stores(
   document: CookbookV6Document,
   master: IngredientMasterSnapshot,
-  recipeRevisions: InMemoryRecipeRevisionStore,
+  recipeRevisions: RecipeRevisionStore,
 ) {
   return {
     cookbook: { read: async () => ({ document: structuredClone(document), revision: COOKBOOK_REVISION }) },
@@ -156,5 +158,31 @@ describe("executeIngredientReplacement", () => {
       createdAt: CREATED_AT,
     }, transactionStores)).rejects.toThrow("STALE_REPLACEMENT_TRANSACTION");
     expect(await revisionStore.read()).toBeNull();
+  });
+
+  test("normalizes a typed HTTP 409 ledger conflict to the transaction stale contract", async () => {
+    const { document, master } = fixture();
+    const fetcher = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        ledger: { schemaVersion: "1.0.0", generatedAt: "1970-01-01T00:00:00.000Z", records: [] },
+        revision: null,
+      }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        code: "STALE_RECIPE_REVISION_LEDGER",
+      }), { status: 409 }));
+    const revisionStore = new HttpRecipeRevisionStore(fetcher);
+
+    await expect(executeIngredientReplacement({
+      oldSpecificationId: OLD_SPEC,
+      newSpecificationId: NEW_SPEC,
+      selectedRecipeIds: ["RCP-101"],
+      cookbookBaseSha256: COOKBOOK_REVISION,
+      ingredientMasterRevision: MASTER_REVISION,
+      revisionLedgerRevision: null,
+      createdAt: CREATED_AT,
+    }, stores(document, master, revisionStore))).rejects.toThrow("STALE_REPLACEMENT_TRANSACTION");
+
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher.mock.calls[1]?.[1]).toMatchObject({ method: "PUT" });
   });
 });

@@ -90,3 +90,40 @@ Vite continues to emit pre-existing warnings about extensionless imports in `ing
 
 - The existing untracked research note and screenshot/browser artifacts were not modified or staged.
 - This task creates draft revisions only. Applying or approving those drafts remains outside Task 8.
+
+## Review Fix Round 1
+
+Review findings were reproduced with three deterministic RED regressions before production changes:
+
+1. The impact screen supplied captured React snapshots to the transaction, so a second Cookbook/Ingredient Master load could change without preventing publication.
+2. A typed `RecipeRevisionHttpError` from a real HTTP-store `409` escaped instead of using the transaction stale contract.
+3. An invalid or newly unselectable specification was collapsed into the same `null` state as an incomplete selection and displayed no failure.
+
+The boundary repair is intentionally narrow:
+
+- Cookbook and Ingredient Master providers now expose read-only `readLatest()` boundaries backed by their original clients.
+- Impact analysis and old-specification options use `cookbook.loadedDocument`, never unsaved editor state.
+- Submit re-loads persisted Cookbook and Ingredient Master documents/revisions before the transaction compares all three revisions; the regression proves that changed second loads perform zero ledger CAS calls and publish no record.
+- `isStaleRecipeRevisionError` is the single revision-conflict predicate for both the in-memory error contract and typed/code-bearing HTTP conflicts.
+- Impact state is explicit (`incomplete | ready | error`); analysis failures render a visible Thai fail-closed alert and no publication action.
+
+Round-1 RED/GREEN evidence:
+
+```text
+RED: 3 failed / 5 passed
+- fresh second load incorrectly published a draft
+- typed HTTP 409 was not normalized
+- unselectable specification produced no alert
+
+GREEN focused: 7 files, 79 tests passed
+GREEN full suite: 74 files, 1,232 tests passed
+```
+
+Post-fix gates:
+
+- Lint: exit 0.
+- Typecheck: exit 0.
+- Build: exit 0; 89 modules transformed.
+- Diff check: exit 0.
+- V4 checksum: 5/5 OK.
+- Real V5/V6 hashes remain `9da9f445d7757990af873eb89a47e103399cf5d81428423d02f4281d8ae637e7` and `96775abb92580182e4c9b4bb324d199a8bf4bb043b572170e379276119031695`.

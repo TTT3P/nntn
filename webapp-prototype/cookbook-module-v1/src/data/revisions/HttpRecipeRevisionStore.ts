@@ -20,6 +20,16 @@ export class RecipeRevisionHttpError extends Error {
   }
 }
 
+export function isStaleRecipeRevisionError(error: unknown): boolean {
+  return (
+    error instanceof RecipeRevisionHttpError && (
+      error.status === 409 || error.code === "STALE_RECIPE_REVISION_LEDGER"
+    )
+  ) || (
+    error instanceof Error && error.message === "STALE_RECIPE_REVISION_LEDGER"
+  );
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }

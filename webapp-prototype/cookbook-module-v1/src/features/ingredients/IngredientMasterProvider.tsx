@@ -8,10 +8,18 @@ export interface IngredientMasterContextValue {
   snapshot: IngredientMasterSnapshot | null;
   revision: string | null;
   state: IngredientMasterState;
+  readLatest(): ReturnType<IngredientMasterClient["load"]>;
 }
 
-const missingValue: IngredientMasterContextValue = { snapshot: null, revision: null, state: "missing" };
-const loadingValue: IngredientMasterContextValue = { snapshot: null, revision: null, state: "loading" };
+const unavailableRead = async (): ReturnType<IngredientMasterClient["load"]> => {
+  throw new Error("INGREDIENT_MASTER_CLIENT_UNAVAILABLE");
+};
+const missingValue: IngredientMasterContextValue = {
+  snapshot: null,
+  revision: null,
+  state: "missing",
+  readLatest: unavailableRead,
+};
 const Context = createContext<IngredientMasterContextValue>(missingValue);
 
 interface SettledIngredientMaster {
@@ -39,18 +47,28 @@ export function IngredientMasterProvider({
     void request.then((loaded) => {
       if (active) setSettled({
         client,
-        value: { snapshot: loaded.snapshot, revision: loaded.revision, state: "ready" },
+        value: {
+          snapshot: loaded.snapshot,
+          revision: loaded.revision,
+          state: "ready",
+          readLatest: () => client.load(),
+        },
       });
     }).catch(() => {
       if (active) setSettled({
         client,
-        value: { snapshot: null, revision: null, state: "error" },
+        value: { snapshot: null, revision: null, state: "error", readLatest: () => client.load() },
       });
     });
     return () => { active = false; };
   }, [client]);
 
-  const value = settled?.client === client ? settled.value : loadingValue;
+  const value = settled?.client === client ? settled.value : {
+    snapshot: null,
+    revision: null,
+    state: "loading" as const,
+    readLatest: () => client.load(),
+  };
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 

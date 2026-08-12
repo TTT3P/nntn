@@ -10,6 +10,7 @@ import {
 } from "../../domain/ingredients/recipeRevisionLedger.ts";
 import type { IngredientMasterSnapshot } from "../../domain/ingredients/types.ts";
 import type { RecipeRevisionStore } from "./RecipeRevisionStore.ts";
+import { isStaleRecipeRevisionError } from "./HttpRecipeRevisionStore.ts";
 
 export interface IngredientReplacementTransactionStores {
   cookbook: { read(): Promise<{ document: CookbookV6Document; revision: string }> };
@@ -108,7 +109,7 @@ export async function executeIngredientReplacement(
       nextLedger,
     });
   } catch (error) {
-    if (error instanceof Error && error.message === "STALE_RECIPE_REVISION_LEDGER") stale();
+    if (isStaleRecipeRevisionError(error)) stale();
     throw error;
   }
 
