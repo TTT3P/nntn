@@ -23,7 +23,8 @@ The remaining open tickets are wired with native GitHub dependencies. Do not sta
 ## Supporting artifacts
 
 - [Roadmap](../roadmaps/2026-08-11-cookbook-ingredient-food-cost-roadmap.md)
-- [Latest program checkpoint — CP3 Stock Connector](./2026-08-12-stock-connector-checkpoint.md)
+- [Completed prerequisite — CP3 Stock Connector](./2026-08-12-stock-connector-checkpoint.md)
+- [Active frontier — CP4 Food Cost contract](https://github.com/TTT3P/nntn/issues/26)
 - [Local recipe Ingredient Specification checkpoint](../superpowers/specs/2026-08-12-recipe-ingredient-link-and-bulk-replacement-design.md) — implementation complete locally; no real publication or migration; browser acceptance remains gated in HANDOFF
 - [CP3 Stock Connector + Purchase Pack design](../superpowers/specs/2026-08-12-nntn-stock-connector-purchase-pack-design.md)
 - [Session handoff](./2026-08-11-cookbook-ingredient-food-cost-handoff.md)

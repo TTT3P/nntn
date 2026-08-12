@@ -133,6 +133,47 @@ describe("executeIngredientReplacement", () => {
       .toBe("ซอสหอยนางรม ตราฉลากทอง");
   });
 
+  test("creates a replacement draft from an approved historical revision after the old specification becomes inactive", async () => {
+    const { document, master } = fixture();
+    const historicalLedger = materializeCurrentRevisionLedger(
+      document,
+      master,
+      COOKBOOK_REVISION,
+      "2026-08-11T09:00:00.000Z",
+    );
+    master.specifications.find(({ specificationId }) => specificationId === OLD_SPEC)!.status = "inactive";
+    const revisionStore = new InMemoryRecipeRevisionStore(historicalLedger);
+    const before = await revisionStore.read();
+    expect(before).not.toBeNull();
+
+    const receipt = await executeIngredientReplacement({
+      oldSpecificationId: OLD_SPEC,
+      newSpecificationId: NEW_SPEC,
+      selectedRecipeIds: ["RCP-101"],
+      cookbookBaseSha256: COOKBOOK_REVISION,
+      ingredientMasterRevision: MASTER_REVISION,
+      revisionLedgerRevision: before!.revision,
+      createdAt: CREATED_AT,
+    }, stores(document, master, revisionStore));
+
+    expect(receipt.createdRevisionIds).toEqual(["rev-RCP-101-2"]);
+    const stored = await revisionStore.read();
+    const source = historicalLedger.records.find(({ recipeId }) => recipeId === "RCP-101")!;
+    const draft = stored?.ledger.records.find(({ revisionId }) => revisionId === "rev-RCP-101-2");
+    expect(stored?.ledger.records.find(({ revisionId }) => revisionId === source.revisionId))
+      .toEqual(source);
+    expect(draft?.snapshot).toEqual({
+      ...source.snapshot,
+      ingredients: source.snapshot.ingredients.map((line) => line.lineId === "sauce" ? {
+        ...line,
+        name: "ซอสหอยนางรม ตราฉลากทอง",
+        ingredientId: null,
+        ingredientSpecificationId: NEW_SPEC,
+        componentRecipeId: null,
+      } : line),
+    });
+  });
+
   test("fails closed when Cookbook or Ingredient Master changed after the impact screen loaded", async () => {
     const { document, master } = fixture();
     const revisionStore = new InMemoryRecipeRevisionStore();

@@ -8,6 +8,7 @@ export default defineConfig({
   testMatch: [
     "cookbook-ingredient-selection.spec.ts",
     "cookbook-v6-persistence.spec.ts",
+    "ingredient-replacement.spec.ts",
     "no-production-network.spec.ts",
   ],
   outputDir: "node_modules/.cache/playwright-v6-local-results",

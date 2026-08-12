@@ -1,6 +1,7 @@
 import type { CookbookV6Document } from "../../domain/cookbookV6/types.ts";
 import {
   analyzeIngredientReplacement,
+  createHistoricalReplacementApprovalMaster,
   createReplacementDrafts,
 } from "../../domain/ingredients/ingredientReplacement.ts";
 import {
@@ -78,7 +79,10 @@ export async function executeIngredientReplacement(
 
   const baseline = materializeCurrentRevisionLedger(
     cookbook.document,
-    ingredientMaster.snapshot,
+    createHistoricalReplacementApprovalMaster(
+      ingredientMaster.snapshot,
+      input.oldSpecificationId,
+    ),
     cookbook.revision,
     input.createdAt,
   );
@@ -97,7 +101,7 @@ export async function executeIngredientReplacement(
   );
   const nextLedger = appendRecipeRevisionBatch(
     persisted,
-    baseline.records,
+    missingBaselines,
     drafts,
     input.createdAt,
   );

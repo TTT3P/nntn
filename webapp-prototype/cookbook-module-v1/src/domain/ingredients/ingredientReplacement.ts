@@ -69,7 +69,7 @@ function compatibility(
   return "missing-conversion-evidence";
 }
 
-function historicalApprovalMaster(
+export function createHistoricalReplacementApprovalMaster(
   master: IngredientMasterSnapshot,
   oldSpecificationId: string,
 ): IngredientMasterSnapshot {
@@ -94,7 +94,7 @@ export function analyzeIngredientReplacement(
   newSpecificationId: string,
 ): IngredientReplacementImpact {
   if (oldSpecificationId === newSpecificationId) throw new Error("REPLACEMENT_SPECIFICATIONS_MUST_DIFFER");
-  const approvalMaster = historicalApprovalMaster(master, oldSpecificationId);
+  const approvalMaster = createHistoricalReplacementApprovalMaster(master, oldSpecificationId);
   const newSpecification = findSelectableSpecification(master, newSpecificationId);
   if (newSpecification === null) throw new Error("NEW_INGREDIENT_SPECIFICATION_NOT_SELECTABLE");
 

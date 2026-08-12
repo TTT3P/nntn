@@ -6,6 +6,10 @@ import type {
   CookbookV6IngredientLine,
   CookbookV6Recipe,
 } from "../src/domain/cookbookV6/types";
+import {
+  materializeCurrentRevisionLedger,
+  type RecipeRevisionLedger,
+} from "../src/domain/ingredients/recipeRevisionLedger";
 import type { IngredientMasterSnapshot } from "../src/domain/ingredients/types";
 
 const isolatedVaultRoot = resolve("node_modules/.cache/cookbook-v6-e2e-vault");
@@ -35,19 +39,20 @@ type LoadedV6 = {
 };
 
 type LoadedLedger = {
-  ledger: {
-    records: Array<{
-      recipeId: string;
-      status: string;
-      reason: string;
-      snapshot: CookbookV6Recipe;
-    }>;
-  };
+  ledger: RecipeRevisionLedger;
   revision: string | null;
 };
 
 test.beforeAll(async () => {
   pristineMasterBytes = await readFile(ingredientMasterPath, "utf8");
+});
+
+test.afterEach(async () => {
+  if (pristineMasterBytes !== "") {
+    await writeFile(ingredientMasterPath, pristineMasterBytes, "utf8");
+  }
+  await rm(revisionLedgerPath, { force: true });
+  await rm(v6Path, { force: true });
 });
 
 function canonicalJson(value: unknown): string {
@@ -68,7 +73,7 @@ function ingredientLine(recipeId: string): CookbookV6IngredientLine {
     amountText: "30",
     unitText: "กรัม",
     sourceDisplayText: "30 กรัม",
-    ingredientId: null,
+    ingredientId: "legacy-oyster-mae-krua",
     ingredientSpecificationId: oldSpecificationId,
     componentRecipeId: null,
     servingNote: "",
@@ -111,7 +116,7 @@ function affectedRecipe(
 async function seedReplacementFixture(request: APIRequestContext): Promise<{
   approvedCookbookBytes: string;
   approvedMasterBytes: string;
-  originalMasterBytes: string;
+  sourceRecipes: Record<"RCP-101" | "SRCP-014", CookbookV6Recipe>;
 }> {
   await rm(v6Path, { force: true });
   await rm(revisionLedgerPath, { force: true });
@@ -136,8 +141,36 @@ async function seedReplacementFixture(request: APIRequestContext): Promise<{
   });
   expect(saved.ok()).toBe(true);
 
-  const originalMasterBytes = pristineMasterBytes;
-  const master = JSON.parse(originalMasterBytes) as IngredientMasterSnapshot;
+  const currentCookbookResponse = await request.get(v6Endpoint);
+  expect(currentCookbookResponse.ok()).toBe(true);
+  const currentCookbook = await currentCookbookResponse.json() as LoadedV6;
+  const sourceRecipes = {
+    "RCP-101": structuredClone(currentCookbook.document.recipes.find(({ recipeId }) =>
+      recipeId === "RCP-101")!),
+    "SRCP-014": structuredClone(currentCookbook.document.recipes.find(({ recipeId }) =>
+      recipeId === "SRCP-014")!),
+  };
+  const activeMaster = JSON.parse(pristineMasterBytes) as IngredientMasterSnapshot;
+  const historicalLedger = materializeCurrentRevisionLedger(
+    currentCookbook.document,
+    activeMaster,
+    currentCookbook.base_sha256,
+    "2026-08-11T09:00:00.000Z",
+  );
+  const seededLedger = await request.put(revisionEndpoint, {
+    headers: {
+      "Content-Type": "application/json",
+      "If-Match": '"null"',
+    },
+    data: { expected_revision: null, ledger: historicalLedger },
+  });
+  expect(seededLedger.ok()).toBe(true);
+
+  const master = structuredClone(activeMaster);
+  const oldSpecification = master.specifications.find(({ specificationId }) =>
+    specificationId === oldSpecificationId);
+  expect(oldSpecification).toBeDefined();
+  oldSpecification!.status = "inactive";
   master.specifications.push({
     specificationId: "spec-oyster-pending-task9",
     ingredientId: "ing-oyster-sauce",
@@ -180,7 +213,7 @@ async function seedReplacementFixture(request: APIRequestContext): Promise<{
   return {
     approvedCookbookBytes: await readFile(v6Path, "utf8"),
     approvedMasterBytes: await readFile(ingredientMasterPath, "utf8"),
-    originalMasterBytes,
+    sourceRecipes,
   };
 }
 
@@ -196,94 +229,98 @@ async function loadRevisionLedger(request: APIRequestContext): Promise<LoadedLed
 }
 
 test("creates drafts only for owner-selected affected recipes", async ({ page }) => {
-  const { approvedCookbookBytes, approvedMasterBytes, originalMasterBytes } =
+  const { approvedCookbookBytes, approvedMasterBytes, sourceRecipes } =
     await seedReplacementFixture(page.request);
   const browserRequests: Array<{ method: string; url: string }> = [];
   page.on("request", (request) =>
     browserRequests.push({ method: request.method(), url: request.url() }));
-  try {
-    await page.goto("./#/ingredients/replace");
-    await selectReplacement(page);
-    await expect(page.getByRole("checkbox", { name: /RCP-101/u })).toBeVisible();
-    await expect(page.getByRole("checkbox", { name: /SRCP-014/u })).toBeVisible();
-    await expect(page.getByRole("combobox", { name: "วัตถุดิบใหม่" }).locator("option", {
-      hasText: "ซอสหอยนางรม รออนุมัติ TASK9",
-    })).toHaveCount(0);
-    await expect(page.getByRole("combobox", { name: "วัตถุดิบใหม่" }).locator("option", {
-      hasText: "ซอสหอยนางรม เลิกใช้ TASK9",
-    })).toHaveCount(0);
+  await page.goto("./#/ingredients/replace");
+  await expect(page.getByRole("combobox", { name: "วัตถุดิบเดิม" }).locator("option", {
+    hasText: oldLabel,
+  })).toHaveCount(1);
+  await selectReplacement(page);
+  await expect(page.getByRole("checkbox", { name: /RCP-101/u })).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: /SRCP-014/u })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "วัตถุดิบใหม่" }).locator("option", {
+    hasText: "ซอสหอยนางรม รออนุมัติ TASK9",
+  })).toHaveCount(0);
+  await expect(page.getByRole("combobox", { name: "วัตถุดิบใหม่" }).locator("option", {
+    hasText: "ซอสหอยนางรม เลิกใช้ TASK9",
+  })).toHaveCount(0);
 
-    await page.getByRole("checkbox", { name: /RCP-101/u }).check();
-    await page.getByRole("button", { name: "สร้างร่างสูตรที่เลือก" }).click();
-    await expect(page.getByRole("status")).toHaveText(/สร้างร่างสูตร 1 รายการ/u);
+  await page.getByRole("checkbox", { name: /RCP-101/u }).check();
+  await page.getByRole("button", { name: "สร้างร่างสูตรที่เลือก" }).click();
+  await expect(page.getByRole("status")).toHaveText(/สร้างร่างสูตร 1 รายการ/u);
 
-    const { ledger } = await loadRevisionLedger(page.request);
-    expect(ledger.records).toEqual(expect.arrayContaining([
-      expect.objectContaining({
-        recipeId: "RCP-101",
-        status: "draft",
-        reason: "ingredient-specification-replacement",
-      }),
-    ]));
-    expect(ledger.records.filter(({ recipeId, status }) =>
-      recipeId === "SRCP-014" && status === "draft")).toHaveLength(0);
-    expect(ledger.records.find(({ recipeId, status }) =>
-      recipeId === "RCP-101" && status === "approved")?.snapshot.ingredients[0])
-      .toMatchObject({ ingredientSpecificationId: oldSpecificationId, name: oldLabel });
-    expect(ledger.records.find(({ recipeId, status }) =>
-      recipeId === "RCP-101" && status === "draft")?.snapshot.ingredients[0])
-      .toMatchObject({ ingredientSpecificationId: newSpecificationId, name: newLabel });
+  const { ledger } = await loadRevisionLedger(page.request);
+  const approved = ledger.records.find(({ recipeId, status }) =>
+    recipeId === "RCP-101" && status === "approved");
+  const draft = ledger.records.find(({ recipeId, status }) =>
+    recipeId === "RCP-101" && status === "draft");
+  expect(approved?.snapshot).toEqual(sourceRecipes["RCP-101"]);
+  expect(draft).toMatchObject({
+    recipeId: "RCP-101",
+    status: "draft",
+    reason: "ingredient-specification-replacement",
+  });
+  expect(draft?.snapshot).toEqual({
+    ...sourceRecipes["RCP-101"],
+    ingredients: sourceRecipes["RCP-101"].ingredients.map((line) =>
+      line.lineId === "RCP-101:oyster-sauce" ? {
+        ...line,
+        name: newLabel,
+        ingredientId: null,
+        ingredientSpecificationId: newSpecificationId,
+        componentRecipeId: null,
+      } : line),
+  });
+  expect(ledger.records.filter(({ recipeId, status }) =>
+    recipeId === "SRCP-014" && status === "draft")).toHaveLength(0);
 
-    expect(await readFile(v6Path, "utf8")).toBe(approvedCookbookBytes);
-    expect(await readFile(ingredientMasterPath, "utf8")).toBe(approvedMasterBytes);
-    expect(browserRequests.filter(({ method, url }) => {
-      const parsed = new URL(url);
-      const loopback = parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost";
-      if (!loopback) return true;
-      if (method === "GET" || method === "HEAD") return false;
-      return method !== "PUT" || parsed.pathname !== revisionEndpoint;
-    })).toEqual([]);
-  } finally {
-    await writeFile(ingredientMasterPath, originalMasterBytes, "utf8");
-    await rm(revisionLedgerPath, { force: true });
-    await rm(v6Path, { force: true });
-  }
+  expect(await readFile(v6Path, "utf8")).toBe(approvedCookbookBytes);
+  expect(await readFile(ingredientMasterPath, "utf8")).toBe(approvedMasterBytes);
+  expect(browserRequests.filter(({ method, url }) => {
+    const parsed = new URL(url);
+    const loopback = parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost";
+    if (!loopback) return true;
+    if (method === "GET" || method === "HEAD") return false;
+    return method !== "PUT" || parsed.pathname !== revisionEndpoint;
+  })).toEqual([]);
 });
 
 test("rejects a stale replacement transaction without a partial draft", async ({ page }) => {
-  const { approvedCookbookBytes, approvedMasterBytes, originalMasterBytes } =
+  const { approvedCookbookBytes, approvedMasterBytes } =
     await seedReplacementFixture(page.request);
-  try {
-    await page.goto("./#/ingredients/replace");
-    await selectReplacement(page);
-    await page.getByRole("checkbox", { name: /RCP-101/u }).check();
+  await page.goto("./#/ingredients/replace");
+  await selectReplacement(page);
+  await page.getByRole("checkbox", { name: /RCP-101/u }).check();
+  await page.getByRole("checkbox", { name: /SRCP-014/u }).check();
 
-    const competingWrite = await page.request.put(revisionEndpoint, {
-      headers: {
-        "Content-Type": "application/json",
-        "If-Match": '"null"',
+  const beforeCompetingWrite = await loadRevisionLedger(page.request);
+  expect(beforeCompetingWrite.revision).not.toBeNull();
+  const competingWrite = await page.request.put(revisionEndpoint, {
+    headers: {
+      "Content-Type": "application/json",
+      "If-Match": `"${beforeCompetingWrite.revision!}"`,
+    },
+    data: {
+      expected_revision: beforeCompetingWrite.revision,
+      ledger: {
+        ...beforeCompetingWrite.ledger,
+        generatedAt: "2026-08-12T00:00:01.000Z",
       },
-      data: {
-        expected_revision: null,
-        ledger: {
-          schemaVersion: "1.0.0",
-          generatedAt: "2026-08-12T00:00:01.000Z",
-          records: [],
-        },
-      },
-    });
-    expect(competingWrite.ok()).toBe(true);
-    const ledgerBefore = await readFile(revisionLedgerPath, "utf8");
+    },
+  });
+  expect(competingWrite.ok()).toBe(true);
+  const ledgerBefore = await readFile(revisionLedgerPath, "utf8");
 
-    await page.getByRole("button", { name: "สร้างร่างสูตรที่เลือก" }).click();
-    await expect(page.getByRole("alert")).toHaveText(/ข้อมูลอาจมีการเปลี่ยนแปลง/u);
-    expect(await readFile(revisionLedgerPath, "utf8")).toBe(ledgerBefore);
-    expect((await loadRevisionLedger(page.request)).ledger.records).toEqual([]);
-    expect(await readFile(v6Path, "utf8")).toBe(approvedCookbookBytes);
-    expect(await readFile(ingredientMasterPath, "utf8")).toBe(approvedMasterBytes);
-  } finally {
-    await writeFile(ingredientMasterPath, originalMasterBytes, "utf8");
-    await rm(revisionLedgerPath, { force: true });
-    await rm(v6Path, { force: true });
-  }
+  await page.getByRole("button", { name: "สร้างร่างสูตรที่เลือก" }).click();
+  await expect(page.getByRole("alert")).toHaveText(/ข้อมูลอาจมีการเปลี่ยนแปลง/u);
+  expect(await readFile(revisionLedgerPath, "utf8")).toBe(ledgerBefore);
+  const ledgerAfter = (await loadRevisionLedger(page.request)).ledger;
+  expect(ledgerAfter.records.filter(({ recipeId, status }) =>
+    (recipeId === "RCP-101" || recipeId === "SRCP-014") && status === "draft"))
+    .toHaveLength(0);
+  expect(await readFile(v6Path, "utf8")).toBe(approvedCookbookBytes);
+  expect(await readFile(ingredientMasterPath, "utf8")).toBe(approvedMasterBytes);
 });
