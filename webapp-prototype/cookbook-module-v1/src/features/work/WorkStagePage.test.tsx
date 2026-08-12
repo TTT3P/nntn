@@ -112,7 +112,7 @@ function v6WorkDocument(): CookbookV6Document {
         yieldText: "", operationalNotes: [], methodDecisionNote: "",
         ingredients: [
           {
-            lineId: "rice", name: "ข้าวสุก", kind: "ingredient", amountText: "199", unitText: "กรัม",
+            lineId: "rice", name: "ซอสหอยนางรม แม่ครัว", kind: "ingredient", amountText: "199", unitText: "กรัม",
             sourceDisplayText: "199 กรัม", ingredientId: null, ingredientSpecificationId: null, componentRecipeId: null, servingNote: "ตัก 199 กรัม",
             costBasisText: "ห้ามแสดงต้นทุนลับ", decisionStatus: "confirmed", selectedSource: null, active: true,
           },
@@ -184,6 +184,11 @@ describe("WorkStagePage", () => {
     expect(await screen.findByText("199 กรัม")).toBeVisible();
     expect(screen.queryByRole("heading", { level: 4, name: "ซอสเตรียม" })).not.toBeInTheDocument();
     expect(view.container).not.toHaveTextContent("ห้ามแสดงต้นทุนลับ");
+    const article = screen.getByRole("article", { name: "เมนูทดสอบ" });
+    expect(article).toHaveTextContent("ซอสหอยนางรม แม่ครัว");
+    expect(article.textContent ?? "").not.toMatch(
+      /supplier|sku|pack|ราคา|65 บาท|แกลลอน|cost basis/iu,
+    );
   });
 
   test("keeps technical implementation language out of normal work copy", async () => {

@@ -3,6 +3,7 @@ export type RecipeIdentity = number | string;
 export type WorkStage = "prep" | "cook" | "service";
 export type ReviewState = "confirmed" | "candidate" | "conflict" | "blocked";
 
+/** Kitchen/operator projection. Purchasing and costing identities are intentionally excluded. */
 export interface IngredientLine {
   lineKey: string;
   itemName: string;

@@ -108,4 +108,47 @@ describe("projectCookbookV6", () => {
     expect(projection.recipeDraftById.get("RCP-026")).toBe(false);
     expect(projection.snapshot.recipes[0]!.reviewState).toBe("confirmed");
   });
+
+  test("keeps the recipe label snapshot and costing identity out of the kitchen projection", () => {
+    const document = approvalReadyDocument("spec-oyster-sauce-standard");
+    document.recipes[0]!.ingredients[0]!.name = "ซอสหอยนางรม แม่ครัว";
+    const master = makeIngredientMasterSnapshot();
+    master.specifications[0]!.label = "ฉลากใหม่จากระบบจัดซื้อ";
+
+    const projection = projectCookbookV6(
+      document,
+      makeSnapshot({ media: [], stepMedia: [] }),
+      master,
+    );
+    const kitchenLine = projection.snapshot.recipes[0]!.lines[0]!;
+
+    expect(kitchenLine.itemName).toBe("ซอสหอยนางรม แม่ครัว");
+    expect(JSON.stringify(kitchenLine)).not.toContain("ingredientSpecificationId");
+    expect(JSON.stringify(kitchenLine)).not.toContain("spec-oyster-sauce-standard");
+  });
+
+  test("keeps kitchen recipe bytes stable when package and price evidence changes", () => {
+    const document = approvalReadyDocument("spec-oyster-sauce-standard");
+    document.recipes[0]!.ingredients[0]!.name = "ซอสหอยนางรม แม่ครัว";
+    const master = makeIngredientMasterSnapshot();
+    const media = makeSnapshot({ media: [], stepMedia: [] });
+    const before = projectCookbookV6(document, media, master);
+    const changedMaster = structuredClone(master);
+    changedMaster.mappings.push({
+      mappingId: "mapping-stock-oyster-sauce-second-package",
+      specificationId: "spec-oyster-sauce-standard",
+      stockItemId: "stock-item-opaque-002",
+      approvalState: "approved",
+    });
+    changedMaster.costObservations.push({
+      ...changedMaster.costObservations[0]!,
+      observationId: "cost-oyster-sauce-later",
+      stockItemId: "stock-item-opaque-002",
+      price: 70,
+      effectiveAt: "2026-08-12T00:00:00.000Z",
+      recordedAt: "2026-08-12T00:00:00.000Z",
+    });
+
+    expect(projectCookbookV6(document, media, changedMaster)).toEqual(before);
+  });
 });
