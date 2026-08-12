@@ -321,11 +321,11 @@ npx playwright test tests/cookbook-ingredient-selection.spec.ts tests/ingredient
 
 Latest Task 9 attempt on 2026-08-12:
 
-- Direct unit/static entrypoints were green: `1232/1232` Vitest tests, repository ESLint, TypeScript, and Vite build all exited `0`.
-- Focused replacement browser evidence was green: `tests/ingredient-replacement.spec.ts` reported `2/2`, and `tests/no-production-network.spec.ts` reported `1/1`.
+- Post-fix direct unit/static entrypoints were green on `cd5e41f`: `1233/1233` Vitest tests, repository ESLint, TypeScript, and Vite build all exited `0`.
+- The earlier focused browser evidence (`ingredient-replacement` `2/2` and `no-production-network` `1/1`) was captured before the `cd5e41f` review fix. It is pre-fix evidence only and does not verify the current commit.
 - The V6 Playwright config now discovers `7 tests / 4 files`, including both selected-only and stale/no-partial replacement scenarios; the prior `5 tests / 3 files` expectation is obsolete.
 - The exact npm wrapper is not usable in this controller (`npm run test:ingredients:inputs` and `npm test` exit `255` before the child command prints results). Direct repo-local binaries were used for observable unit/static evidence; this does not waive the exact sequential gate.
-- The sequential browser phase stopped at `test:browser`: system Chrome launched and then exited `SIGABRT` before a page opened. This is an environment/browser-launch failure, not a passed product assertion. Downstream browser commands were not counted as a full gate.
+- Current `cd5e41f` browser assertions remain unexecuted: both the focused replacement attempt and the sequential browser phase stopped when system Chrome exited `SIGABRT` before a page or test body opened. This is an environment/browser-launch failure, not a passed product assertion. Downstream browser commands were not counted as a full gate.
 - Real artifacts remained unchanged after the attempt: V4 `5/5 OK`, V5 `9da9f445d7757990af873eb89a47e103399cf5d81428423d02f4281d8ae637e7`, V6 `96775abb92580182e4c9b4bb324d199a8bf4bb043b572170e379276119031695`.
 
 Therefore the local implementation checkpoint is committed for review, while browser acceptance remains **NOT-GO**. Re-run the exact sequence in a lane where npm delegates normally and Chrome remains alive, stopping at the first product assertion failure.
