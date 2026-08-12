@@ -105,7 +105,13 @@ async function canonicalIngredientMasterFixture() {
         specificationId: "spec-oyster-mae-krua",
         ingredientId: "ing-oyster-sauce",
         label: "ซอสหอยนางรม แม่ครัว",
-        attributes: { brand: "แม่ครัว" },
+        attributes: {
+          alternative: "ทางเลือกห้ามแสดง TASK6",
+          brand: "แม่ครัว",
+          package: "แพ็กเกจลับ TASK6 3.2 ลิตร",
+          sku: "SKU-PRIVATE-TASK6",
+          supplier: "บริษัทซัพพลายเออร์ลับ TASK6",
+        },
         status: "active",
         approvalState: "approved",
       },
@@ -121,10 +127,27 @@ async function canonicalIngredientMasterFixture() {
     snapshot.legacySourceRecords = [];
     snapshot.aliases = [];
     snapshot.redirects = [];
-    snapshot.mappings = [];
+    snapshot.mappings = [{
+      mappingId: "MAPPING-PRIVATE-TASK6",
+      specificationId: "spec-oyster-mae-krua",
+      stockItemId: "SKU-PRIVATE-TASK6",
+      approvalState: "approved",
+    }];
     snapshot.unitConversions = [];
     snapshot.usableYields = [];
-    snapshot.costObservations = [];
+    snapshot.costObservations = [{
+      observationId: "COST-PRIVATE-TASK6",
+      specificationId: "spec-oyster-mae-krua",
+      stockItemId: "SKU-PRIVATE-TASK6",
+      price: 987654.32,
+      currency: "THB",
+      purchaseQuantity: 1,
+      purchaseUnit: "แพ็กเกจลับ TASK6 3.2 ลิตร",
+      effectiveAt: "2026-08-01T00:00:00.000Z",
+      recordedAt: "2026-08-11T00:00:00.000Z",
+      sourceReference: "PRICE-SOURCE-PRIVATE-TASK6",
+      approvalState: "approved",
+    }];
     snapshot.reconciliationDecisions = [];
     snapshot.recipeLineLinks = [];
     return serializeIngredientMaster(snapshot);

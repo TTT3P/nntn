@@ -209,6 +209,8 @@ test("prepares a repeatable canonical Ingredient Master fixture in the isolated 
   const fixture = JSON.parse(firstBytes) as {
     ingredients: Array<Record<string, unknown>>;
     specifications: Array<Record<string, unknown>>;
+    mappings: Array<Record<string, unknown>>;
+    costObservations: Array<Record<string, unknown>>;
   };
 
   expect(fixture.ingredients).toEqual(expect.arrayContaining([
@@ -235,6 +237,13 @@ test("prepares a repeatable canonical Ingredient Master fixture in the isolated 
       specificationId: "spec-oyster-mae-krua",
       ingredientId: "ing-oyster-sauce",
       label: "ซอสหอยนางรม แม่ครัว",
+      attributes: {
+        alternative: "ทางเลือกห้ามแสดง TASK6",
+        brand: "แม่ครัว",
+        package: "แพ็กเกจลับ TASK6 3.2 ลิตร",
+        sku: "SKU-PRIVATE-TASK6",
+        supplier: "บริษัทซัพพลายเออร์ลับ TASK6",
+      },
       status: "active",
       approvalState: "approved",
     }),
@@ -246,6 +255,19 @@ test("prepares a repeatable canonical Ingredient Master fixture in the isolated 
       approvalState: "approved",
     }),
   ]));
+  expect(fixture.mappings).toContainEqual(expect.objectContaining({
+    mappingId: "MAPPING-PRIVATE-TASK6",
+    specificationId: "spec-oyster-mae-krua",
+    stockItemId: "SKU-PRIVATE-TASK6",
+    approvalState: "approved",
+  }));
+  expect(fixture.costObservations).toContainEqual(expect.objectContaining({
+    specificationId: "spec-oyster-mae-krua",
+    stockItemId: "SKU-PRIVATE-TASK6",
+    price: 987654.32,
+    sourceReference: "PRICE-SOURCE-PRIVATE-TASK6",
+    approvalState: "approved",
+  }));
 
   await prepareCookbookV6TestVault({
     moduleRoot: canonicalRoot,

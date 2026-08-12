@@ -4,8 +4,11 @@ test("keeps normal Cookbook browsing and printing on the isolated loopback servi
   page,
   strictBrowserBoundary,
 }) => {
-  const requests: string[] = [];
-  page.on("request", (request) => requests.push(request.url()));
+  const requests: Array<{ method: string; url: string }> = [];
+  page.on("request", (request) => requests.push({
+    method: request.method().toUpperCase(),
+    url: request.url(),
+  }));
 
   for (const route of [
     "./#/recipes",
@@ -52,7 +55,8 @@ test("keeps normal Cookbook browsing and printing on the isolated loopback servi
   await page.getByRole("combobox", { name: "เลือกใบงานที่จะพิมพ์" }).selectOption("service");
   await expect(page.locator(".two-up-sheet")).toHaveCount(2);
   await strictBrowserBoundary.drain();
-  expect(requests.filter((url) => new URL(url).pathname === "/__cookbook/ingredient-master"))
+  expect(requests.filter(({ method, url }) =>
+    method === "GET" && new URL(url).pathname === "/__cookbook/ingredient-master"))
     .toHaveLength(1);
-  expect(requests.some((url) => /supabase|stock|postgrest/iu.test(url))).toBe(false);
+  expect(requests.some(({ url }) => /supabase|stock|postgrest/iu.test(url))).toBe(false);
 });
