@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { copyFile, cp, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, writeFile } from "node:fs/promises";
+import { copyFile, cp, mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, symlink, writeFile } from "node:fs/promises";
 import { createServer, request as httpRequest, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -16,6 +16,8 @@ const V4_DIRECTORY_RELATIVE_PATH = "Operations/CookBook/sot/v4-2026-08-05";
 const CHECKSUM_RELATIVE_PATH = "Operations/CookBook/sot/v4-2026-08-05/SHA256SUMS.txt";
 const V5_RELATIVE_PATH = "Operations/CookBook/sot/v5-draft/kitchen-sot-first-set-v5-draft.json";
 const V6_RELATIVE_PATH = "Operations/CookBook/sot/v6-draft/kitchen-cookbook-v6-draft.json";
+const INGREDIENT_MASTER_RELATIVE_PATH =
+  "Operations/CookBook/ingredients/ingredient-master.json";
 const FIXTURE_TEXT = await readFile(join(MODULE_DIRECTORY, "../src/data/fixtures/first-set.json"), "utf8");
 
 interface TemporaryVault {
@@ -173,6 +175,72 @@ test("serves synthesized V6 without creating a real draft file", async () => {
   } finally {
     await server.close();
   }
+});
+
+test("prepares a repeatable canonical Ingredient Master fixture in the isolated V6 vault", async () => {
+  const vault = await makeTemporaryVault();
+  const canonicalRoot = await realpath(vault.root);
+  const sourceV5Path = join(canonicalRoot, V5_RELATIVE_PATH);
+  await mkdir(dirname(sourceV5Path), { recursive: true });
+  await writeFile(sourceV5Path, '{"source":"v5"}\n', "utf8");
+  await mkdir(join(canonicalRoot, "node_modules"));
+  const { prepareCookbookV6TestVault } = await import(
+    // @ts-expect-error The production preparer is an ESM JavaScript module without declarations.
+    "../scripts/prepare-cookbook-v6-test-vault.mjs"
+  );
+
+  const first = await prepareCookbookV6TestVault({
+    moduleRoot: canonicalRoot,
+    sourceVaultRoot: canonicalRoot,
+  });
+  const fixturePath = join(first.vaultRoot, INGREDIENT_MASTER_RELATIVE_PATH);
+  const firstBytes = await readFile(fixturePath, "utf8");
+  const fixture = JSON.parse(firstBytes) as {
+    ingredients: Array<Record<string, unknown>>;
+    specifications: Array<Record<string, unknown>>;
+  };
+
+  expect(fixture.ingredients).toEqual(expect.arrayContaining([
+    expect.objectContaining({
+      ingredientId: "ing-water",
+      primaryName: "น้ำ",
+      status: "active",
+    }),
+    expect.objectContaining({
+      ingredientId: "ing-oyster-sauce",
+      primaryName: "ซอสหอยนางรม",
+      status: "active",
+    }),
+  ]));
+  expect(fixture.specifications).toEqual(expect.arrayContaining([
+    expect.objectContaining({
+      specificationId: "spec-water-generic",
+      ingredientId: "ing-water",
+      label: "น้ำเปล่า",
+      status: "active",
+      approvalState: "approved",
+    }),
+    expect.objectContaining({
+      specificationId: "spec-oyster-mae-krua",
+      ingredientId: "ing-oyster-sauce",
+      label: "ซอสหอยนางรม แม่ครัว",
+      status: "active",
+      approvalState: "approved",
+    }),
+    expect.objectContaining({
+      specificationId: "spec-oyster-gold-label",
+      ingredientId: "ing-oyster-sauce",
+      label: "ซอสหอยนางรม ตราฉลากทอง",
+      status: "active",
+      approvalState: "approved",
+    }),
+  ]));
+
+  await prepareCookbookV6TestVault({
+    moduleRoot: canonicalRoot,
+    sourceVaultRoot: canonicalRoot,
+  });
+  expect(await readFile(fixturePath, "utf8")).toBe(firstBytes);
 });
 
 test("V6 first writer wins and a stale writer cannot change authoritative bytes", async () => {

@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
-import { copyFile, lstat, mkdir, readFile, realpath, rm } from "node:fs/promises";
+import { copyFile, lstat, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createServer } from "vite";
 
 const scriptPath = fileURLToPath(import.meta.url);
 const defaultModuleRoot = resolve(dirname(scriptPath), "..");
@@ -10,6 +11,7 @@ const v4RelativePath = "Operations/CookBook/sot/v4-2026-08-05/source/kitchen-sot
 const manifestRelativePath = "Operations/CookBook/sot/v4-2026-08-05/SHA256SUMS.txt";
 const v5RelativePath = "Operations/CookBook/sot/v5-draft/kitchen-sot-first-set-v5-draft.json";
 const v6RelativePath = "Operations/CookBook/sot/v6-draft/kitchen-cookbook-v6-draft.json";
+const ingredientMasterRelativePath = "Operations/CookBook/ingredients/ingredient-master.json";
 
 function sha256(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
@@ -60,6 +62,77 @@ function expectedV4Sha(manifest) {
   throw new Error("V4 checksum entry is missing");
 }
 
+async function canonicalIngredientMasterFixture() {
+  const loader = await createServer({
+    root: defaultModuleRoot,
+    configFile: false,
+    appType: "custom",
+    logLevel: "silent",
+    server: { middlewareMode: true },
+  });
+  try {
+    const [{ makeIngredientMasterSnapshot }, { serializeIngredientMaster }] = await Promise.all([
+      loader.ssrLoadModule("/src/test/ingredientBuilders.ts"),
+      loader.ssrLoadModule("/src/domain/ingredients/ingredientMigrationReport.ts"),
+    ]);
+    const snapshot = makeIngredientMasterSnapshot();
+    snapshot.ingredients = [
+      {
+        ingredientId: "ing-water",
+        primaryName: "น้ำ",
+        category: "water",
+        status: "active",
+        costingState: "requires_specification",
+      },
+      {
+        ingredientId: "ing-oyster-sauce",
+        primaryName: "ซอสหอยนางรม",
+        category: "seasoning",
+        status: "active",
+        costingState: "requires_specification",
+      },
+    ];
+    snapshot.specifications = [
+      {
+        specificationId: "spec-water-generic",
+        ingredientId: "ing-water",
+        label: "น้ำเปล่า",
+        attributes: {},
+        status: "active",
+        approvalState: "approved",
+      },
+      {
+        specificationId: "spec-oyster-mae-krua",
+        ingredientId: "ing-oyster-sauce",
+        label: "ซอสหอยนางรม แม่ครัว",
+        attributes: { brand: "แม่ครัว" },
+        status: "active",
+        approvalState: "approved",
+      },
+      {
+        specificationId: "spec-oyster-gold-label",
+        ingredientId: "ing-oyster-sauce",
+        label: "ซอสหอยนางรม ตราฉลากทอง",
+        attributes: { brand: "ตราฉลากทอง" },
+        status: "active",
+        approvalState: "approved",
+      },
+    ];
+    snapshot.legacySourceRecords = [];
+    snapshot.aliases = [];
+    snapshot.redirects = [];
+    snapshot.mappings = [];
+    snapshot.unitConversions = [];
+    snapshot.usableYields = [];
+    snapshot.costObservations = [];
+    snapshot.reconciliationDecisions = [];
+    snapshot.recipeLineLinks = [];
+    return serializeIngredientMaster(snapshot);
+  } finally {
+    await loader.close();
+  }
+}
+
 export async function prepareCookbookV6TestVault(options = {}) {
   const moduleRoot = resolve(options.moduleRoot ?? defaultModuleRoot);
   const sourceVaultRoot = resolve(options.sourceVaultRoot ?? resolve(moduleRoot, "../../../../../..", "vault/nntn"));
@@ -105,6 +178,9 @@ export async function prepareCookbookV6TestVault(options = {}) {
     await mkdir(dirname(target), { recursive: true });
     await copyFile(resolve(sourceVaultRoot, relativePath), target);
   }
+  const ingredientMasterPath = resolve(vaultRoot, ingredientMasterRelativePath);
+  await mkdir(dirname(ingredientMasterPath), { recursive: true });
+  await writeFile(ingredientMasterPath, await canonicalIngredientMasterFixture(), "utf8");
   const isolatedV6Path = resolve(vaultRoot, v6RelativePath);
   if (await fileShaOrNull(isolatedV6Path) !== null) throw new Error("Isolated V6 must start absent");
   const realV6After = await fileShaOrNull(realV6Path);
