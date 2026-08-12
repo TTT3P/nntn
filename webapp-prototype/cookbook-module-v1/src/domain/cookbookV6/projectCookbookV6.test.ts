@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import catalogJson from "../../data/catalog/recipe-catalog-85.json";
 import crosswalkJson from "../../data/catalog/v5-recipe-crosswalk.json";
 import fixture from "../../data/fixtures/first-set.json";
+import { makeIngredientMasterSnapshot } from "../../test/ingredientBuilders";
 import { withOwnerConfirmedEggRecipe } from "../../test/ownerConfirmedEggRecipe";
 import { makeSnapshot } from "../../test/builders";
 import { buildRecipeGraph } from "../graph/recipeGraph";
@@ -27,6 +28,34 @@ function dependencyNames(recipeId: string, snapshot: ReturnType<typeof projectCo
   return [...graph.edges.get(rootId)!].map((nodeId) => graph.nodes.get(nodeId)!.displayName);
 }
 
+function approvalReadyDocument(ingredientSpecificationId: string | null) {
+  const document = v6Document();
+  const recipe = document.recipes.find(({ recipeId }) => recipeId === "RCP-026")!;
+  recipe.reviewState = "confirmed";
+  recipe.blockers = [];
+  recipe.ingredients = [{
+    ...recipe.ingredients[0]!,
+    lineId: "line-1",
+    name: "ซอสหอยนางรม",
+    kind: "ingredient",
+    sourceDisplayText: "10 กรัม",
+    ingredientId: null,
+    ingredientSpecificationId,
+    componentRecipeId: null,
+    decisionStatus: "confirmed",
+    active: true,
+  }];
+  recipe.methodSteps = [{
+    stepId: "step-1",
+    stage: "prep",
+    instruction: "ผสมให้เข้ากัน",
+    order: 0,
+  }];
+  recipe.workDocuments = {};
+  document.recipes = [recipe];
+  return document;
+}
+
 describe("projectCookbookV6", () => {
   test("projects all 87 recipes and keeps removed dependencies excluded", () => {
     const projection = projectCookbookV6(v6Document(), makeSnapshot({ media: [], stepMedia: [] }));
@@ -44,5 +73,39 @@ describe("projectCookbookV6", () => {
     const blank = projection.snapshot.recipes.find(({ recipeId }) => recipeId === "RCP-011")!;
     expect(blank.lines).toEqual([]);
     expect(projection.recipeDraftById.get("RCP-011")).toBe(true);
+  });
+
+  test("preserves current readiness when Ingredient Master is absent", () => {
+    const projection = projectCookbookV6(
+      approvalReadyDocument(null),
+      makeSnapshot({ media: [], stepMedia: [] }),
+    );
+
+    expect(projection.recipeDraftById.get("RCP-026")).toBe(false);
+    expect(projection.snapshot.recipes[0]!.reviewState).toBe("confirmed");
+  });
+
+  test("marks a recipe draft when Ingredient Master rejects its direct-line identity", () => {
+    const projection = projectCookbookV6(
+      approvalReadyDocument(null),
+      makeSnapshot({ media: [], stepMedia: [] }),
+      makeIngredientMasterSnapshot(),
+    );
+
+    expect(projection.recipeDraftById.get("RCP-026")).toBe(true);
+    expect(projection.snapshot.recipes[0]!.reviewState).toBe("blocked");
+  });
+
+  test("does not let pending cost evidence change culinary readiness", () => {
+    const ingredientMaster = makeIngredientMasterSnapshot();
+    ingredientMaster.costObservations[0]!.approvalState = "pending";
+    const projection = projectCookbookV6(
+      approvalReadyDocument("spec-oyster-sauce-standard"),
+      makeSnapshot({ media: [], stepMedia: [] }),
+      ingredientMaster,
+    );
+
+    expect(projection.recipeDraftById.get("RCP-026")).toBe(false);
+    expect(projection.snapshot.recipes[0]!.reviewState).toBe("confirmed");
   });
 });

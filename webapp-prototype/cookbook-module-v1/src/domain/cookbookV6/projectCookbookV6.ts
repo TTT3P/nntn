@@ -7,6 +7,8 @@ import type {
   WorkDocument,
   WorkStage,
 } from "../cookbook/types";
+import type { IngredientMasterSnapshot } from "../ingredients/types.ts";
+import { evaluateRecipeApproval } from "./recipeApproval.ts";
 import type { CookbookV6Document, CookbookV6Recipe } from "./types";
 
 export interface CookbookV6Projection {
@@ -14,7 +16,10 @@ export interface CookbookV6Projection {
   recipeDraftById: ReadonlyMap<RecipeIdentity, boolean>;
 }
 
-function isDraft(recipe: CookbookV6Recipe): boolean {
+function isDraft(
+  recipe: CookbookV6Recipe,
+  ingredientMaster: IngredientMasterSnapshot | null,
+): boolean {
   return recipe.reviewState === "waiting_for_kitchen" ||
     recipe.blockers.some(({ resolved }) => !resolved) ||
     recipe.ingredients.length === 0 ||
@@ -23,11 +28,15 @@ function isDraft(recipe: CookbookV6Recipe): boolean {
       line.decisionStatus === "needs_review" ||
       line.decisionStatus === "conflict"
     )) ||
-    recipe.methodSteps.length === 0;
+    recipe.methodSteps.length === 0 ||
+    (ingredientMaster !== null && !evaluateRecipeApproval(recipe, ingredientMaster).approvable);
 }
 
-function projectReviewState(recipe: CookbookV6Recipe): ReviewState {
-  if (isDraft(recipe)) return "blocked";
+function projectReviewState(
+  recipe: CookbookV6Recipe,
+  ingredientMaster: IngredientMasterSnapshot | null,
+): ReviewState {
+  if (isDraft(recipe, ingredientMaster)) return "blocked";
   if (recipe.reviewState === "conflict") return "conflict";
   return recipe.reviewState.includes("confirmed") ? "confirmed" : "candidate";
 }
@@ -70,7 +79,10 @@ function projectWorkDocuments(recipe: CookbookV6Recipe): RecipeVersion["workDocu
   return projected;
 }
 
-function projectRecipe(recipe: CookbookV6Recipe): RecipeVersion {
+function projectRecipe(
+  recipe: CookbookV6Recipe,
+  ingredientMaster: IngredientMasterSnapshot | null,
+): RecipeVersion {
   const activeLines = recipe.ingredients.filter(({ active }) => active);
   const activeLineIds = new Set(activeLines.map(({ lineId }) => lineId));
   const workDocuments = projectWorkDocuments(recipe);
@@ -87,7 +99,7 @@ function projectRecipe(recipe: CookbookV6Recipe): RecipeVersion {
     kind: recipe.kind,
     category: recipe.category,
     parentRecipeIds: [...recipe.parentRecipeIds],
-    reviewState: projectReviewState(recipe),
+    reviewState: projectReviewState(recipe, ingredientMaster),
     sourceLocators: [...recipe.sourceLocators],
     lines: activeLines.map(projectLine),
     methodText,
@@ -102,13 +114,18 @@ function projectRecipe(recipe: CookbookV6Recipe): RecipeVersion {
 export function projectCookbookV6(
   document: CookbookV6Document,
   mediaSnapshot: CookbookSnapshot,
+  ingredientMaster: IngredientMasterSnapshot | null = null,
 ): CookbookV6Projection {
   return {
     snapshot: {
-      recipes: document.recipes.filter(({ active }) => active).map(projectRecipe),
+      recipes: document.recipes.filter(({ active }) => active)
+        .map((recipe) => projectRecipe(recipe, ingredientMaster)),
       media: structuredClone(mediaSnapshot.media),
       stepMedia: structuredClone(mediaSnapshot.stepMedia),
     },
-    recipeDraftById: new Map(document.recipes.map((recipe) => [recipe.recipeId, isDraft(recipe)])),
+    recipeDraftById: new Map(document.recipes.map((recipe) => [
+      recipe.recipeId,
+      isDraft(recipe, ingredientMaster),
+    ])),
   };
 }
