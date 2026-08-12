@@ -4,8 +4,12 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import type { CookbookDocumentClient } from "../data/CookbookDocumentClient";
 import type { CookbookV6Document } from "../domain/cookbookV6/types";
 import { CookbookDocumentProvider } from "../features/cookbook/CookbookDocumentProvider";
+import { IngredientMasterProvider } from "../features/ingredients/IngredientMasterProvider";
+import { RecipeRevisionProvider } from "../features/revisions/RecipeRevisionProvider";
+import { InMemoryRecipeRevisionStore } from "../data/revisions/InMemoryRecipeRevisionStore";
 import { PrototypeProvider } from "../prototype/PrototypeProvider";
 import { makeRecipe, makeSnapshot } from "../test/builders";
+import { makeIngredientMasterSnapshot } from "../test/ingredientBuilders";
 import { AppRoutes } from "./router";
 
 afterEach(cleanup);
@@ -31,9 +35,13 @@ function renderProductRoute(path: string) {
   };
   return render(
     <PrototypeProvider initialSnapshot={makeSnapshot({ recipes: [] })}>
-      <CookbookDocumentProvider client={client} mediaSnapshot={makeSnapshot({ recipes: [], media: [], stepMedia: [] })}>
-        <MemoryRouter initialEntries={[path]}><AppRoutes /></MemoryRouter>
-      </CookbookDocumentProvider>
+      <IngredientMasterProvider client={{ load: vi.fn(async () => ({ snapshot: makeIngredientMasterSnapshot(), revision: "d".repeat(64) })) }}>
+        <CookbookDocumentProvider client={client} mediaSnapshot={makeSnapshot({ recipes: [], media: [], stepMedia: [] })}>
+          <RecipeRevisionProvider store={new InMemoryRecipeRevisionStore()}>
+            <MemoryRouter initialEntries={[path]}><AppRoutes /></MemoryRouter>
+          </RecipeRevisionProvider>
+        </CookbookDocumentProvider>
+      </IngredientMasterProvider>
     </PrototypeProvider>,
   );
 }
@@ -60,6 +68,18 @@ describe("AppRoutes", () => {
     render(<MemoryRouter initialEntries={["/ingredients/new?returnTo=%2Frecipes%2FRCP-011%2Fedit&lineId=line-1"]}><AppRoutes /></MemoryRouter>);
     expect(screen.getByRole("heading", { name: "การเพิ่มทะเบียนวัตถุดิบยังไม่เปิดใช้" })).toBeVisible();
     expect(screen.getByRole("link", { name: "กลับไปแก้สูตร" })).toHaveAttribute("href", "/recipes/RCP-011/edit");
+  });
+
+  test("renders ingredient replacement from the management navigation only", async () => {
+    renderProductRoute("/ingredients/replace");
+    expect(await screen.findByRole("heading", { name: "เปลี่ยนวัตถุดิบในสูตร" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "เปลี่ยนวัตถุดิบในสูตร" })).toHaveAttribute("href", "/ingredients/replace");
+    expect(screen.getByRole("region", { name: "จัดการระบบ" })).toContainElement(
+      screen.getByRole("link", { name: "เปลี่ยนวัตถุดิบในสูตร" }),
+    );
+    expect(screen.getByRole("region", { name: "งานครัว" })).not.toContainElement(
+      screen.getByRole("link", { name: "เปลี่ยนวัตถุดิบในสูตร" }),
+    );
   });
 
   test("keeps the operational Work page available", () => {

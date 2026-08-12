@@ -1,0 +1,27 @@
+.ingredient-replacement { max-width: 72rem; }
+.ingredient-replacement form { display: grid; gap: 1rem; }
+.ingredient-replacement__selectors { padding: 1.25rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; border: 1px solid var(--cb-line); border-radius: 1rem; background: var(--cb-surface); box-shadow: var(--cb-shadow-1); }
+.ingredient-replacement__selectors label { display: grid; gap: .45rem; color: var(--cb-ink-secondary); font-weight: 700; }
+.ingredient-replacement__selectors select { min-height: 3rem; padding: .65rem .85rem; border: 1px solid var(--cb-line-strong); border-radius: .5rem; color: var(--cb-ink); background: #fff; font: inherit; }
+.ingredient-replacement__summary { padding: 1rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; border: 1px solid var(--cb-line); border-radius: .75rem; background: var(--cb-green-soft); }
+.ingredient-replacement__summary strong { color: var(--cb-green); font-size: 1.125rem; }
+.ingredient-replacement__summary span { color: var(--cb-muted); }
+.ingredient-replacement__recipes { display: grid; gap: .75rem; }
+.ingredient-replacement__recipes article { padding: 1rem 1.25rem; display: grid; grid-template-columns: minmax(16rem, 1fr) auto; gap: .75rem 1rem; align-items: center; border: 1px solid var(--cb-line); border-radius: .75rem; background: #fff; }
+.ingredient-replacement__recipes label { min-height: 2.75rem; display: flex; align-items: center; gap: .75rem; cursor: pointer; }
+.ingredient-replacement__recipes input { width: 1.25rem; height: 1.25rem; accent-color: var(--cb-green); }
+.ingredient-replacement__recipes label span, .ingredient-replacement__recipes label small { display: block; }
+.ingredient-replacement__recipes label strong { color: var(--cb-green); }
+.ingredient-replacement__recipes label small { margin-top: .2rem; color: var(--cb-muted); }
+.ingredient-replacement__recipes ul { margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .35rem; list-style: none; }
+.ingredient-replacement__recipes li { padding: .25rem .5rem; border-radius: 999px; color: var(--cb-ink-secondary); background: var(--cb-canvas); font-size: .875rem; }
+.ingredient-replacement__warning { grid-column: 1 / -1; margin: 0; padding: .65rem .75rem; color: #754f15; border-radius: .5rem; background: var(--cb-brass-soft); }
+.ingredient-replacement__confirmation { padding: 1.25rem; display: grid; gap: .65rem; border: 1px solid var(--cb-line); border-radius: 1rem; background: #fff; box-shadow: var(--cb-shadow-1); }
+.ingredient-replacement__confirmation p { margin: 0; color: var(--cb-ink-secondary); }
+.ingredient-replacement__confirmation button { width: fit-content; margin-top: .35rem; }
+.ingredient-replacement__confirmation button:disabled { cursor: not-allowed; opacity: .5; }
+@media (max-width: 48rem) {
+  .ingredient-replacement__selectors { grid-template-columns: 1fr; }
+  .ingredient-replacement__recipes article { grid-template-columns: 1fr; }
+  .ingredient-replacement__recipes ul { justify-content: flex-start; }
+}

@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import { useOptionalCookbookDocument } from "../features/cookbook/CookbookDocumentProvider";
 import "./product.css";
 
-type Section = "home" | "recipes" | "prepared" | "work" | "print" | "manage" | "branches" | "knowledge" | "settings";
+type Section = "home" | "recipes" | "prepared" | "work" | "print" | "manage" | "replacement" | "branches" | "knowledge" | "settings";
 
 type NavItem = {
   label: string;
@@ -22,6 +22,7 @@ const PRIMARY_ITEMS: NavItem[] = [
 
 const MANAGEMENT_ITEMS: NavItem[] = [
   { label: "จัดการสูตร", to: "/recipes?mode=manage", section: "manage", icon: "edit" },
+  { label: "เปลี่ยนวัตถุดิบในสูตร", to: "/ingredients/replace", section: "replacement", icon: "edit" },
   { label: "สาขาและเมนู", to: "/branches", section: "branches", icon: "branch" },
   { label: "Measurement Knowledge", to: "/knowledge", section: "knowledge", icon: "measure" },
   { label: "ตั้งค่า", to: "/settings", section: "settings", icon: "settings" },
@@ -49,6 +50,7 @@ function currentSection(pathname: string, search: string): Section {
   if (pathname === "/branches") return "branches";
   if (pathname === "/knowledge") return "knowledge";
   if (pathname === "/settings") return "settings";
+  if (pathname === "/ingredients/replace") return "replacement";
   if (pathname === "/recipes" && params.get("mode") === "manage") return "manage";
   if (pathname.startsWith("/work/") || params.get("mode") === "work") return "work";
   if (pathname === "/recipes" && params.get("kind") === "prepared_recipe") return "prepared";

@@ -22,6 +22,7 @@ export interface CookbookDocumentContextValue {
   snapshot: CookbookSnapshot;
   recipeDraftById: ReadonlyMap<RecipeIdentity, boolean>;
   origin: "synthesized" | "v6-draft";
+  readonly baseSha256: string;
   dirty: boolean;
   saveState: "idle" | "saving" | "saved" | "stale" | "error";
   saveMessage: string | null;
@@ -179,6 +180,7 @@ export function CookbookDocumentProvider({
     snapshot: projection.snapshot,
     recipeDraftById: projection.recipeDraftById,
     origin: state.origin,
+    baseSha256: state.baseSha256,
     dirty: state.dirty,
     saveState: state.saveState,
     saveMessage: state.saveMessage,

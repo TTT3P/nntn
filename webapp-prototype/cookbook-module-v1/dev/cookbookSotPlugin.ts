@@ -7,8 +7,14 @@ import { parseRecipeCatalog } from "../src/domain/catalog/recipeCatalog.ts";
 import { migrateV5ToV6 } from "../src/domain/cookbookV6/migrateV5ToV6.ts";
 import { parseCookbookV6 } from "../src/domain/cookbookV6/parseCookbookV6.ts";
 import { INGREDIENT_MASTER_ENDPOINT } from "../src/data/ingredients/IngredientMasterClient.ts";
+import { RECIPE_REVISION_ENDPOINT } from "../src/data/revisions/HttpRecipeRevisionStore.ts";
 import { serializeIngredientMaster } from "../src/domain/ingredients/ingredientMigrationReport.ts";
 import { parseIngredientMaster } from "../src/domain/ingredients/parseIngredientMaster.ts";
+import {
+  parseRecipeRevisionLedger,
+  serializeRecipeRevisionLedger,
+  type RecipeRevisionLedger,
+} from "../src/domain/ingredients/recipeRevisionLedger.ts";
 import {
   V6_ENDPOINT,
   type CookbookV6ReadResponse,
@@ -40,6 +46,8 @@ const V6_RELATIVE_PATH = `${V6_DIRECTORY_RELATIVE_PATH}/${V6_FILENAME}`;
 const INGREDIENT_MASTER_DIRECTORY_RELATIVE_PATH = "Operations/CookBook/ingredients";
 const INGREDIENT_MASTER_RELATIVE_PATH =
   `${INGREDIENT_MASTER_DIRECTORY_RELATIVE_PATH}/ingredient-master.json`;
+const RECIPE_REVISION_DIRECTORY_RELATIVE_PATH = "Operations/CookBook/revisions";
+const RECIPE_REVISION_FILENAME = "cookbook-recipe-revisions.json";
 const CATALOG_PATH = resolve(process.cwd(), "src/data/catalog/recipe-catalog-85.json");
 const CROSSWALK_PATH = resolve(process.cwd(), "src/data/catalog/v5-recipe-crosswalk.json");
 const MAX_BODY_BYTES = 5 * 1024 * 1024;
@@ -140,6 +148,7 @@ class StaleDraftError extends Error {}
 class WriteFailedError extends Error {}
 class IngredientMasterNotFoundError extends Error {}
 class InvalidIngredientMasterError extends Error {}
+class StaleRecipeRevisionLedgerError extends Error {}
 
 function isMissingFile(error: unknown): boolean {
   return (error as NodeJS.ErrnoException).code === "ENOENT";
@@ -174,6 +183,47 @@ async function loadIngredientMaster(vaultRoot: string) {
       error instanceof InvalidIngredientMasterError) throw error;
     throw new InvalidIngredientMasterError();
   }
+}
+
+async function resolveRevisionDirectory(vaultRoot: string, create: boolean): Promise<string> {
+  const realVaultRoot = await realpath(vaultRoot);
+  await requireExactPath(realVaultRoot, "Operations");
+  const cookbookDirectory = await requireExactPath(realVaultRoot, "Operations/CookBook");
+  const directory = join(realVaultRoot, RECIPE_REVISION_DIRECTORY_RELATIVE_PATH);
+  if (!isWithin(cookbookDirectory, directory)) throw new InvalidDraftError();
+  if (create) {
+    try {
+      await mkdir(directory);
+    } catch (error) {
+      if (!isExistingFile(error)) throw error;
+    }
+  }
+  await requireExactDirectory(directory);
+  return directory;
+}
+
+async function loadRecipeRevisionLedger(
+  vaultRoot: string,
+): Promise<{ ledger: RecipeRevisionLedger; bytes: Buffer; revision: string } | null> {
+  try {
+    const directory = await resolveRevisionDirectory(vaultRoot, false);
+    const expectedTarget = join(directory, RECIPE_REVISION_FILENAME);
+    const target = await realpath(expectedTarget);
+    if (target !== expectedTarget) throw new InvalidDraftError();
+    const bytes = await readFile(target);
+    const ledger = parseRecipeRevisionLedger(JSON.parse(bytes.toString("utf8")) as unknown);
+    const canonical = Buffer.from(serializeRecipeRevisionLedger(ledger), "utf8");
+    if (!bytes.equals(canonical)) throw new InvalidDraftError();
+    return { ledger, bytes, revision: sha256(bytes) };
+  } catch (error) {
+    if (isMissingFile(error)) return null;
+    if (error instanceof InvalidDraftError) throw error;
+    throw new InvalidDraftError();
+  }
+}
+
+function emptyRecipeRevisionLedger(): RecipeRevisionLedger {
+  return { schemaVersion: "1.0.0", generatedAt: "1970-01-01T00:00:00.000Z", records: [] };
 }
 
 async function resolveNamedDraftDirectory(vaultRoot: string, directoryName: "v5-draft" | "v6-draft", create: boolean): Promise<string> {
@@ -426,6 +476,79 @@ async function writeV6Draft(
     throw new WriteFailedError();
   }
   return { bytes, sha256: sha256(bytes) };
+}
+
+function parseRecipeRevisionSaveRequest(bytes: Buffer): {
+  expectedRevision: string | null;
+  ledger: RecipeRevisionLedger;
+} {
+  let value: unknown;
+  try {
+    value = JSON.parse(bytes.toString("utf8")) as unknown;
+  } catch {
+    throw new InvalidDraftError();
+  }
+  if (!isRecord(value)) throw new InvalidDraftError();
+  const expected = value.expected_revision;
+  if (expected === undefined) throw new PreconditionRequiredError();
+  if (expected !== null && (typeof expected !== "string" || !/^[a-f0-9]{64}$/iu.test(expected))) {
+    throw new InvalidDraftError();
+  }
+  try {
+    return {
+      expectedRevision: typeof expected === "string" ? expected.toLowerCase() : null,
+      ledger: parseRecipeRevisionLedger(value.ledger),
+    };
+  } catch {
+    throw new InvalidDraftError();
+  }
+}
+
+function requireRecipeRevisionPrecondition(
+  request: IncomingMessage,
+  expectedRevision: string | null,
+  currentRevision: string | null,
+): void {
+  const ifMatch = request.headers["if-match"];
+  if (ifMatch === undefined) throw new PreconditionRequiredError();
+  const header = Array.isArray(ifMatch) ? ifMatch.join(",") : ifMatch;
+  const headerRevision = header === '"null"'
+    ? null
+    : /^"([a-fA-F0-9]{64})"$/u.exec(header)?.[1]?.toLowerCase();
+  if (headerRevision === undefined || headerRevision !== expectedRevision || expectedRevision !== currentRevision) {
+    throw new StaleRecipeRevisionLedgerError();
+  }
+}
+
+async function writeRecipeRevisionLedger(
+  directory: string,
+  ledger: RecipeRevisionLedger,
+  openFile: typeof open,
+  renameFile: typeof rename,
+  unlinkFile: typeof unlink,
+): Promise<{ bytes: Buffer; revision: string }> {
+  const targetPath = join(directory, RECIPE_REVISION_FILENAME);
+  try {
+    const existingTarget = await realpath(targetPath);
+    if (existingTarget !== targetPath) throw new InvalidDraftError();
+  } catch (error) {
+    if (!isMissingFile(error)) throw error;
+  }
+  const bytes = Buffer.from(serializeRecipeRevisionLedger(ledger), "utf8");
+  const temporaryPath = join(directory, `.${RECIPE_REVISION_FILENAME}.${randomUUID()}.tmp`);
+  let handle: FileHandle | undefined;
+  try {
+    handle = await openFile(temporaryPath, "wx");
+    await handle.writeFile(bytes);
+    await handle.sync();
+    await handle.close();
+    await renameFile(temporaryPath, targetPath);
+  } catch {
+    await handle?.close().catch(() => undefined);
+    if (handle !== undefined) await unlinkFile(temporaryPath).catch(() => undefined);
+    throw new WriteFailedError();
+  }
+  return { bytes, revision: sha256(bytes) };
 }
 
 interface WriteLock {
@@ -683,13 +806,59 @@ async function handleV6Put(
   sendJson(response, 200, body);
 }
 
+async function handleRecipeRevisionPut(
+  request: IncomingMessage,
+  response: ServerResponse,
+  options: CookbookSotPluginOptions,
+): Promise<void> {
+  const saveRequest = parseRecipeRevisionSaveRequest(await readBoundedBody(request));
+  let directory: string;
+  try {
+    directory = await resolveRevisionDirectory(options.vaultRoot, true);
+  } catch (error) {
+    if (error instanceof InvalidDraftError) throw error;
+    throw new WriteFailedError();
+  }
+  const lock = await acquireWriteLock(
+    directory,
+    options.afterLockOwnershipVerified,
+    options.beforeLockPublication,
+    RECIPE_REVISION_FILENAME,
+  );
+  let saved: Awaited<ReturnType<typeof writeRecipeRevisionLedger>>;
+  try {
+    const current = await loadRecipeRevisionLedger(options.vaultRoot);
+    requireRecipeRevisionPrecondition(
+      request,
+      saveRequest.expectedRevision,
+      current?.revision ?? null,
+    );
+    saved = await writeRecipeRevisionLedger(
+      directory,
+      saveRequest.ledger,
+      options.openFile ?? open,
+      options.renameFile ?? rename,
+      options.unlinkFile ?? unlink,
+    );
+  } catch (error) {
+    try {
+      await lock.release();
+    } catch {
+      throw new WriteFailedError();
+    }
+    throw error;
+  }
+  await lock.release();
+  sendJson(response, 200, { revision: saved.revision });
+}
+
 export function createCookbookSotRequestHandler(
   options: CookbookSotPluginOptions,
 ): CookbookSotRequestHandler {
   return async (request, response, next) => {
     const path = request.url?.split("?", 1)[0];
     if (path !== V4_ENDPOINT && path !== V5_ENDPOINT && path !== V6_ENDPOINT &&
-      path !== INGREDIENT_MASTER_ENDPOINT) {
+      path !== INGREDIENT_MASTER_ENDPOINT && path !== RECIPE_REVISION_ENDPOINT) {
       next();
       return;
     }
@@ -703,6 +872,17 @@ export function createCookbookSotRequestHandler(
     }
 
     try {
+      if (path === RECIPE_REVISION_ENDPOINT && request.method === "PUT") {
+        await handleRecipeRevisionPut(request, response, options);
+        return;
+      }
+      if (path === RECIPE_REVISION_ENDPOINT) {
+        const loaded = await loadRecipeRevisionLedger(options.vaultRoot);
+        sendJson(response, 200, loaded === null
+          ? { ledger: emptyRecipeRevisionLedger(), revision: null }
+          : { ledger: loaded.ledger, revision: loaded.revision });
+        return;
+      }
       if (path === INGREDIENT_MASTER_ENDPOINT) {
         sendJson(response, 200, await loadIngredientMaster(options.vaultRoot));
         return;
@@ -771,6 +951,8 @@ export function createCookbookSotRequestHandler(
         sendJson(response, 428, { code: "PRECONDITION_REQUIRED" });
       } else if (error instanceof StaleDraftError) {
         sendJson(response, 409, { code: "STALE_DRAFT" });
+      } else if (error instanceof StaleRecipeRevisionLedgerError) {
+        sendJson(response, 409, { code: "STALE_RECIPE_REVISION_LEDGER" });
       } else if (error instanceof WriteFailedError) {
         sendJson(response, 500, { code: "WRITE_FAILED" });
       } else if (error instanceof IngredientMasterNotFoundError) {

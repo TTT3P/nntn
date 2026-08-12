@@ -7,6 +7,7 @@ import { WorkStagePage } from "../features/work/WorkStagePage";
 import { CookbookHomePage } from "../features/home/CookbookHomePage";
 import { BranchMenuPage, CookbookSettingsPage, MeasurementKnowledgePage } from "../features/modules/CookbookModulePages";
 import { IngredientCreateUnavailablePage } from "../features/ingredients/IngredientCreateUnavailablePage";
+import { IngredientReplacementPage } from "../features/ingredients/IngredientReplacementPage";
 import { AppShell } from "./AppShell";
 
 function RoutePlaceholder({ title }: { title: string }) {
@@ -44,6 +45,7 @@ export function AppRoutes() {
         element={<PrintCenterPage />}
       />
       <Route path="/ingredients/new" element={<IngredientCreateUnavailablePage />} />
+      <Route path="/ingredients/replace" element={<IngredientReplacementPage />} />
       <Route path="/branches" element={<BranchMenuPage />} />
       <Route path="/knowledge" element={<MeasurementKnowledgePage />} />
       <Route path="/settings" element={<CookbookSettingsPage />} />

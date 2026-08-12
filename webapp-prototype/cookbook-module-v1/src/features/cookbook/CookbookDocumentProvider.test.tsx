@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { CookbookDocumentHttpError, type CookbookDocumentClient } from "../../data/CookbookDocumentClient";
 import type { CookbookV6Document } from "../../domain/cookbookV6/types";
 import { makeSnapshot } from "../../test/builders";
@@ -36,6 +36,8 @@ const document: CookbookV6Document = {
   }],
 };
 
+afterEach(cleanup);
+
 function Probe() {
   const cookbook = useCookbookDocument();
   const recipe = cookbook.document.recipes[0]!;
@@ -55,6 +57,7 @@ function Probe() {
       <button type="submit">บันทึกสูตร</button>
       <output aria-label="จำนวนสูตร">{cookbook.snapshot.recipes.length}</output>
       <output aria-label="สถานะอนุมัติ">{cookbook.snapshot.recipes[0]?.reviewState ?? "-"}</output>
+      <output aria-label="ฐานสูตร">{cookbook.baseSha256}</output>
     </form>
   );
 }
@@ -119,4 +122,5 @@ test("projects recipe approval against the loaded Ingredient Master", async () =
   ><Probe /></CookbookDocumentProvider>);
 
   expect(await screen.findByLabelText("สถานะอนุมัติ")).toHaveTextContent("blocked");
+  expect(screen.getByLabelText("ฐานสูตร")).toHaveTextContent("c".repeat(64));
 });

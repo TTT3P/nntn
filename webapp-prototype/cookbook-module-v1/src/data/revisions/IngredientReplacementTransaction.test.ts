@@ -1,0 +1,160 @@
+import { describe, expect, test } from "vitest";
+import type { CookbookV6Document, CookbookV6IngredientLine } from "../../domain/cookbookV6/types.ts";
+import { materializeCurrentRevisionLedger } from "../../domain/ingredients/recipeRevisionLedger.ts";
+import type { IngredientMasterSnapshot } from "../../domain/ingredients/types.ts";
+import { makeCookbookV6Document, makeIngredientMasterSnapshot } from "../../test/ingredientBuilders.ts";
+import { InMemoryRecipeRevisionStore } from "./InMemoryRecipeRevisionStore.ts";
+import { executeIngredientReplacement } from "./IngredientReplacementTransaction.ts";
+
+const OLD_SPEC = "spec-oyster-sauce-standard";
+const NEW_SPEC = "spec-oyster-gold-label";
+const COOKBOOK_REVISION = "c".repeat(64);
+const MASTER_REVISION = "m".repeat(64);
+const CREATED_AT = "2026-08-12T12:15:00.000Z";
+
+function directLine(lineId: string, unitText = "g"): CookbookV6IngredientLine {
+  return {
+    lineId,
+    name: "ซอสหอยนางรม แม่ครัว",
+    kind: "ingredient",
+    amountText: "30",
+    unitText,
+    sourceDisplayText: `30 ${unitText}`,
+    ingredientId: null,
+    ingredientSpecificationId: OLD_SPEC,
+    componentRecipeId: null,
+    servingNote: "",
+    costBasisText: "",
+    decisionStatus: "confirmed_by_owner",
+    selectedSource: "owner_confirmation",
+    active: true,
+  };
+}
+
+function fixture(): { document: CookbookV6Document; master: IngredientMasterSnapshot } {
+  const document = structuredClone(makeCookbookV6Document()) as CookbookV6Document;
+  const first = document.recipes[0]!;
+  first.recipeId = "RCP-101";
+  first.name = "ข้าวหน้าเนื้อ";
+  first.kind = "sellable_menu";
+  first.reviewState = "confirmed_by_owner";
+  first.ingredients = [directLine("sauce")];
+  first.parentRecipeIds = [];
+  const second = structuredClone(first);
+  second.recipeId = "SRCP-014";
+  second.name = "ซอสผัด";
+  second.kind = "sub_recipe";
+  second.ingredients = [directLine("sauce")];
+  document.recipes = [first, second];
+
+  const master = makeIngredientMasterSnapshot();
+  master.specifications[0]!.label = "ซอสหอยนางรม แม่ครัว";
+  master.unitConversions[0]!.toUnit = "g";
+  master.specifications.push({
+    specificationId: NEW_SPEC,
+    ingredientId: "ing-oyster-sauce",
+    label: "ซอสหอยนางรม ตราฉลากทอง",
+    attributes: { brand: "ฉลากทอง" },
+    status: "active",
+    approvalState: "approved",
+  });
+  master.unitConversions.push({
+    conversionId: "conversion-gold-bottle-gram",
+    specificationId: NEW_SPEC,
+    fromUnit: "bottle",
+    toUnit: "g",
+    factor: 700,
+    sourceReference: "owner-measurement",
+    approvalState: "approved",
+  });
+  return { document, master };
+}
+
+function stores(
+  document: CookbookV6Document,
+  master: IngredientMasterSnapshot,
+  recipeRevisions: InMemoryRecipeRevisionStore,
+) {
+  return {
+    cookbook: { read: async () => ({ document: structuredClone(document), revision: COOKBOOK_REVISION }) },
+    ingredientMaster: { read: async () => ({ snapshot: structuredClone(master), revision: MASTER_REVISION }) },
+    recipeRevisions,
+  };
+}
+
+describe("executeIngredientReplacement", () => {
+  test("publishes no partial draft batch when the revision CAS is stale", async () => {
+    const { document, master } = fixture();
+    const initial = materializeCurrentRevisionLedger(document, master, COOKBOOK_REVISION, CREATED_AT);
+    const revisionStore = new InMemoryRecipeRevisionStore(initial);
+    const before = await revisionStore.read();
+
+    await expect(executeIngredientReplacement({
+      oldSpecificationId: OLD_SPEC,
+      newSpecificationId: NEW_SPEC,
+      selectedRecipeIds: ["RCP-101", "SRCP-014"],
+      cookbookBaseSha256: COOKBOOK_REVISION,
+      ingredientMasterRevision: MASTER_REVISION,
+      revisionLedgerRevision: "stale",
+      createdAt: CREATED_AT,
+    }, stores(document, master, revisionStore))).rejects.toThrow("STALE_REPLACEMENT_TRANSACTION");
+
+    expect(await revisionStore.read()).toEqual(before);
+  });
+
+  test("publishes the selected draft batch in one CAS and leaves unselected recipes untouched", async () => {
+    const { document, master } = fixture();
+    const revisionStore = new InMemoryRecipeRevisionStore();
+
+    const receipt = await executeIngredientReplacement({
+      oldSpecificationId: OLD_SPEC,
+      newSpecificationId: NEW_SPEC,
+      selectedRecipeIds: ["RCP-101"],
+      cookbookBaseSha256: COOKBOOK_REVISION,
+      ingredientMasterRevision: MASTER_REVISION,
+      revisionLedgerRevision: null,
+      createdAt: CREATED_AT,
+    }, stores(document, master, revisionStore));
+
+    expect(receipt).toEqual({
+      oldSpecificationId: OLD_SPEC,
+      newSpecificationId: NEW_SPEC,
+      createdRevisionIds: ["rev-RCP-101-2"],
+      untouchedRecipeIds: ["SRCP-014"],
+      ledgerRevision: "rev-1",
+    });
+    const stored = await revisionStore.read();
+    expect(stored?.ledger.records.filter(({ reason }) => reason === "ingredient-specification-replacement"))
+      .toEqual([expect.objectContaining({ recipeId: "RCP-101", status: "draft" })]);
+    expect(document.recipes[0]!.ingredients[0]!.ingredientSpecificationId).toBe(OLD_SPEC);
+    expect(master.specifications.find(({ specificationId }) => specificationId === NEW_SPEC)?.label)
+      .toBe("ซอสหอยนางรม ตราฉลากทอง");
+  });
+
+  test("fails closed when Cookbook or Ingredient Master changed after the impact screen loaded", async () => {
+    const { document, master } = fixture();
+    const revisionStore = new InMemoryRecipeRevisionStore();
+    const transactionStores = stores(document, master, revisionStore);
+
+    await expect(executeIngredientReplacement({
+      oldSpecificationId: OLD_SPEC,
+      newSpecificationId: NEW_SPEC,
+      selectedRecipeIds: ["RCP-101"],
+      cookbookBaseSha256: "x".repeat(64),
+      ingredientMasterRevision: MASTER_REVISION,
+      revisionLedgerRevision: null,
+      createdAt: CREATED_AT,
+    }, transactionStores)).rejects.toThrow("STALE_REPLACEMENT_TRANSACTION");
+
+    await expect(executeIngredientReplacement({
+      oldSpecificationId: OLD_SPEC,
+      newSpecificationId: NEW_SPEC,
+      selectedRecipeIds: ["RCP-101"],
+      cookbookBaseSha256: COOKBOOK_REVISION,
+      ingredientMasterRevision: "x".repeat(64),
+      revisionLedgerRevision: null,
+      createdAt: CREATED_AT,
+    }, transactionStores)).rejects.toThrow("STALE_REPLACEMENT_TRANSACTION");
+    expect(await revisionStore.read()).toBeNull();
+  });
+});
