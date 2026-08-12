@@ -63,8 +63,16 @@ The exact amount and unit the kitchen uses or serves, preserved from approved ev
 _Avoid_: Normalized quantity, cost quantity
 
 **Purchase Unit**:
-The package or commercial unit in which a Stock Item is bought.
-_Avoid_: Kitchen unit
+The commercial label used to buy or count a Stock Item, such as `แกลลอน`, `ถุง`, or `แผง`. It does not by itself state the content quantity or dimension inside the package.
+_Avoid_: Kitchen unit, net content, standard gallon
+
+**Purchase Pack**:
+The package shape used by a Cost Observation. It separates the commercial Purchase Unit from its pack count and net content quantity/unit. For example, one pack labelled `แกลลอน` may contain `3.2 L`; that fact does not imply a universal gallon conversion.
+_Avoid_: Stock Item, dated price, cost per gram
+
+**Costing Unit**:
+An evidenced unit used to connect the Purchase Pack in a Cost Observation to a Kitchen Quantity for costing. It may be `ml`, `g`, `ฟอง`, or another approved unit; Food Cost does not require every ingredient to become grams.
+_Avoid_: Kitchen display replacement, universal gram unit
 
 **Unit Conversion Evidence**:
 An approved relationship used only for costing between a purchase or specification unit and a kitchen unit. The system may apply exact same-dimension metric identities (`kg` to `g`, `L` to `ml`); package, spoon, piece, raw-to-cooked, and mass-to-volume conversions require explicit owner or source evidence. Conversion never rewrites the Kitchen Quantity shown to staff.
@@ -87,7 +95,7 @@ The Ingredient Specification explicitly selected by TINE to price a specificatio
 _Avoid_: Cheapest SKU, average price, automatic brand choice
 
 **Cost Observation**:
-An append-only price fact for an Ingredient Specification containing purchase price, package quantity/unit, currency, effective time, approval state, and source reference. A newer observation never overwrites an older one.
+An append-only dated price fact for one Ingredient Specification and Purchase Pack, including currency, effective time, approval state, and source reference. A newer observation never overwrites an older one.
 _Avoid_: Mutable current price, price without date or source
 
 **Cost Snapshot**:
@@ -101,6 +109,50 @@ _Avoid_: Accounting cost, stock valuation
 **Missing Cost Evidence**:
 A state where Food Cost cannot be calculated safely because price, unit conversion, yield or provenance is absent.
 _Avoid_: Zero cost
+
+## Sales catalog and menu publishing
+
+**Sales Item (รายการขาย)**:
+A customer-facing offer derived from exactly one Recipe Master in the first release. It owns its customer name, description and publication state without changing the kitchen recipe; one Recipe Master may support more than one Sales Item.
+_Avoid_: Recipe copy, unlinked product, stock item
+
+**Menu Category (หมวดเมนูลูกค้า)**:
+A configurable customer-facing grouping such as จานหลัก or ของทานเล่น. It organizes Sales Items for publishing and is independent of Recipe Set and Kitchen Phase.
+_Avoid_: Recipe Set, Kitchen Phase, POS category
+
+**Price Set (ชุดราคา)**:
+A named set of selling prices for one sales channel or use, initially หน้าร้าน and เดลิเวอรี. A Sales Item may have a different price in each Price Set.
+_Avoid_: Food Cost, current price field
+
+**Cost Adjustment (รายการปรับต้นทุน)**:
+A reusable, user-named fixed or percentage adjustment used to analyse a Sales Item or Price Set, such as packaging, a venue share or a platform fee. It is not forced into predefined accounting terminology and never changes recipe Food Cost.
+_Avoid_: Ingredient cost, hard-coded GP, hard-coded VAT
+
+**Cost Adjustment Set (ชุดเงื่อนไขต้นทุน)**:
+A reusable collection of Cost Adjustments applied to a Price Set or Sales Item for pricing analysis. An item may override the assigned set without rewriting the reusable definitions.
+_Avoid_: Recipe BOM, tax engine
+
+**Menu Version (ฉบับใบเมนู)**:
+A frozen publication snapshot containing selected Sales Items, Menu Categories, ordering, visible Price Sets, copy and page settings. Later recipe or price edits never silently rewrite an already-created Menu Version.
+_Avoid_: Live recipe list, print preview state
+
+**Menu Publishing (การสร้างใบเมนู)**:
+The customer-document projection that renders a Menu Version as an A4 single-sided or front-and-back menu, with one Price Set or two Price Sets shown together. Food Cost and internal Cost Adjustments never appear unless a separate internal document is explicitly designed.
+_Avoid_: Recipe printing, Food Cost report
+
+## Extension boundary
+
+**Cookbook Core**:
+The six owned capabilities: Recipe and BOM, Ingredient Master, Measurement Knowledge, Food Cost, Sales Catalog and Pricing, and Menu Publishing.
+_Avoid_: Full ERP, Stock, POS, accounting
+
+**Cookbook Extension**:
+An optional capability connected through explicit Cookbook Core contracts without taking ownership of core identities or rewriting approved evidence. Combo, promotions, POS, purchasing and accounting integrations belong here unless later promoted through a separate boundary decision.
+_Avoid_: Core feature shortcut, direct source mutation
+
+**NNTN Stock Connector**:
+A Cookbook Extension that captures Stock Item purchasing facts through a read-only, snapshot-first contract and proposes Ingredient Mappings, Purchase Packs, Cost Observations and conversion evidence for explicit approval. It never changes Stock or lets recipes reference Stock Items directly.
+_Avoid_: Shared database row, live Stock dependency, automatic conversion approval
 
 ## Operational boundary
 

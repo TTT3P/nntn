@@ -1,6 +1,21 @@
-# NNTN CookingBook
+# NNTN Cookbook
 
-Standalone, session-only local prototype for the NNTN intelligent cookbook module. It does not persist data or call Supabase, Storage, analytics, CDN, or any other production service.
+Isolated React/TypeScript Cookbook product under active local development. The current pilot reads and writes only through Cookbook-scoped local development adapters; it does not mutate Stock V1/V2, production Supabase, Storage, analytics, CDN, or any production service.
+
+## Product direction
+
+The approved next initiative adds a Cookbook-owned culinary Ingredient Master and reproducible Food Cost while preserving the Stock boundary:
+
+- Cookbook owns Recipe Masters, Component Recipes, kitchen quantities, culinary ingredient identity, yield, Cost Basis and Food Cost projections.
+- Stock owns SKU/package/vendor, on-hand quantity, receiving, dispensing and stock movements.
+- Initial prices are imported with provenance and effective date. Any later Stock connection is read-only first.
+- Initial Food Cost covers recursive component cost, batch/portion cost, selling price, Food Cost percentage, gross margin and missing-cost warnings.
+
+Planning and implementation are coordinated through the [Wayfinder map](https://github.com/TTT3P/nntn/issues/22) and [GitHub Project](https://github.com/users/TTT3P/projects/5). Start with the [roadmap](docs/roadmaps/2026-08-11-cookbook-ingredient-food-cost-roadmap.md), [handoff](docs/wayfinder/2026-08-11-cookbook-ingredient-food-cost-handoff.md), [domain glossary](CONTEXT.md) and active [product design](docs/DESIGN.md).
+
+Current rail checkpoint: [CP3 — NNTN Stock Connector + Purchase Pack](docs/wayfinder/2026-08-12-stock-connector-checkpoint.md). It separates the Stock purchase-unit label, net content quantity/unit and dated price before CP4 Food Cost. New ideas are routed to a named checkpoint or Cookbook Extension so they do not silently replace the active milestone.
+
+The current evidence baseline is documented in the [ingredient/cost source audit](docs/research/2026-08-11-ingredient-cost-source-audit.md) and [convenience/export research](docs/research/2026-08-11-cookbook-convenience-export-research.md). Do not implement Food Cost by copying legacy `cost_per_unit_v1` values or inferring purchase-to-kitchen conversions.
 
 ## Local setup and run
 

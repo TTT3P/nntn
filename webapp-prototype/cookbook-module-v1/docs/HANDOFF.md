@@ -204,6 +204,14 @@ Still gated after this Work-stage GO:
 - Safari/Firefox compatibility and physical kitchen acceptance beyond the recorded Chrome evidence; and
 - any commit, which still requires a separate explicit TINE instruction.
 
+## Active Wayfinder initiative — Ingredient Master + Food Cost — 2026-08-11
+
+The next product initiative is charted in [Wayfinder: NNTN Cookbook Ingredient Master + Food Cost](https://github.com/TTT3P/nntn/issues/22) and tracked in the [NNTN Cookbook — Ingredient & Food Cost project](https://github.com/users/TTT3P/projects/5). The owner explicitly requested that this map carry the effort through verified implementation; live deployment remains a separate release authorization.
+
+The bounded-context decision is now explicit: Cookbook owns culinary ingredient identity, kitchen units, yield, Cost Basis and derived Food Cost; Stock owns SKU/package/vendor, on-hand quantity and operational movements. Initial cost data is imported with provenance and effective date. A future Stock connection is read-only first and must not write Stock V1/V2.
+
+Continue from the [versioned roadmap](./roadmaps/2026-08-11-cookbook-ingredient-food-cost-roadmap.md), [Wayfinder handoff](./wayfinder/2026-08-11-cookbook-ingredient-food-cost-handoff.md) and latest [CP3 Stock Connector checkpoint](./wayfinder/2026-08-12-stock-connector-checkpoint.md). Evidence audit, identity policy and the local migration core are complete. CP3 is owner-approved and tracked in Wayfinder #34; CP4 Food Cost follows after its committed evidence closes. Do not bypass the native GitHub dependency graph.
+
 ## Ingredient Master migration core handoff — 2026-08-11
 
 Implemented boundary: immutable source staging; deterministic review proposals; explicit owner-decision records; isolated transactional publish; discriminated ingredient/component/unmapped recipe relinks; evidence-state migration reports; exact deterministic JSON export; and an owned in-memory compare-and-swap seam. This boundary contains no Food Cost calculation, reconciliation UI, physical database, production adapter, auth, Stock write, cloud resource, cutover, rollback, or deployment.
