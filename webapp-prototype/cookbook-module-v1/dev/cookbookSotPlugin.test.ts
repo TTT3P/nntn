@@ -7,6 +7,9 @@ import { fileURLToPath } from "node:url";
 import { afterEach, expect, test } from "vitest";
 import { applyKitchenSotEdit, buildV5Draft } from "../src/domain/sot/kitchenSotEdits";
 import { parseKitchenSotDocument, type KitchenSotDocument } from "../src/domain/sot/kitchenSotDocument";
+import { serializeIngredientMaster } from "../src/domain/ingredients/ingredientMigrationReport.ts";
+import { INGREDIENT_MASTER_ENDPOINT } from "../src/data/ingredients/IngredientMasterClient.ts";
+import { makeIngredientMasterSnapshot } from "../src/test/ingredientBuilders.ts";
 import { ownerConfirmedEggRecipe } from "../src/test/ownerConfirmedEggRecipe";
 import { createCookbookSotRequestHandler } from "./cookbookSotPlugin";
 
@@ -48,6 +51,14 @@ async function makeTemporaryVault(): Promise<TemporaryVault> {
   const sha256 = createHash("sha256").update(bytes).digest("hex");
   await writeFile(join(root, CHECKSUM_RELATIVE_PATH), `${sha256}  source/kitchen-sot-first-set-v2.json\n`, "utf8");
   return { root, sha256 };
+}
+
+async function writeIngredientMasterFixture(vault: TemporaryVault): Promise<Buffer> {
+  const bytes = Buffer.from(serializeIngredientMaster(makeIngredientMasterSnapshot()), "utf8");
+  const target = join(vault.root, INGREDIENT_MASTER_RELATIVE_PATH);
+  await mkdir(dirname(target), { recursive: true });
+  await writeFile(target, bytes);
+  return bytes;
 }
 
 async function startMiddlewareServer(
@@ -241,6 +252,85 @@ test("prepares a repeatable canonical Ingredient Master fixture in the isolated 
     sourceVaultRoot: canonicalRoot,
   });
   expect(await readFile(fixturePath, "utf8")).toBe(firstBytes);
+});
+
+test("serves the canonical Ingredient Master with a revision derived from its bytes", async () => {
+  const vault = await makeTemporaryVault();
+  const bytes = await writeIngredientMasterFixture(vault);
+  const server = await startMiddlewareServer(createCookbookSotRequestHandler({ vaultRoot: vault.root }));
+  try {
+    const response = await fetch(`${server.origin}${INGREDIENT_MASTER_ENDPOINT}`);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      snapshot: makeIngredientMasterSnapshot(),
+      revision: createHash("sha256").update(bytes).digest("hex"),
+    });
+  } finally {
+    await server.close();
+  }
+});
+
+test("reports a missing Ingredient Master without creating its directory", async () => {
+  const vault = await makeTemporaryVault();
+  const server = await startMiddlewareServer(createCookbookSotRequestHandler({ vaultRoot: vault.root }));
+  try {
+    const response = await fetch(`${server.origin}${INGREDIENT_MASTER_ENDPOINT}`);
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ code: "INGREDIENT_MASTER_NOT_FOUND" });
+    await expect(readFile(join(vault.root, INGREDIENT_MASTER_RELATIVE_PATH)))
+      .rejects.toMatchObject({ code: "ENOENT" });
+  } finally {
+    await server.close();
+  }
+});
+
+test("rejects non-GET Ingredient Master methods without changing canonical bytes", async () => {
+  const vault = await makeTemporaryVault();
+  const bytes = await writeIngredientMasterFixture(vault);
+  const target = join(vault.root, INGREDIENT_MASTER_RELATIVE_PATH);
+  const server = await startMiddlewareServer(createCookbookSotRequestHandler({ vaultRoot: vault.root }));
+  try {
+    const response = await fetch(`${server.origin}${INGREDIENT_MASTER_ENDPOINT}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ snapshot: makeIngredientMasterSnapshot() }),
+    });
+    expect(response.status).toBe(405);
+    expect(await response.json()).toEqual({ code: "METHOD_NOT_ALLOWED" });
+    expect(await readFile(target)).toEqual(bytes);
+  } finally {
+    await server.close();
+  }
+});
+
+test("fails closed for malformed and symlinked Ingredient Master artifacts", async () => {
+  const vault = await makeTemporaryVault();
+  const target = join(vault.root, INGREDIENT_MASTER_RELATIVE_PATH);
+  await mkdir(dirname(target), { recursive: true });
+  await writeFile(target, "{not-json", "utf8");
+  const malformedServer = await startMiddlewareServer(createCookbookSotRequestHandler({ vaultRoot: vault.root }));
+  try {
+    const response = await fetch(`${malformedServer.origin}${INGREDIENT_MASTER_ENDPOINT}`);
+    expect(response.status).toBe(422);
+    expect(await response.json()).toEqual({ code: "INVALID_INGREDIENT_MASTER" });
+  } finally {
+    await malformedServer.close();
+  }
+
+  const outside = await mkdtemp(join(tmpdir(), "cookbook-ingredient-master-outside-"));
+  temporaryRoots.add(outside);
+  const outsideTarget = join(outside, "ingredient-master.json");
+  await writeFile(outsideTarget, serializeIngredientMaster(makeIngredientMasterSnapshot()), "utf8");
+  await rm(target);
+  await symlink(outsideTarget, target);
+  const symlinkServer = await startMiddlewareServer(createCookbookSotRequestHandler({ vaultRoot: vault.root }));
+  try {
+    const response = await fetch(`${symlinkServer.origin}${INGREDIENT_MASTER_ENDPOINT}`);
+    expect(response.status).toBe(422);
+    expect(await response.json()).toEqual({ code: "INVALID_INGREDIENT_MASTER" });
+  } finally {
+    await symlinkServer.close();
+  }
 });
 
 test("V6 first writer wins and a stale writer cannot change authoritative bytes", async () => {

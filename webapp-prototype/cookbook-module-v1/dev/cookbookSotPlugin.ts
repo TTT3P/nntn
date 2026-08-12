@@ -6,6 +6,9 @@ import type { Plugin } from "vite";
 import { parseRecipeCatalog } from "../src/domain/catalog/recipeCatalog.ts";
 import { migrateV5ToV6 } from "../src/domain/cookbookV6/migrateV5ToV6.ts";
 import { parseCookbookV6 } from "../src/domain/cookbookV6/parseCookbookV6.ts";
+import { INGREDIENT_MASTER_ENDPOINT } from "../src/data/ingredients/IngredientMasterClient.ts";
+import { serializeIngredientMaster } from "../src/domain/ingredients/ingredientMigrationReport.ts";
+import { parseIngredientMaster } from "../src/domain/ingredients/parseIngredientMaster.ts";
 import {
   V6_ENDPOINT,
   type CookbookV6ReadResponse,
@@ -34,6 +37,9 @@ const V5_LOCK_FILENAME = `.${V5_FILENAME}.lock`;
 const V6_DIRECTORY_RELATIVE_PATH = "Operations/CookBook/sot/v6-draft";
 const V6_FILENAME = "kitchen-cookbook-v6-draft.json";
 const V6_RELATIVE_PATH = `${V6_DIRECTORY_RELATIVE_PATH}/${V6_FILENAME}`;
+const INGREDIENT_MASTER_DIRECTORY_RELATIVE_PATH = "Operations/CookBook/ingredients";
+const INGREDIENT_MASTER_RELATIVE_PATH =
+  `${INGREDIENT_MASTER_DIRECTORY_RELATIVE_PATH}/ingredient-master.json`;
 const CATALOG_PATH = resolve(process.cwd(), "src/data/catalog/recipe-catalog-85.json");
 const CROSSWALK_PATH = resolve(process.cwd(), "src/data/catalog/v5-recipe-crosswalk.json");
 const MAX_BODY_BYTES = 5 * 1024 * 1024;
@@ -132,6 +138,8 @@ class PayloadTooLargeError extends Error {}
 class PreconditionRequiredError extends Error {}
 class StaleDraftError extends Error {}
 class WriteFailedError extends Error {}
+class IngredientMasterNotFoundError extends Error {}
+class InvalidIngredientMasterError extends Error {}
 
 function isMissingFile(error: unknown): boolean {
   return (error as NodeJS.ErrnoException).code === "ENOENT";
@@ -145,6 +153,26 @@ async function requireExactDirectory(path: string): Promise<void> {
   const metadata = await lstat(path);
   if (!metadata.isDirectory() || metadata.isSymbolicLink() || await realpath(path) !== path) {
     throw new InvalidDraftError();
+  }
+}
+
+async function loadIngredientMaster(vaultRoot: string) {
+  try {
+    const realVaultRoot = await realpath(vaultRoot);
+    await requireExactPath(realVaultRoot, "Operations");
+    await requireExactPath(realVaultRoot, "Operations/CookBook");
+    await requireExactPath(realVaultRoot, INGREDIENT_MASTER_DIRECTORY_RELATIVE_PATH);
+    const target = await requireExactPath(realVaultRoot, INGREDIENT_MASTER_RELATIVE_PATH);
+    const bytes = await readFile(target);
+    const snapshot = parseIngredientMaster(JSON.parse(bytes.toString("utf8")) as unknown);
+    const canonicalBytes = Buffer.from(serializeIngredientMaster(snapshot), "utf8");
+    if (!bytes.equals(canonicalBytes)) throw new InvalidIngredientMasterError();
+    return { snapshot, revision: sha256(canonicalBytes) };
+  } catch (error) {
+    if (isMissingFile(error)) throw new IngredientMasterNotFoundError();
+    if (error instanceof IngredientMasterNotFoundError ||
+      error instanceof InvalidIngredientMasterError) throw error;
+    throw new InvalidIngredientMasterError();
   }
 }
 
@@ -660,12 +688,13 @@ export function createCookbookSotRequestHandler(
 ): CookbookSotRequestHandler {
   return async (request, response, next) => {
     const path = request.url?.split("?", 1)[0];
-    if (path !== V4_ENDPOINT && path !== V5_ENDPOINT && path !== V6_ENDPOINT) {
+    if (path !== V4_ENDPOINT && path !== V5_ENDPOINT && path !== V6_ENDPOINT &&
+      path !== INGREDIENT_MASTER_ENDPOINT) {
       next();
       return;
     }
 
-    const allowed = path === V4_ENDPOINT
+    const allowed = path === V4_ENDPOINT || path === INGREDIENT_MASTER_ENDPOINT
       ? request.method === "GET"
       : request.method === "GET" || request.method === "PUT";
     if (!allowed) {
@@ -674,6 +703,10 @@ export function createCookbookSotRequestHandler(
     }
 
     try {
+      if (path === INGREDIENT_MASTER_ENDPOINT) {
+        sendJson(response, 200, await loadIngredientMaster(options.vaultRoot));
+        return;
+      }
       if (path === V6_ENDPOINT && request.method === "PUT") {
         await handleV6Put(request, response, options);
         return;
@@ -740,6 +773,10 @@ export function createCookbookSotRequestHandler(
         sendJson(response, 409, { code: "STALE_DRAFT" });
       } else if (error instanceof WriteFailedError) {
         sendJson(response, 500, { code: "WRITE_FAILED" });
+      } else if (error instanceof IngredientMasterNotFoundError) {
+        sendJson(response, 404, { code: "INGREDIENT_MASTER_NOT_FOUND" });
+      } else if (error instanceof InvalidIngredientMasterError) {
+        sendJson(response, 422, { code: "INVALID_INGREDIENT_MASTER" });
       } else {
         sendJson(response, 422, { code: "INVALID_DRAFT" });
       }
