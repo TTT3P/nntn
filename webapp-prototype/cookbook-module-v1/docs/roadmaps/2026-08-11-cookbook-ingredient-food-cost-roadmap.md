@@ -38,6 +38,8 @@ These checkpoints are the rail. New ideas are recorded against a later checkpoin
 
 Approved design for CP3: [`2026-08-12-nntn-stock-connector-purchase-pack-design.md`](../superpowers/specs/2026-08-12-nntn-stock-connector-purchase-pack-design.md).
 
+Recipe-selection refinement approved 2026-08-12: [`2026-08-12-recipe-ingredient-link-and-bulk-replacement-design.md`](../superpowers/specs/2026-08-12-recipe-ingredient-link-and-bulk-replacement-design.md). One Ingredient Specification selection is both the kitchen identity and the Food Cost link. Supplier/pack/price changes remain below it; the active design has no secondary Costing Specification picker and no per-line substitution policy.
+
 ## Versions
 
 ### V0 — Evidence and decision map

@@ -33,8 +33,12 @@ The stable culinary identity selected by a recipe line, such as oyster sauce, ri
 _Avoid_: Stock item, SKU, brand row
 
 **Ingredient Specification**:
-An approved subtype of a Cookbook Ingredient that matters to the recipe or kitchen outcome, such as Mae Krua oyster sauce, unrefined sugar, a required cut, or another owner-confirmed brand/form. A recipe line may require one specification or remain specification-neutral when approved alternatives are interchangeable.
+The approved culinary item selected directly by an active recipe line, such as water, Mae Krua oyster sauce, unrefined sugar, or a required cut. It may be generic when brand is irrelevant or brand/form-specific when that changes the kitchen result. One selection is both the kitchen identity and the Food Cost link; the line has no separate three-way substitution policy.
 _Avoid_: Duplicate ingredient, free-text note, Stock SKU
+
+**Recipe Approval Gate**:
+The validation boundary that prevents a Recipe Revision from becoming approved while any active direct line lacks one approved, active Ingredient Specification or has another unresolved culinary requirement. A draft may be saved with a missing link, but Food Cost remains incomplete and the system never substitutes another brand automatically. Missing master data is created in Ingredient Master before the recipe can be approved.
+_Avoid_: Warning only, automatic ingredient creation, Food Cost validation
 
 **Ingredient Alias**:
 A former or alternate search name attached to the same Cookbook Ingredient or Ingredient Specification. Renaming never creates a new identity; the previous name remains searchable as an alias.
@@ -89,10 +93,6 @@ _Avoid_: Ingredient yield, inferred batch size
 **Cost Basis**:
 The approved price, quantity, unit, yield and provenance needed to derive ingredient cost at an effective date.
 _Avoid_: Current price, kitchen quantity
-
-**Costing Specification**:
-The Ingredient Specification explicitly selected by TINE to price a specification-neutral recipe line. The selection is locked by the Cost Snapshot and never rewrites the culinary recipe. If no costing specification is approved, the line has Missing Cost Evidence.
-_Avoid_: Cheapest SKU, average price, automatic brand choice
 
 **Cost Observation**:
 An append-only dated price fact for one Ingredient Specification and Purchase Pack, including currency, effective time, approval state, and source reference. A newer observation never overwrites an older one.

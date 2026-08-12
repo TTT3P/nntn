@@ -35,15 +35,12 @@ The stable ID is opaque and never derived from the display name, legacy numeric 
 
 ### 3.2 Ingredient Specification
 
-An approved brand, form, grade, cut, or other owner-confirmed subtype that materially affects the recipe or kitchen outcome. Examples:
+An approved culinary item under a stable ingredient family. It may be generic when brand is irrelevant, or brand/form/grade/cut-specific when that materially affects the recipe or kitchen outcome. Examples:
 
-- Cookbook Ingredient `ซอสหอยนางรม` with specifications `แม่ครัว` and `ไฮนซ์`;
+- Cookbook Ingredient `ซอสหอยนางรม` with specifications `ซอสหอยนางรมทั่วไป`, `แม่ครัว` and `ไฮนซ์` when each is explicitly approved for use;
 - Cookbook Ingredient `น้ำตาล` with specifications `ทรายไม่ขัดสี` and `ทรายขาว`.
 
-A recipe line may:
-
-- require one exact specification when substitution changes the intended result; or
-- remain specification-neutral when TINE approves the alternatives as interchangeable.
+A direct recipe line selects exactly one active approved Ingredient Specification. The selected specification is both the kitchen identity and the Food Cost lookup identity. A generic requirement is represented by an explicitly approved generic specification such as `น้ำเปล่า`, not by an unbound line or a second costing choice.
 
 Package size and supplier are Stock concerns and do not create new specifications by themselves.
 
@@ -65,13 +62,13 @@ A transformation with its own method or yield remains a Component Recipe, not an
 
 Each direct recipe line stores:
 
-- a discriminated linkage state: `linked` with one Cookbook Ingredient ID and optional required Specification ID, or `unmapped` with the source-record ID and reason;
+- a discriminated linkage state: `linked` with one Cookbook Ingredient ID and one required Specification ID, or `unmapped` with the source-record ID and reason;
 - the approved kitchen quantity and display unit preserved from recipe evidence;
 - the approved kitchen-facing ingredient/specification label snapshot belonging to that Recipe Revision.
 
 Only a `linked` line may participate in Food Cost. `Unmapped` is a valid migration state but never a costable identity. Ingredient and Component Recipe linkage are mutually exclusive.
 
-A specification-neutral recipe line does not permit arbitrary costing. TINE selects a `Costing Specification`, and the Cost Snapshot locks that selection. If none is approved, the line reports Missing Cost Evidence. The system never chooses the cheapest specification or averages prices.
+The Cost Snapshot uses the Ingredient Specification already selected by the recipe line. There is no second `Costing Specification` selection. If that specification lacks eligible approved cost evidence, the line reports Missing Cost Evidence. The system never chooses the cheapest specification, averages prices, or substitutes another specification.
 
 Recipe text and quantities shown to staff are independent of costing conversions. Costing never rewrites the culinary recipe.
 
@@ -108,7 +105,7 @@ A Cost Observation is append-only and contains:
 - approval state;
 - source reference and recorded time.
 
-A newer price never overwrites an older observation. A Cost Snapshot selects from approved observations whose source is eligible for the chosen Costing Specification. It chooses the latest observation effective on or before the snapshot date, then breaks equal effective times by recorded time and stable observation ID. It never selects a future or unapproved observation. If no eligible observation exists, cost is incomplete. Source eligibility and stale-price policy are finalized with the calculation contract.
+A newer price never overwrites an older observation. A Cost Snapshot selects from approved observations whose source is eligible for the Ingredient Specification selected by the recipe line. It chooses the latest observation effective on or before the snapshot date, then breaks equal effective times by recorded time and stable observation ID. It never selects a future or unapproved observation. If no eligible observation exists, cost is incomplete. Source eligibility and stale-price policy are finalized with the calculation contract.
 
 Price staleness duration, rounding, recursive component calculation, and gross-margin rules are deferred to [Define the Food Cost calculation contract](https://github.com/TTT3P/nntn/issues/26).
 
@@ -134,7 +131,7 @@ The future persistence adapter must support these logical records without requir
 - `LegacySourceRecord`
 - `ReconciliationDecision`
 - recipe-line ingredient/specification references
-- Cost Snapshot costing-specification and observation references
+- Cost Snapshot observation references
 
 The domain layer consumes these records through owned interfaces. Browser, database, legacy JSON, and future Stock APIs remain adapters at the boundary.
 
@@ -173,7 +170,7 @@ Exact legacy IDs, codes, and names may improve ranking but never approve a decis
 
 ### Stage 4 — Recipe relink
 
-- Replace name-only direct recipe references with stable Cookbook Ingredient IDs and optional Specification IDs.
+- Replace name-only direct recipe references with stable Cookbook Ingredient IDs and required Specification IDs for linked active direct lines.
 - Keep component-recipe relationships as recipe identities and permit an owner-approved reconciliation decision to repair a legacy direct line that is actually a prepared component.
 - Enforce ingredient-versus-component exclusivity for every line.
 - Produce a deterministic report of mapped, unmapped, duplicate-candidate, inactive, missing-price, missing-conversion, and missing-yield states.
@@ -182,7 +179,7 @@ Exact legacy IDs, codes, and names may improve ranking but never approve a decis
 
 - Read the new canonical projection without making it the active write source.
 - Compare recipe counts, line counts, names, quantities, component relationships, and readiness against the preserved source.
-- Prove representative cases: generic oyster sauce with a costing specification, exact Mae Krua requirement, unrefined versus white sugar, multiple Stock packages, inactive specification, missing price, and an unmapped legacy ID.
+- Prove representative cases: an approved generic specification, exact Mae Krua requirement, unrefined versus white sugar, multiple Stock packages, inactive specification, missing price, and an unmapped legacy ID.
 
 ### Stage 6 — Adapter cutover
 
@@ -215,7 +212,7 @@ Migration never destroys the source. Rollback means selecting the previous read 
 9. No recipe line relies on display-name equality for identity.
 10. No package, spoon, piece, mass-volume, or raw-cooked conversion appears without approved evidence.
 11. Legacy 100% yield values remain unconfirmed until reviewed or explicitly marked no-adjustment.
-12. Generic recipe lines cannot calculate until a Costing Specification is locked in the Cost Snapshot.
+12. Every linked active direct line selects one active approved Ingredient Specification; a generic line uses an approved generic specification and cannot calculate until that same specification has eligible cost evidence.
 13. Exact specification requirements and historical kitchen-facing labels survive rename, inactive state, export, migration, and rollback; printing an old Recipe Revision is unchanged after a master rename.
 14. One specification may map to multiple Stock Items; a Stock Item cannot map to two specifications.
 15. Cost Observations are append-only, only approved eligible sources participate, and tied observations resolve deterministically by effective time, recorded time, and stable ID.
