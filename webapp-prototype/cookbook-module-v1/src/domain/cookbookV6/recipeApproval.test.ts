@@ -89,6 +89,20 @@ test("does not require a specification on component lines", () => {
     .toEqual({ approvable: true, issues: [] });
 });
 
+test("rejects a component line without a component recipe identity", () => {
+  const recipe = makeRecipeWithDirectLine(null);
+  recipe.ingredients[0]!.kind = "prepared_recipe";
+
+  expect(evaluateRecipeApproval(recipe, makeIngredientMaster())).toEqual({
+    approvable: false,
+    issues: [{
+      code: "INVALID_INGREDIENT_IDENTITY_STATE",
+      recipeId: "recipe-1",
+      lineId: "line-1",
+    }],
+  });
+});
+
 test("ignores inactive direct lines", () => {
   const recipe = makeRecipeWithDirectLine(null);
   recipe.ingredients[0]!.active = false;

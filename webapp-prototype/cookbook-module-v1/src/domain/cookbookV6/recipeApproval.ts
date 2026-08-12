@@ -47,7 +47,9 @@ export function evaluateRecipeApproval(
 
     if (
       (line.kind === "ingredient" && line.componentRecipeId !== null) ||
-      (line.kind === "prepared_recipe" && line.ingredientSpecificationId !== null)
+      (line.kind === "prepared_recipe" && (
+        line.componentRecipeId === null || line.ingredientSpecificationId !== null
+      ))
     ) {
       issues.push(issue(recipe, line.lineId, "INVALID_INGREDIENT_IDENTITY_STATE"));
       continue;
