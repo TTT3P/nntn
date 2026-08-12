@@ -136,6 +136,16 @@ describe("ingredient replacement", () => {
       .toBe("conversion-evidence-present");
   });
 
+  test("requires the full approved conversion tuple including factor for same-unit", () => {
+    const { document, master } = replacementFixture();
+    master.unitConversions.find(({ specificationId }) => specificationId === NEW_SPEC)!.factor = 650;
+
+    const impact = analyzeIngredientReplacement(document, master, OLD_SPEC, NEW_SPEC);
+    expect(impact.lines.find(({ recipeId, lineId }) =>
+      recipeId === "RCP-101" && lineId === "sauce")?.compatibility)
+      .toBe("conversion-evidence-present");
+  });
+
   test("creates one selected draft replacing every affected line and preserves approved sources and V6 bytes", () => {
     const { document, master } = replacementFixture();
     const cookbookBefore = JSON.stringify(document);
@@ -205,5 +215,72 @@ describe("ingredient replacement", () => {
       ["RCP-101"],
       "2026-08-12T12:15:00.000Z",
     )).toThrow("APPROVED_RECIPE_REVISION_REQUIRED");
+  });
+
+  test("rejects a partial impact set when the approved source has another active old-spec line", () => {
+    const { document, master } = replacementFixture();
+    const ledger = materializeCurrentRevisionLedger(
+      document,
+      master,
+      "b".repeat(64),
+      "2026-08-12T12:00:00.000Z",
+    );
+    const impact = analyzeIngredientReplacement(document, master, OLD_SPEC, NEW_SPEC);
+    impact.lines = impact.lines.filter(({ recipeId, lineId }) =>
+      recipeId !== "RCP-101" || lineId !== "sauce-extra");
+
+    expect(() => createReplacementDrafts(
+      ledger,
+      impact,
+      ["RCP-101"],
+      "2026-08-12T12:15:00.000Z",
+    )).toThrow("REPLACEMENT_IMPACT_MISMATCH");
+  });
+
+  test("rejects an impact line that is not an active direct old-spec line in the approved source", () => {
+    const { document, master } = replacementFixture();
+    const ledger = materializeCurrentRevisionLedger(
+      document,
+      master,
+      "b".repeat(64),
+      "2026-08-12T12:00:00.000Z",
+    );
+    const impact = analyzeIngredientReplacement(document, master, OLD_SPEC, NEW_SPEC);
+    const first = impact.lines.find(({ recipeId }) => recipeId === "RCP-101")!;
+    impact.lines.push({ ...first, lineId: "not-in-source" });
+
+    expect(() => createReplacementDrafts(
+      ledger,
+      impact,
+      ["RCP-101"],
+      "2026-08-12T12:15:00.000Z",
+    )).toThrow("REPLACEMENT_IMPACT_MISMATCH");
+  });
+
+  test("orders selected drafts canonically independent of caller selection order", () => {
+    const { document, master } = replacementFixture();
+    const ledger = materializeCurrentRevisionLedger(
+      document,
+      master,
+      "b".repeat(64),
+      "2026-08-12T12:00:00.000Z",
+    );
+    const impact = analyzeIngredientReplacement(document, master, OLD_SPEC, NEW_SPEC);
+
+    const forward = createReplacementDrafts(
+      ledger,
+      impact,
+      ["RCP-101", "SRCP-014"],
+      "2026-08-12T12:15:00.000Z",
+    );
+    const reverse = createReplacementDrafts(
+      ledger,
+      impact,
+      ["SRCP-014", "RCP-101"],
+      "2026-08-12T12:15:00.000Z",
+    );
+
+    expect(reverse).toEqual(forward);
+    expect(forward.map(({ recipeId }) => recipeId)).toEqual(["RCP-101", "SRCP-014"]);
   });
 });

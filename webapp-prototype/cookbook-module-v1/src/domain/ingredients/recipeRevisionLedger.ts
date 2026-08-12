@@ -24,7 +24,7 @@ export interface RecipeRevisionLedger {
 }
 
 export function isConfirmedRecipeReviewState(reviewState: string): boolean {
-  return reviewState === "confirmed" || reviewState.startsWith("confirmed_");
+  return reviewState === "confirmed" || reviewState === "confirmed_by_owner";
 }
 
 function invalid(message = "INVALID_RECIPE_REVISION_LEDGER"): never {
@@ -37,6 +37,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function text(value: unknown): string {
   return typeof value === "string" && value.length > 0 ? value : invalid();
+}
+
+function compareText(left: string, right: string): number {
+  if (left === right) return 0;
+  return left < right ? -1 : 1;
 }
 
 function recipePlaceholder(recipeId: string): CookbookV6Recipe {
@@ -203,7 +208,9 @@ export function appendRecipeRevisionBatch(
   const records = structuredClone(current.records);
   const existingById = new Map(records.map((record) => [record.revisionId, record]));
 
-  for (const supplied of baselineRecords) {
+  const sortedBaselines = [...baselineRecords].sort((left, right) =>
+    compareText(left.recipeId, right.recipeId) || compareText(left.revisionId, right.revisionId));
+  for (const supplied of sortedBaselines) {
     const baseline = parseRevisionRecord(supplied);
     if (baseline.reason !== "current-v6-baseline") invalid();
     const existing = existingById.get(baseline.revisionId);
@@ -214,9 +221,21 @@ export function appendRecipeRevisionBatch(
     records.push(baseline);
     existingById.set(baseline.revisionId, baseline);
   }
-  for (const supplied of draftRecords) {
+  const sortedDrafts = [...draftRecords].sort((left, right) =>
+    compareText(left.recipeId, right.recipeId) ||
+    left.revisionNumber - right.revisionNumber ||
+    compareText(left.revisionId, right.revisionId));
+  for (const supplied of sortedDrafts) {
     const draft = parseRevisionRecord(supplied);
-    if (draft.reason !== "ingredient-specification-replacement" || existingById.has(draft.revisionId)) invalid();
+    const parent = draft.parentRevisionId === null ? undefined : existingById.get(draft.parentRevisionId);
+    if (
+      draft.reason !== "ingredient-specification-replacement" ||
+      draft.status !== "draft" ||
+      existingById.has(draft.revisionId) ||
+      parent === undefined ||
+      parent.recipeId !== draft.recipeId ||
+      parent.status !== "approved"
+    ) invalid("INVALID_REPLACEMENT_DRAFT_TRANSITION");
     records.push(draft);
     existingById.set(draft.revisionId, draft);
   }

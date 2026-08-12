@@ -58,7 +58,9 @@ function compatibility(
   const newConversions = approvedConversions(master, newSpecificationId);
   if (newConversions.some((candidate) =>
     involvesUnit(candidate, unitText) && oldConversions.some((current) =>
-      current.fromUnit === candidate.fromUnit && current.toUnit === candidate.toUnit))) {
+      current.fromUnit === candidate.fromUnit &&
+      current.toUnit === candidate.toUnit &&
+      current.factor === candidate.factor))) {
     return "same-unit";
   }
   if (newConversions.some((conversion) => involvesUnit(conversion, unitText))) {
@@ -148,13 +150,27 @@ export function createReplacementDrafts(
     if (!impactedRecipeIds.has(recipeId)) throw new Error("INVALID_REPLACEMENT_SELECTION");
   }
 
-  return [...uniqueSelected].map((recipeId): RecipeRevisionRecord => {
+  return [...uniqueSelected].sort(compareText).map((recipeId): RecipeRevisionRecord => {
     const records = parsedLedger.records.filter((record) => record.recipeId === recipeId);
     const source = records.filter((record) => record.status === "approved")
       .sort((left, right) => right.revisionNumber - left.revisionNumber)[0];
     if (source === undefined) throw new Error("APPROVED_RECIPE_REVISION_REQUIRED");
-    const affectedLineIds = new Set(impact.lines.filter((line) => line.recipeId === recipeId)
-      .map(({ lineId }) => lineId));
+    const impactLines = impact.lines.filter((line) => line.recipeId === recipeId);
+    const affectedLineIds = new Set(impactLines.map(({ lineId }) => lineId));
+    const authoritativeLineIds = source.snapshot.ingredients.filter((line) =>
+      line.active &&
+      line.kind === "ingredient" &&
+      line.componentRecipeId === null &&
+      line.ingredientSpecificationId === impact.oldSpecificationId)
+      .map(({ lineId }) => lineId);
+    if (
+      affectedLineIds.size !== impactLines.length ||
+      authoritativeLineIds.length !== affectedLineIds.size ||
+      authoritativeLineIds.some((lineId) => !affectedLineIds.has(lineId)) ||
+      impactLines.some((line) =>
+        line.oldSpecificationId !== impact.oldSpecificationId ||
+        line.newSpecificationId !== impact.newSpecificationId)
+    ) throw new Error("REPLACEMENT_IMPACT_MISMATCH");
     const snapshot = structuredClone(source.snapshot);
     for (const line of snapshot.ingredients) {
       if (!affectedLineIds.has(line.lineId)) continue;

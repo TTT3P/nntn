@@ -50,6 +50,20 @@ describe("recipe revision ledger", () => {
     expect(document.recipes[0]!.name).toBe("แกงเนื้อ");
   });
 
+  test("does not approve arbitrary future states that merely start with confirmed", () => {
+    const document = approvedDocument();
+    document.recipes[0]!.reviewState = "confirmed_by_future_system";
+
+    const ledger = materializeCurrentRevisionLedger(
+      document,
+      makeIngredientMasterSnapshot(),
+      "d".repeat(64),
+      "2026-08-12T12:00:00.000Z",
+    );
+
+    expect(ledger.records[0]!.status).toBe("draft");
+  });
+
   test("round-trips canonical bytes and rejects a replacement parent from another recipe", () => {
     const ledger = materializeCurrentRevisionLedger(
       approvedDocument(),
@@ -124,5 +138,63 @@ describe("recipe revision ledger", () => {
       [],
       "2026-08-12T12:05:00.000Z",
     )).toThrow("EMPTY_REPLACEMENT_DRAFT_BATCH");
+  });
+
+  test.each(["approved", "superseded"] as const)(
+    "rejects replacement input with %s status instead of draft",
+    (status) => {
+      const baselines = materializeCurrentRevisionLedger(
+        approvedDocument(),
+        makeIngredientMasterSnapshot(),
+        "a".repeat(64),
+        "2026-08-12T12:00:00.000Z",
+      );
+      const source = baselines.records[0]!;
+      const replacement: RecipeRevisionRecord = {
+        revisionId: `rev-${encodeURIComponent(source.recipeId)}-2`,
+        recipeId: source.recipeId,
+        revisionNumber: 2,
+        status,
+        createdAt: "2026-08-12T12:05:00.000Z",
+        reason: "ingredient-specification-replacement",
+        parentRevisionId: source.revisionId,
+        snapshot: structuredClone(source.snapshot),
+      };
+
+      expect(() => appendRecipeRevisionBatch(
+        baselines,
+        baselines.records,
+        [replacement],
+        "2026-08-12T12:05:00.000Z",
+      )).toThrow("INVALID_REPLACEMENT_DRAFT_TRANSITION");
+    },
+  );
+
+  test("rejects a replacement draft whose parent revision is not approved", () => {
+    const baselines = materializeCurrentRevisionLedger(
+      approvedDocument(),
+      makeIngredientMasterSnapshot(),
+      "a".repeat(64),
+      "2026-08-12T12:00:00.000Z",
+    );
+    const source = baselines.records[0]!;
+    source.status = "draft";
+    const replacement: RecipeRevisionRecord = {
+      revisionId: `rev-${encodeURIComponent(source.recipeId)}-2`,
+      recipeId: source.recipeId,
+      revisionNumber: 2,
+      status: "draft",
+      createdAt: "2026-08-12T12:05:00.000Z",
+      reason: "ingredient-specification-replacement",
+      parentRevisionId: source.revisionId,
+      snapshot: structuredClone(source.snapshot),
+    };
+
+    expect(() => appendRecipeRevisionBatch(
+      baselines,
+      baselines.records,
+      [replacement],
+      "2026-08-12T12:05:00.000Z",
+    )).toThrow("INVALID_REPLACEMENT_DRAFT_TRANSITION");
   });
 });
