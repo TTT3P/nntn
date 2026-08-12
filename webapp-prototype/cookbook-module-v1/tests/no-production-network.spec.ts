@@ -21,6 +21,11 @@ test("keeps normal Cookbook browsing and printing on the isolated loopback servi
     await strictBrowserBoundary.drain();
   }
 
+  await page.goto("./#/ingredients/replace");
+  await expect(page.getByRole("heading", { name: "เปลี่ยนวัตถุดิบในสูตร" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "สร้างร่างสูตรที่เลือก" })).toHaveCount(0);
+  await strictBrowserBoundary.drain();
+
   await page.goto("./#/recipes");
   await expect(page.getByRole("heading", { name: "สูตรอาหาร" })).toBeVisible();
   await page.getByRole("searchbox", { name: "ค้นหาชื่อหรือรหัสสูตร" }).fill("ข้าวหน้าเนื้อตุ๋น");

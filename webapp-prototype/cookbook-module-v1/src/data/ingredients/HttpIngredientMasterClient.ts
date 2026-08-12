@@ -61,7 +61,7 @@ function parseLoadedIngredientMaster(value: unknown): LoadedIngredientMaster {
 export class HttpIngredientMasterClient implements IngredientMasterClient {
   private readonly fetcher: IngredientMasterFetcher;
 
-  constructor(fetcher: IngredientMasterFetcher = fetch) {
+  constructor(fetcher: IngredientMasterFetcher = (input, init) => fetch(input, init)) {
     this.fetcher = fetcher;
   }
 

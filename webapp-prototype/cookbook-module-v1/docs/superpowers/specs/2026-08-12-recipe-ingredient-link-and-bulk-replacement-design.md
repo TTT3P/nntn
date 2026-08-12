@@ -2,7 +2,7 @@
 
 **Date:** 2026-08-12
 
-**Status:** Owner-approved design direction; implementation not started
+**Status:** Local implementation complete through the isolated revision boundary; browser acceptance NOT-GO after Chrome exited `SIGABRT` before the sequential harness opened a page
 
 **Owner decision:** Selecting one ingredient from Ingredient Master is the recipe's kitchen identity and its Food Cost link. Do not add a three-way substitution policy to every recipe line.
 
@@ -34,6 +34,8 @@ The first mock asked every line to choose between exact, approved-set and generi
 The approved simplification is one ingredient picker plus a separate central change tool. It adopts the useful ERP separation between planned material identity and purchasing/actual-use records without importing industrial MRP probability, alternate-BoM or PLM machinery.
 
 Research basis: [`2026-08-12-ingredient-specification-substitution-and-print-policy.md`](../../research/2026-08-12-ingredient-specification-substitution-and-print-policy.md).
+
+Implementation checkpoint: Tasks 0–9 of [`2026-08-12-recipe-ingredient-specification-selection.md`](../plans/2026-08-12-recipe-ingredient-specification-selection.md) implement the approved picker, V6 identity, approval gate, Food Cost identity projection, replacement impact review and atomic local revision-ledger adapter. The official ERP pattern cross-check is recorded in [`2026-08-12-erp-patterns-for-replacement-tasks-7-9.md`](../../research/2026-08-12-erp-patterns-for-replacement-tasks-7-9.md). This is local isolated evidence only: it publishes no real Ingredient Master, migrates no real recipe, and creates no production adapter or deployment.
 
 ## 3. Domain decision
 

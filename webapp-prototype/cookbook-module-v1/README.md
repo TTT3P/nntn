@@ -13,9 +13,11 @@ The approved next initiative adds a Cookbook-owned culinary Ingredient Master an
 
 Planning and implementation are coordinated through the [Wayfinder map](https://github.com/TTT3P/nntn/issues/22) and [GitHub Project](https://github.com/users/TTT3P/projects/5). Start with the [roadmap](docs/roadmaps/2026-08-11-cookbook-ingredient-food-cost-roadmap.md), [handoff](docs/wayfinder/2026-08-11-cookbook-ingredient-food-cost-handoff.md), [domain glossary](CONTEXT.md) and active [product design](docs/DESIGN.md).
 
-Current rail checkpoint: [CP3 — NNTN Stock Connector + Purchase Pack](docs/wayfinder/2026-08-12-stock-connector-checkpoint.md). It separates the Stock purchase-unit label, net content quantity/unit and dated price before CP4 Food Cost. New ideas are routed to a named checkpoint or Cookbook Extension so they do not silently replace the active milestone.
+Current rail checkpoint: CP4 Measurement + Food Cost remains the program frontier. A bounded local culinary-identity slice is now implemented under the [recipe ingredient selection design](docs/superpowers/specs/2026-08-12-recipe-ingredient-link-and-bulk-replacement-design.md): Recipe lines select one approved Ingredient Specification; changing culinary identity creates owner-selected recipe drafts through one atomic local revision ledger. This does not publish real data or replace the CP4 evidence gate. New ideas are routed to a named checkpoint or Cookbook Extension so they do not silently replace the active milestone.
 
 The current evidence baseline is documented in the [ingredient/cost source audit](docs/research/2026-08-11-ingredient-cost-source-audit.md) and [convenience/export research](docs/research/2026-08-11-cookbook-convenience-export-research.md). Do not implement Food Cost by copying legacy `cost_per_unit_v1` values or inferring purchase-to-kitchen conversions.
+
+The implementation-specific ERP pattern check is documented in [ERP patterns for recipe replacement](docs/research/2026-08-12-erp-patterns-for-replacement-tasks-7-9.md). It confirms the narrow contract used here: exact specification identity, unchanged approved recipe bytes, selected-only replacement drafts, atomic compare-and-swap publication, and separation of purchasing/cost evidence from kitchen documents.
 
 ## Local setup and run
 
@@ -57,6 +59,7 @@ npm run preview -- --host 127.0.0.1
 - `npm run test:browser` runs the focused print geometry/capacity harness in headless Chrome.
 - `npm run test:browser:export` runs the real JSON download and object-URL lifecycle harness.
 - `npm run test:e2e` builds the app, starts an isolated loopback preview on port 4187, and runs the Playwright QA suite.
+- `npm run test:e2e:v6` prepares an isolated V6/Ingredient Master vault and verifies V6 persistence, ingredient selection, replacement safety, and the no-production-network boundary.
 
 Browser evidence for V1 is empirical Chrome-only evidence. Playwright uses `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` when supplied, otherwise detects common system Chrome/Chromium locations and only falls back to Playwright's bundled browser when one is already available. The test commands do not install or download a browser.
 
@@ -74,3 +77,17 @@ npm test -- src/domain/ingredients/ingredientMigrationTracer.test.ts
 The verified V1 inventory is 426 direct plus 93 component lines (519 total), including two missing prices and 44 lines across 39 recipes referencing 16 absent ingredient IDs. The current first set remains exactly 108 unresolved direct lines; the migration core does not manufacture owner decisions for either source.
 
 This is not a Food Cost calculator, reconciliation UI, database migration, production cutover, rollback, or deployment. Those boundaries remain with issues #26, #28, and #31. No Ingredient Master records have been published to a real database, and the migration-core work does not access or write Stock V1/V2, Supabase, auth, cloud, deployment, MAW, or CROO.
+
+## Ingredient selection and replacement checkpoint
+
+Implemented locally:
+
+- Direct V6 recipe lines persist one `ingredientSpecificationId`; component-recipe lines remain mutually exclusive.
+- New selection options contain only active, approved Ingredient Specifications. Historical inactive specifications remain readable in existing approved revisions.
+- Recipe approval fails closed when a direct line has missing, unknown, inactive, pending, or otherwise invalid identity.
+- Kitchen Work/print use the revision-snapshotted culinary label, quantity, and unit. Supplier, SKU, package, price, mapping, alternatives, specification IDs, and `costBasisText` remain outside kitchen documents.
+- The central replacement page lists exact impacted recipes and creates drafts only for owner-checked recipes. It re-reads Cookbook, Ingredient Master, and ledger revisions, then publishes one atomic ledger compare-and-swap; stale writes create no partial batch.
+
+Not implemented or authorized: real Ingredient Master publication, real recipe migration, production persistence, deployment, Stock writes, Supabase, auth, automatic substitution, procurement, or approval/application of replacement drafts. The next milestone is owner reconciliation plus managed Ingredient Master/revision persistence and an explicit real-data migration/rollback plan.
+
+Until the full sequential Chrome gate below is recorded green in [HANDOFF](docs/HANDOFF.md), this checkpoint remains **NOT-GO for browser acceptance** even when unit/static tests pass.

@@ -281,3 +281,54 @@ The npm `255` behavior is the known controller wrapper limitation recorded in th
 - #31: physical backend/schema/adapter, durable revision/CAS boundary, live read-only price refresh, shadow-read comparison, adapter cutover, rollback selector, auth, and deployment.
 
 No Ingredient Master record was published to a real database. Task 8 did not access or change Stock V1/V2, Supabase, auth, cloud, deployment, MAW, CROO, or production data. Do not claim Food Cost, production migration, shadow-read browser cutover, rollback, release, or deployment complete from this handoff.
+
+## Recipe Ingredient Specification checkpoint — 2026-08-12
+
+**Current decision: NOT-GO for browser acceptance until the full sequential Chrome gate below is green.** Unit/static evidence and individual browser tests do not replace the complete gate.
+
+Implemented local boundary:
+
+- A direct V6 recipe line persists one stable `ingredientSpecificationId`; explicit selection snapshots the kitchen label and clears legacy `ingredientId`. A component-recipe line remains mutually exclusive through `componentRecipeId`.
+- The picker lists only active, approved Ingredient Specifications and fails closed when Ingredient Master is missing or invalid. Historical inactive approved specifications remain readable in prior revisions but cannot be selected for a new change.
+- Recipe approval rejects missing, unknown, inactive, pending/unapproved, and invalid direct-line identities.
+- Food Cost resolves evidence by `ingredientSpecificationId`; Kitchen Work and print consume the snapshotted label/quantity/unit and exclude supplier, SKU, purchase pack, price, mapping, alternatives, specification IDs, and `costBasisText`.
+- The replacement screen compares exact specification identities, computes affected approved recipes, leaves every recipe unchecked, and creates drafts only for owner-selected compatible recipes.
+- Replacement re-reads Cookbook, Ingredient Master, and the revision ledger; one compare-and-swap publishes the whole draft batch. A stale precondition leaves the ledger unchanged and writes no partial draft. Approved Cookbook V6 and Ingredient Master bytes are never written by the replacement workflow.
+
+Verification artifacts:
+
+- implementation plan: [`2026-08-12-recipe-ingredient-specification-selection.md`](./superpowers/plans/2026-08-12-recipe-ingredient-specification-selection.md);
+- approved interaction/domain design: [`2026-08-12-recipe-ingredient-link-and-bulk-replacement-design.md`](./superpowers/specs/2026-08-12-recipe-ingredient-link-and-bulk-replacement-design.md);
+- official ERP pattern check: [`2026-08-12-erp-patterns-for-replacement-tasks-7-9.md`](./research/2026-08-12-erp-patterns-for-replacement-tasks-7-9.md).
+
+Required sequential gate, stopping at the first failure:
+
+```bash
+npm run test:ingredients:inputs
+npm test
+npm run lint
+npm run typecheck
+npm run build
+npm run test:browser
+npm run test:browser:export
+npx playwright test tests/media-print.spec.ts
+npm run test:e2e
+npm run test:e2e:local-draft
+npm run test:e2e:v6
+npx playwright test tests/cookbook-ingredient-selection.spec.ts tests/ingredient-replacement.spec.ts
+/opt/homebrew/bin/git diff --check
+```
+
+Latest Task 9 attempt on 2026-08-12:
+
+- Direct unit/static entrypoints were green: `1232/1232` Vitest tests, repository ESLint, TypeScript, and Vite build all exited `0`.
+- Focused replacement browser evidence was green: `tests/ingredient-replacement.spec.ts` reported `2/2`, and `tests/no-production-network.spec.ts` reported `1/1`.
+- The exact npm wrapper is not usable in this controller (`npm run test:ingredients:inputs` and `npm test` exit `255` before the child command prints results). Direct repo-local binaries were used for observable unit/static evidence; this does not waive the exact sequential gate.
+- The sequential browser phase stopped at `test:browser`: system Chrome launched and then exited `SIGABRT` before a page opened. This is an environment/browser-launch failure, not a passed product assertion. Downstream browser commands were not counted as a full gate.
+- Real artifacts remained unchanged after the attempt: V4 `5/5 OK`, V5 `9da9f445d7757990af873eb89a47e103399cf5d81428423d02f4281d8ae637e7`, V6 `96775abb92580182e4c9b4bb324d199a8bf4bb043b572170e379276119031695`.
+
+Therefore the local implementation checkpoint is committed for review, while browser acceptance remains **NOT-GO**. Re-run the exact sequence in a lane where npm delegates normally and Chrome remains alive, stopping at the first product assertion failure.
+
+Still outside the checkpoint: publishing a real Ingredient Master, reconciling or migrating real recipe lines, applying/approving replacement drafts, production persistence, auth, backup/restore cutover, deployment, Stock V1/V2 writes, Supabase, procurement, automatic substitution, or a completed Food Cost calculator.
+
+Next milestone: owner reconciliation plus managed Ingredient Master/Recipe Revision persistence and an explicit real-data migration, validation, rollback and restore plan. Do not infer owner decisions or silently map labels during that migration.

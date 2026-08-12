@@ -27,7 +27,7 @@ These checkpoints are the rail. New ideas are recorded against a later checkpoin
 | Checkpoint | Capability / risk retired | Status | Continue gate |
 | --- | --- | --- | --- |
 | CP0 — Evidence baseline | Source counts, conflicts, missing prices and convenience research are inspectable. | Complete | Do not invent schema facts absent from the audit. |
-| CP1 — Culinary identity | Cookbook Ingredient, Specification, alias, reconciliation and Stock mapping ownership are explicit. | Complete | Recipes must not reference Stock identity directly. |
+| CP1 — Culinary identity | Cookbook Ingredient, Specification, alias, reconciliation and Stock mapping ownership are explicit. | Complete in design; local recipe-selection slice implemented, no real publication | Recipes must not reference Stock identity directly. |
 | CP2 — Migration core | Immutable staging, decisions, publication, relinking, reports, exact export and CAS seam exist locally. | Complete locally; no real publication | Real data remains unchanged until reconciliation/persistence gates. |
 | CP3 — Stock Connector + Purchase Pack | Purchase label, net content, price, date and provenance cross the Stock boundary without ambiguous conversion. | **Complete 2026-08-12 — [Wayfinder #34](https://github.com/TTT3P/nntn/issues/34)** | Food Cost contract may not treat `qty_per_pack` or `cost_per_unit_v1` as approved truth. |
 | CP4 — Measurement + Food Cost contract | Costing-unit selection, conversion, yield, observation eligibility, staleness, recursion and rounding are executable examples. | **Active frontier** | No calculator until golden examples fail closed correctly. |
@@ -39,6 +39,8 @@ These checkpoints are the rail. New ideas are recorded against a later checkpoin
 Approved design for CP3: [`2026-08-12-nntn-stock-connector-purchase-pack-design.md`](../superpowers/specs/2026-08-12-nntn-stock-connector-purchase-pack-design.md).
 
 Recipe-selection refinement approved 2026-08-12: [`2026-08-12-recipe-ingredient-link-and-bulk-replacement-design.md`](../superpowers/specs/2026-08-12-recipe-ingredient-link-and-bulk-replacement-design.md). One Ingredient Specification selection is both the kitchen identity and the Food Cost link. Supplier/pack/price changes remain below it; the active design has no secondary Costing Specification picker and no per-line substitution policy.
+
+Local checkpoint on 2026-08-12: the picker, V6 identity, fail-closed approval, Food Cost identity projection, kitchen exclusions, exact impact review, owner-selected replacement drafts and atomic isolated revision-ledger adapter are implemented. The bounded official-source check is [`2026-08-12-erp-patterns-for-replacement-tasks-7-9.md`](../research/2026-08-12-erp-patterns-for-replacement-tasks-7-9.md). No real Ingredient Master publication, recipe migration, production adapter, Stock write or deployment occurred. Browser acceptance remains **NOT-GO** until the full sequential Chrome gate is recorded green in HANDOFF.
 
 ## Versions
 
@@ -191,6 +193,8 @@ Stop/Continue Gate: Stock transaction integration is a separate roadmap and requ
 ## Recommended First Cut
 
 Complete CP3 as a written and executable contract, then define CP4 golden Food Cost examples. Do not begin the calculator while recipe lines remain name-only/unmapped or while purchase packs lack an explicit content dimension.
+
+The recipe-selection slice retires the name-only identity risk for isolated V6 examples; it does not claim that real Cookbook lines have been reconciled or migrated. The next data milestone is owner reconciliation and an explicit migration report before any managed publication. The next infrastructure milestone is a production-safe Ingredient Master and Recipe Revision Store with backup, restore, concurrency and rollback proof. CP4 Food Cost remains evidence-first and consumes these identities without changing kitchen recipe bytes.
 
 ## Tooling
 
