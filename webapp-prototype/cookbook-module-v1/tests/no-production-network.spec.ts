@@ -52,5 +52,7 @@ test("keeps normal Cookbook browsing and printing on the isolated loopback servi
   await page.getByRole("combobox", { name: "เลือกใบงานที่จะพิมพ์" }).selectOption("service");
   await expect(page.locator(".two-up-sheet")).toHaveCount(2);
   await strictBrowserBoundary.drain();
+  expect(requests.filter((url) => new URL(url).pathname === "/__cookbook/ingredient-master"))
+    .toHaveLength(1);
   expect(requests.some((url) => /supabase|stock|postgrest/iu.test(url))).toBe(false);
 });

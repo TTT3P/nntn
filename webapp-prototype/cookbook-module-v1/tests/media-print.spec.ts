@@ -46,6 +46,7 @@ function componentLine(
     unitText: "กรัม",
     sourceDisplayText: "180 กรัม",
     ingredientId: null,
+    ingredientSpecificationId: null,
     componentRecipeId,
     servingNote: "",
     costBasisText: forbiddenCostBasis,
