@@ -11,7 +11,13 @@ export interface IngredientMasterContextValue {
 }
 
 const missingValue: IngredientMasterContextValue = { snapshot: null, revision: null, state: "missing" };
+const loadingValue: IngredientMasterContextValue = { snapshot: null, revision: null, state: "loading" };
 const Context = createContext<IngredientMasterContextValue>(missingValue);
+
+interface SettledIngredientMaster {
+  client: IngredientMasterClient;
+  value: IngredientMasterContextValue;
+}
 
 export function IngredientMasterProvider({
   children,
@@ -20,24 +26,31 @@ export function IngredientMasterProvider({
   children: ReactNode;
   client: IngredientMasterClient;
 }) {
-  const [value, setValue] = useState<IngredientMasterContextValue>({ snapshot: null, revision: null, state: "loading" });
-  const requestRef = useRef<{ client: IngredientMasterClient; request: ReturnType<IngredientMasterClient["load"]> } | null>(null);
+  const [settled, setSettled] = useState<SettledIngredientMaster | null>(null);
+  const requestsRef = useRef(new WeakMap<IngredientMasterClient, ReturnType<IngredientMasterClient["load"]>>());
 
   useEffect(() => {
     let active = true;
-    setValue({ snapshot: null, revision: null, state: "loading" });
-    const request = requestRef.current?.client === client
-      ? requestRef.current.request
-      : client.load();
-    requestRef.current = { client, request };
+    let request = requestsRef.current.get(client);
+    if (request === undefined) {
+      request = client.load();
+      requestsRef.current.set(client, request);
+    }
     void request.then((loaded) => {
-      if (active) setValue({ snapshot: loaded.snapshot, revision: loaded.revision, state: "ready" });
+      if (active) setSettled({
+        client,
+        value: { snapshot: loaded.snapshot, revision: loaded.revision, state: "ready" },
+      });
     }).catch(() => {
-      if (active) setValue({ snapshot: null, revision: null, state: "error" });
+      if (active) setSettled({
+        client,
+        value: { snapshot: null, revision: null, state: "error" },
+      });
     });
     return () => { active = false; };
   }, [client]);
 
+  const value = settled?.client === client ? settled.value : loadingValue;
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
