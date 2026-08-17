@@ -1,6 +1,6 @@
 # ADR-0002: Product workflows use relational persistence
 
-**Status:** Proposed — schema and deployment remain gated
+**Status:** Accepted — local contract approved; migration and deployment remain gated
 **Date:** 2026-08-18
 
 ## Context
@@ -14,8 +14,12 @@ They now work as Local Tracers but have no production persistence adapter.
 
 - Preserve private Vercel Blob for the three existing managed-current Cookbook documents.
 - Use Supabase Postgres for Product workflow aggregates and their relationships.
-- Create a dedicated Product-workflow schema rather than placing owner-authored lifecycle
+- Use the dedicated `cookbook_commercial` schema rather than placing owner-authored lifecycle
   truth in the existing `sales_ops` import/analytics schema.
+- Create canonical Branch and Channel identities before workflow foreign keys. POS import
+  summaries remain observations, not commercial identity tables.
+- Establish trusted owner membership keyed by `auth.uid()`. User-editable metadata cannot
+  authorize a Product workflow transition.
 - Put vendor calls behind Cookbook-owned store interfaces and adapters.
 - Execute state changes through transactional database functions that require expected
   revision/state and append actor/time audit evidence in the same transaction.
@@ -63,20 +67,17 @@ kitchen documents to migrate.
 - The runtime capability contract remains fail-closed until those adapters are actually
   injected; the ADR alone never enables a route.
 
-## Hard blockers before migration SQL
+## Accepted foundation decisions
 
-1. Approve the dedicated schema name and ownership boundary; do not inherit `sales_ops`
-   grants or policies by default.
-2. Establish canonical Branch and Channel dimensions, or explicitly approve validated
-   string identities as the transitional storage contract.
-3. Establish a trusted owner membership source keyed by `auth.uid()` or trusted JWT
-   `app_metadata`. User-editable metadata and an `authenticated`-all policy are not owner
-   authorization.
-4. Name the staging, backup, restore, rollback and deployment owners.
+1. Schema name: `cookbook_commercial`; it does not inherit `sales_ops` grants or policies.
+2. Branch and Channel: canonical first-class records; no transitional POS-summary foreign keys.
+3. Trusted authority: membership keyed by `auth.uid()` with the initial privileged role
+   vocabulary limited to `owner`.
 
-No table, RLS policy, database function or production adapter may be authored as deployable
-work until blockers 1–3 are resolved. Interface-only work may continue behind the existing
-fail-closed capability boundary.
+The vendor-neutral foundation contract may now be implemented locally. A deployable migration,
+RLS policy, database function, production adapter or route binding still requires a separate
+migration brief naming staging, backup, restore, rollback and deployment owners. No production
+resource mutation is authorized by this ADR.
 
 ## Evidence
 

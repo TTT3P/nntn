@@ -414,6 +414,21 @@ manual แยกตามคู่ `สาขา × ช่องทาง` แ�
 - identity, provider resources/secrets, branch/channel records, backup/restore,
   staging evidence, actual-device print และ deploy/cutover เป็น release gate แยกเสมอ.
 
+### Commercial foundation — accepted local contract
+
+- Product workflow persistence ใช้ schema `cookbook_commercial`; ห้ามปน owner-authored
+  lifecycle truth กับ `sales_ops` ซึ่งเป็น POS import/analytics.
+- Branch และ Channel เป็น canonical identity คนละ entity กับชื่อแสดงผลหรือค่าที่สังเกตจาก
+  POS summary; workflow foreign key ต้องรอ identity เหล่านี้.
+- สิทธิ์ owner มาจาก trusted membership ที่ผูก `auth.uid()` เท่านั้น. `displayName`, email
+  label และ user-editable metadata ใช้แสดงผลได้แต่ห้าม authorize transition.
+- contract local ต้อง parse exact shape, reject duplicate/invalid identity และรายงาน
+  `MISSING_ACTIVE_OWNER`, `MISSING_ACTIVE_BRANCH`, `MISSING_ACTIVE_CHANNEL` แบบ fail-closed.
+- role ที่มีสิทธิ์ใน foundation แรกมีเพียง `owner`; operator/kitchen role ต้องมี decision
+  และ permission matrix แยกก่อนเพิ่ม.
+- local contract หรือ ADR ไม่ทำให้ managed capability พร้อม. Route เปิดได้ต่อเมื่อมี provider
+  จริงตาม composition contract และ release gates ผ่านครบ.
+
 กติกา URL ทั้งระบบอยู่ใน [`2026-08-13-app-wide-routing-deep-link-contract.md`](./superpowers/specs/2026-08-13-app-wide-routing-deep-link-contract.md). ทุก resource หรือมุมมองที่ควรกลับมาเปิดซ้ำ ส่งต่อ คั่นหน้า รีเฟรช หรือใช้ Back/Forward ต้องเป็น Addressable UI; modal, toast, hover และ input ที่ยังไม่บันทึกไม่ต้องมี deep link.
 
 ### Recipe Editor — active product workflow

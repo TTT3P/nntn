@@ -96,17 +96,29 @@ Source: [Vercel Blob conditional writes](https://vercel.com/docs/vercel-blob#con
 4. Keep customer projections separate from internal cost/fee/margin rows. Public menu
    access, if added later, should read a deliberately narrow published projection rather
    than granting public reads to owner tables.
-5. Do not author or apply SQL until table ownership, trusted owner identity mapping,
-   branch/channel source-of-truth and rollback target are approved. The current output is a
-   decision and interface boundary, not database-write authority.
+5. Do not apply SQL until table ownership, trusted owner identity mapping,
+   branch/channel source-of-truth and rollback target are approved. The accepted local
+   contract is not database-write authority.
 
-## Remaining decisions before a migration file
+## Owner decision — 2026-08-18
 
-- exact dedicated schema name and ownership boundary; the existing `sales_ops` schema is not
-  the default;
-- exact trusted owner membership source and whether more than one owner/operator role exists;
-- canonical Branch and Channel dimensions, which do not exist today, or an explicitly
-  transitional validated-string contract;
+TINE accepted the recommended foundation:
+
+- dedicated schema `cookbook_commercial`, isolated from `sales_ops` grants and policies;
+- canonical Branch and Channel records before Product workflow foreign keys;
+- trusted owner membership keyed by `auth.uid()`, with user-editable metadata excluded from
+  authorization.
+
+The first local implementation is a vendor-neutral parser/readiness contract only. Supabase's
+current guidance also supports two later migration constraints: grant only the required Data API
+surface rather than broad defaults, and keep any `security definer` authorization helper in an
+unexposed schema with an explicit empty `search_path`.
+
+## Remaining release decisions before an applied migration
+
+- exact schema owner and least-privilege grant matrix;
+- exact initial `auth.uid()` values to provision as owners through a trusted administrative path;
+- whether roles beyond `owner` are needed in the first production release;
 - retention policy for rejected experiments and retired prices/menus;
 - whether published customer menu projection is served by PostgREST, a server function or
   static output;

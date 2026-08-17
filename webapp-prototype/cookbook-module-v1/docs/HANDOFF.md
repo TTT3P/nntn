@@ -722,3 +722,25 @@ Next milestone: owner reconciliation plus managed Ingredient Master/Recipe Revis
 - Independent read-only review by `1:nntn` approved all five composition checks with no
   findings: concrete binding, navigation/route/Settings parity, invalid-path fail-closed,
   local/managed isolation and partial-workflow enablement.
+
+## Commercial foundation contract checkpoint — 2026-08-18
+
+- TINE accepted the recommended Production Integration foundation: dedicated schema
+  `cookbook_commercial`, canonical Branch and Channel identities, and trusted owner membership
+  keyed by Supabase Auth `auth.uid()`.
+- Added a vendor-neutral strict snapshot contract and read port. It keeps identity separate from
+  display labels, accepts only canonical lowercase non-nil Auth UUIDs, rejects unknown fields,
+  unsupported roles and duplicate member/Branch/Channel identities or codes.
+- Foundation readiness is fail-closed with three exact issues: no active owner, no active Branch
+  and no active Channel. Inactive lineage remains parseable but cannot satisfy readiness.
+- The initial privileged role vocabulary contains only `owner`. User-editable metadata is not an
+  authorization source, and no default owner, Branch or Channel is invented.
+- This checkpoint contains no SQL, Supabase client/SDK, credential, network request, production
+  identity/record mutation, managed route binding, database apply, deploy or cutover.
+- Independent read-only review by `1:nntn` approved all eight checks with no findings: strict
+  fail-closed parsing, metadata/auth separation, canonical non-nil Auth UUID, duplicate rejection,
+  inactive readiness, owner-only role, vendor-neutral port and honest production boundary. Its
+  UTF-16 length-cap observation is informational and does not affect identity or authorization.
+- Fresh focused verification passes `1 file / 12 tests`. Fresh full low-RAM verification passes
+  `120 files / 1,644 tests`; full ESLint, forced TypeScript, production build (`129` modules) and
+  `git diff --check` pass. The existing non-blocking large-chunk warning remains.
