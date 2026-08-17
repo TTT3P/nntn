@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
 import type { CookbookDocumentClient } from "../../data/CookbookDocumentClient.ts";
 import type { IngredientMasterClient } from "../../data/ingredients/IngredientMasterClient.ts";
 import { InMemoryRecipeRevisionStore } from "../../data/revisions/InMemoryRecipeRevisionStore.ts";
@@ -81,10 +82,12 @@ function renderPage({
   store = new InMemoryRecipeRevisionStore(),
   cookbookLoads,
   masterLoads,
+  route = "/ingredients/replace",
 }: {
   store?: InMemoryRecipeRevisionStore;
   cookbookLoads?: ReturnType<typeof replacementFixture>[];
   masterLoads?: ReturnType<typeof replacementFixture>[];
+  route?: string;
 } = {}) {
   const { document, master } = replacementFixture();
   const cookbookClient: CookbookDocumentClient = {
@@ -108,15 +111,28 @@ function renderPage({
   };
   render(
     <IngredientMasterProvider client={masterClient}>
-      <CookbookDocumentProvider client={cookbookClient} mediaSnapshot={makeSnapshot({ recipes: [], media: [], stepMedia: [] })} ingredientMaster={master}>
-        <RecipeRevisionProvider store={store}>
-          <IngredientReplacementPage />
-        </RecipeRevisionProvider>
-      </CookbookDocumentProvider>
+      <MemoryRouter initialEntries={[route]}>
+        <CookbookDocumentProvider client={cookbookClient} mediaSnapshot={makeSnapshot({ recipes: [], media: [], stepMedia: [] })} ingredientMaster={master}>
+          <RecipeRevisionProvider store={store}>
+            <IngredientReplacementPage />
+          </RecipeRevisionProvider>
+        </CookbookDocumentProvider>
+      </MemoryRouter>
     </IngredientMasterProvider>,
   );
   return { store, document, master, cookbookClient, masterClient };
 }
+
+test("restores the replacement pair from URL but keeps affected recipes unchecked", async () => {
+  renderPage({ route: `/ingredients/replace?from=${OLD_SPEC}&to=${NEW_SPEC}` });
+
+  expect(await screen.findByLabelText("วัตถุดิบเดิม")).toHaveValue(OLD_SPEC);
+  expect(screen.getByLabelText("วัตถุดิบใหม่")).toHaveValue(NEW_SPEC);
+  expect(screen.getByText("2 สูตรได้รับผลกระทบ")).toBeVisible();
+  expect(screen.getByRole("checkbox", { name: /RCP-101/ })).not.toBeChecked();
+  expect(screen.getByRole("checkbox", { name: /SRCP-014/ })).not.toBeChecked();
+  expect(screen.getByRole("button", { name: "สร้างร่างสูตรที่เลือก" })).toBeDisabled();
+});
 
 test("shows explicit impact and keeps every affected recipe unchecked by default", async () => {
   const user = userEvent.setup();

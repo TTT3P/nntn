@@ -45,10 +45,26 @@ function pickerProps() {
     onToggleRecipe: vi.fn(),
     onSelectAll: vi.fn(),
     onClearCollection: vi.fn(),
+    completenessFor: () => ({ complete: true, missingFields: [] }),
   };
 }
 
 describe("PrintCollectionPicker", () => {
+  test("shows the exact missing kitchen fields beside an incomplete recipe", () => {
+    renderPicker(<PrintCollectionPicker
+      {...pickerProps()}
+      completenessFor={() => ({
+        complete: false,
+        missingFields: [
+          { code: "method", label: "วิธีทำ" },
+          { code: "yield", label: "ผลผลิต" },
+        ],
+      })}
+    />);
+
+    expect(screen.getAllByText("ขาด: วิธีทำ, ผลผลิต").length).toBeGreaterThan(0);
+  });
+
   test("exposes exactly one selected print-set action for collection, daily, and manual modes", () => {
     const props = pickerProps();
     const view = renderPicker(<PrintCollectionPicker {...props} />);

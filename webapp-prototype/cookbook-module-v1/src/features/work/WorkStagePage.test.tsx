@@ -187,7 +187,7 @@ describe("WorkStagePage", () => {
     const article = screen.getByRole("article", { name: "เมนูทดสอบ" });
     expect(article).toHaveTextContent("ซอสหอยนางรม แม่ครัว");
     expect(article.textContent ?? "").not.toMatch(
-      /supplier|sku|pack|ราคา|65 บาท|แกลลอน|cost basis/iu,
+      /supplier|sku|pack|ราคา|65 บาท|แกลลอน|cost basis|known cost subtotal|ยอดต้นทุนที่รู้|stale_cost_observation|missing_conversion|gross margin/iu,
     );
   });
 
@@ -196,7 +196,8 @@ describe("WorkStagePage", () => {
     await screen.findByRole("heading", { level: 2, name: "เมนูทดสอบ" });
 
     expect(view.container.textContent).not.toMatch(/\b(?:AI|Prototype|Mock|V4|V5|V6|schema|source|review|blocker|provenance|candidate|Supabase|gateway|snapshot|local[- ]session|session)\b/iu);
-    expect(view.container).toHaveTextContent("พร้อมใช้");
+    expect(view.container).toHaveTextContent("ข้อมูลยังไม่ครบ");
+    expect(view.container).toHaveTextContent("ขาด: ผลผลิต");
   });
 
   test("uses the loaded V5 candidate text instead of the stale read projection", async () => {
@@ -218,6 +219,7 @@ describe("WorkStagePage", () => {
 
     const article = await screen.findByRole("article", { name: "ไข่ข้น" });
     expect(within(article).getByText("ข้อมูลยังไม่ครบ")).toBeVisible();
+    expect(within(article).getByText("ขาด: วิธีทำ, ผลผลิต, ข้อมูลที่ต้องยืนยัน")).toBeVisible();
     expect(within(article).getAllByRole("row")).toHaveLength(3);
     expect(within(article).getByRole("row", { name: "ไข่ไก่ 2 ฟอง" })).toBeVisible();
     expect(within(article).getByRole("row", {
@@ -250,7 +252,8 @@ describe("WorkStagePage", () => {
 
     const article = await screen.findByRole("article", { name: "ข้าวหน้าเนื้อยากินิกุ" });
     expect(within(article).getByText("ข้อมูลยังไม่ครบ")).toBeVisible();
-    expect(within(article).queryByText("พร้อมใช้")).not.toBeInTheDocument();
+    expect(within(article).getByText("ขาด: ผลผลิต, ข้อมูลที่ต้องยืนยัน")).toBeVisible();
+    expect(within(article).queryByText("ข้อมูลครบ")).not.toBeInTheDocument();
   });
 
   test("shows only exact unresolved blocker messages from the raw document", async () => {
@@ -644,14 +647,14 @@ describe("WorkStagePage", () => {
     });
 
     expect(screen.getByText("รูปควรตรวจใหม่")).toBeVisible();
-    expect(screen.getByText("พร้อมใช้")).toBeVisible();
-    expect(screen.queryByText("ข้อมูลยังไม่ครบ")).not.toBeInTheDocument();
+    expect(screen.getByText("ข้อมูลยังไม่ครบ")).toBeVisible();
+    expect(screen.getByText("ขาด: ผลผลิต")).toBeVisible();
 
     await user.selectOptions(screen.getByLabelText("ชนิดรูป"), "final");
     await user.selectOptions(screen.getByLabelText("ภาชนะ"), "plate");
     expect(screen.getByLabelText("ชนิดรูป")).toHaveValue("final");
     expect(screen.getByLabelText("ภาชนะ")).toHaveValue("plate");
-    expect(screen.getByText("พร้อมใช้")).toBeVisible();
+    expect(screen.getByText("ข้อมูลยังไม่ครบ")).toBeVisible();
   });
 
   test("previews a local file from the visible stage editor", async () => {
@@ -668,6 +671,6 @@ describe("WorkStagePage", () => {
 
     expect(screen.getByAltText("ตัวอย่าง station-prep.png")).toBeVisible();
     expect(screen.getByText("รูปนี้อยู่เฉพาะ session และจะหายเมื่อ reload")).toBeVisible();
-    expect(screen.getByText("พร้อมใช้")).toBeVisible();
+    expect(screen.getByText("ข้อมูลยังไม่ครบ")).toBeVisible();
   });
 });

@@ -452,39 +452,43 @@ export function RecipeEditor() {
           return <fieldset className={line.removed ? "editor-row editor-row--removed" : "editor-row"} key={line.lineId} aria-label={`แถววัตถุดิบ รายการ ${number}`}>
             <legend>รายการ {number}</legend>
             {line.removed ? <><p>รอลบเมื่อบันทึก</p><button type="button" onClick={() => patchIngredient(index, { removed: false })}>เลิกทำ</button></> : <>
-              <label>ปริมาณ รายการ {number}<input inputMode="decimal" value={line.amountText} onChange={(event) => patchIngredient(index, { amountText: event.target.value })} /></label>
-              <label>หน่วย รายการ {number}<select value={line.unitSelection} onChange={(event) => patchIngredient(index, { unitSelection: event.target.value, customUnit: event.target.value === CUSTOM_INGREDIENT_UNIT ? line.customUnit : "" })}>
-                <option value="">ไม่ระบุหน่วย</option>{STANDARD_INGREDIENT_UNITS.map((unit) => <option key={unit} value={unit}>{unit}</option>)}<option value={CUSTOM_INGREDIENT_UNIT}>หน่วยอื่น</option>
-              </select></label>
-              {line.unitSelection === CUSTOM_INGREDIENT_UNIT && <label>หน่วยอื่น รายการ {number}<input value={line.customUnit} onChange={(event) => patchIngredient(index, { customUnit: event.target.value })} /></label>}
-              <label>ประเภทวัตถุดิบ รายการ {number}<select value={line.kind} onChange={(event) => {
-                const kind = event.target.value as IngredientDraft["kind"];
-                patchIngredient(index, kind === "ingredient"
-                  ? { kind, componentRecipeId: null }
-                  : { kind, componentRecipeId: line.componentRecipeId, ingredientId: null, ingredientSpecificationId: null });
-              }}><option value="ingredient">วัตถุดิบ</option><option value="prepared_recipe">สูตรเตรียม</option></select></label>
-              {line.kind === "ingredient" && <IngredientSpecificationPicker
-                snapshot={ingredientMaster.snapshot}
-                value={line.ingredientSpecificationId}
-                initialLabel={line.name}
-                label={`วัตถุดิบ รายการ ${number}`}
-                disabled={ingredientMaster.state !== "ready"}
-                createHref={`/ingredients/new?returnTo=${encodeURIComponent(`/recipes/${encodedId}/edit`)}&lineId=${encodeURIComponent(line.lineId)}`}
-                onSelect={({ specificationId, displayLabel }) => patchIngredient(index, {
-                  ingredientSpecificationId: specificationId,
-                  ingredientId: null,
-                  componentRecipeId: null,
-                  name: displayLabel,
-                })}
-              />}
-              {line.kind === "prepared_recipe" && <label>สูตรเตรียม รายการ {number}<select required={line.active} value={line.componentRecipeId ?? ""} onChange={(event) => {
-                const componentRecipeId = event.target.value || null;
-                const selected = componentRecipes.find((recipe) => recipe.recipeId === componentRecipeId);
-                patchIngredient(index, { componentRecipeId, name: selected?.name ?? line.name });
-              }}>
-                <option value="">เลือกสูตรเตรียม</option>
-                {componentRecipes.map((recipe) => <option key={recipe.recipeId} value={recipe.recipeId}>{recipe.name}{recipe.active ? "" : " (ปิดใช้งาน)"}</option>)}
-              </select></label>}
+              <div className="editor-row__fields">
+                {line.kind === "ingredient" && <IngredientSpecificationPicker
+                  snapshot={ingredientMaster.snapshot}
+                  value={line.ingredientSpecificationId}
+                  initialLabel={line.name}
+                  label={`วัตถุดิบ รายการ ${number}`}
+                  disabled={ingredientMaster.state !== "ready"}
+                  createHref={`/ingredients/new?returnTo=${encodeURIComponent(`/recipes/${encodedId}/edit`)}&lineId=${encodeURIComponent(line.lineId)}`}
+                  onSelect={({ specificationId, displayLabel }) => patchIngredient(index, {
+                    ingredientSpecificationId: specificationId,
+                    ingredientId: null,
+                    componentRecipeId: null,
+                    name: displayLabel,
+                  })}
+                />}
+                {line.kind === "prepared_recipe" && <label>สูตรเตรียม รายการ {number}<select required={line.active} value={line.componentRecipeId ?? ""} onChange={(event) => {
+                  const componentRecipeId = event.target.value || null;
+                  const selected = componentRecipes.find((recipe) => recipe.recipeId === componentRecipeId);
+                  patchIngredient(index, { componentRecipeId, name: selected?.name ?? line.name });
+                }}>
+                  <option value="">เลือกสูตรเตรียม</option>
+                  {componentRecipes.map((recipe) => <option key={recipe.recipeId} value={recipe.recipeId}>{recipe.name}{recipe.active ? "" : " (ปิดใช้งาน)"}</option>)}
+                </select></label>}
+                <label>ปริมาณ รายการ {number}<input inputMode="decimal" value={line.amountText} onChange={(event) => patchIngredient(index, { amountText: event.target.value })} /></label>
+                <div className="editor-row__unit">
+                  <label>หน่วย รายการ {number}<select value={line.unitSelection} onChange={(event) => patchIngredient(index, { unitSelection: event.target.value, customUnit: event.target.value === CUSTOM_INGREDIENT_UNIT ? line.customUnit : "" })}>
+                    <option value="">ไม่ระบุหน่วย</option>{STANDARD_INGREDIENT_UNITS.map((unit) => <option key={unit} value={unit}>{unit}</option>)}<option value={CUSTOM_INGREDIENT_UNIT}>หน่วยอื่น</option>
+                  </select></label>
+                  {line.unitSelection === CUSTOM_INGREDIENT_UNIT && <label>หน่วยอื่น รายการ {number}<input value={line.customUnit} onChange={(event) => patchIngredient(index, { customUnit: event.target.value })} /></label>}
+                </div>
+                <label>ประเภทวัตถุดิบ รายการ {number}<select value={line.kind} onChange={(event) => {
+                  const kind = event.target.value as IngredientDraft["kind"];
+                  patchIngredient(index, kind === "ingredient"
+                    ? { kind, componentRecipeId: null }
+                    : { kind, componentRecipeId: line.componentRecipeId, ingredientId: null, ingredientSpecificationId: null });
+                }}><option value="ingredient">วัตถุดิบ</option><option value="prepared_recipe">สูตรเตรียม</option></select></label>
+              </div>
               <p className="recipe-editor__routing-badge">{ingredientRoutingLabel(line.workStages, draft.primaryWorkStage)}</p>
               <label className="recipe-editor__toggle"><input type="checkbox" checked={line.active} onChange={(event) => patchIngredient(index, { active: event.target.checked })} />ใช้งานวัตถุดิบ รายการ {number}</label>
               <div className="editor-row__actions">

@@ -4,7 +4,6 @@ import {
 } from "../print/printCollections";
 
 export type LibraryMode = "read" | "work" | "manage";
-export type LibraryView = "read" | "compact";
 export type RecipeKindFilter =
   | "all"
   | "sellable_menu"
@@ -16,7 +15,6 @@ export type RecipeCollectionFilter = "all" | PrintCollectionKey;
 
 export interface RecipeLibraryUrlState {
   mode: LibraryMode;
-  view: LibraryView;
   query: string;
   kind: RecipeKindFilter;
   status: RecipeStatusFilter;
@@ -25,7 +23,6 @@ export interface RecipeLibraryUrlState {
 }
 
 const modes = new Set<LibraryMode>(["work", "manage"]);
-const views = new Set<LibraryView>(["compact"]);
 const kinds = new Set<RecipeKindFilter>([
   "sellable_menu",
   "prepared_recipe",
@@ -50,7 +47,6 @@ export function parseRecipeLibraryUrlState(
 ): RecipeLibraryUrlState {
   return {
     mode: allowlistedValue(params.get("mode"), modes, "read"),
-    view: allowlistedValue(params.get("view"), views, "read"),
     query: params.get("q")?.trim() ?? "",
     kind: allowlistedValue(params.get("kind"), kinds, "all"),
     status: allowlistedValue(params.get("status"), statuses, "all"),
@@ -69,10 +65,6 @@ export function updateRecipeLibraryUrlState(
       patch.mode === undefined
         ? existing.mode
         : allowlistedValue(patch.mode, modes, "read"),
-    view:
-      patch.view === undefined
-        ? existing.view
-        : allowlistedValue(patch.view, views, "read"),
     query: (patch.query ?? existing.query).trim(),
     kind:
       patch.kind === undefined
@@ -94,7 +86,6 @@ export function updateRecipeLibraryUrlState(
 
   const next = new URLSearchParams();
   if (state.mode !== "read") next.set("mode", state.mode);
-  if (state.view !== "read") next.set("view", state.view);
   if (state.query !== "") next.set("q", state.query);
   if (state.kind !== "all") next.set("kind", state.kind);
   if (state.status !== "all") next.set("status", state.status);

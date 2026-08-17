@@ -5,8 +5,11 @@ The canonical map is [Wayfinder: NNTN Cookbook Ingredient Master + Food Cost](ht
 ## Current frontier
 
 - **CP3 — [Stock Connector + Purchase Pack contract](https://github.com/TTT3P/nntn/issues/34):** complete on 2026-08-12 with committed design and native dependency evidence.
-- **CP4 — [Food Cost calculation contract](https://github.com/TTT3P/nntn/issues/26):** active frontier; it must consume CP3 rather than infer conversions from legacy fields.
-- CP5 product workflow, CP6 persistence, CP7 rollout and CP8 Sales Catalog/Menu Publishing remain downstream branches.
+- **CP4 — [Food Cost calculation contract](https://github.com/TTT3P/nntn/issues/26):** local calculation engine complete; it consumes evidence rather than inferring conversions from legacy fields.
+- **CP5 — Human workflow:** local read/browser slice complete; write and approval authority remain gated.
+- **CP6 — Managed persistence:** current protected frontier.
+- **CP7 — Migration and release:** downstream of CP6.
+- **CP8 — Sales Catalog/Menu Publishing:** owner-confirmed design direction captured; implementation remains downstream of CP6/CP7.
 
 The remaining open tickets are wired with native GitHub dependencies. Do not start a blocked ticket by bypassing its prerequisite.
 
@@ -24,9 +27,10 @@ The remaining open tickets are wired with native GitHub dependencies. Do not sta
 
 - [Roadmap](../roadmaps/2026-08-11-cookbook-ingredient-food-cost-roadmap.md)
 - [Completed prerequisite — CP3 Stock Connector](./2026-08-12-stock-connector-checkpoint.md)
-- [Active frontier — CP4 Food Cost contract](https://github.com/TTT3P/nntn/issues/26)
+- [CP4 Food Cost contract ticket](https://github.com/TTT3P/nntn/issues/26) — local calculation engine complete; ticket/dependency state must still be reconciled before external publication
 - [Local recipe Ingredient Specification checkpoint](../superpowers/specs/2026-08-12-recipe-ingredient-link-and-bulk-replacement-design.md) — implementation complete locally; no real publication or migration; browser acceptance remains gated in HANDOFF
 - [CP3 Stock Connector + Purchase Pack design](../superpowers/specs/2026-08-12-nntn-stock-connector-purchase-pack-design.md)
+- [CP8 Sales Catalog, pricing, Menu R&D and publishing design](../superpowers/specs/2026-08-16-sales-catalog-pricing-menu-rd-design.md)
 - [Session handoff](./2026-08-11-cookbook-ingredient-food-cost-handoff.md)
 - [Commercial feature scan](../research/2026-08-11-commercial-cookbook-feature-scan.md)
 - [Product design](../DESIGN.md)

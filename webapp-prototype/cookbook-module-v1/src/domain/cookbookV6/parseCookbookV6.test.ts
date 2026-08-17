@@ -66,6 +66,97 @@ describe("parseCookbookV6", () => {
     expect(() => parseCookbookV6(invalidPrimary)).toThrow("INVALID_COOKBOOK_DOCUMENT");
   });
 
+  test("preserves an explicit blocker resolution kind and rejects invalid states", () => {
+    const resolved = structuredClone(validDocument) as unknown as {
+      recipes: Array<{ blockers: Array<Record<string, unknown>> }>;
+    };
+    resolved.recipes[0]!.blockers = [{
+      code: "missing_method",
+      message: "ยังไม่มีวิธีทำ",
+      resolved: true,
+      resolvedNote: "เจ้าของยืนยันว่าไม่ต้องมีวิธีทำ",
+      resolvedAt: "2026-08-17T00:00:00.000Z",
+      resolutionKind: "not_applicable",
+    }];
+    expect(parseCookbookV6(resolved).recipes[0]!.blockers[0]?.resolutionKind).toBe("not_applicable");
+
+    const unknownKind = structuredClone(resolved) as unknown as {
+      recipes: Array<{ blockers: Array<Record<string, unknown>> }>;
+    };
+    unknownKind.recipes[0]!.blockers[0]!.resolutionKind = "completed";
+    expect(() => parseCookbookV6(unknownKind)).toThrow("INVALID_COOKBOOK_DOCUMENT");
+
+    const unresolvedWithKind = structuredClone(resolved);
+    unresolvedWithKind.recipes[0]!.blockers[0]!.resolved = false;
+    expect(() => parseCookbookV6(unresolvedWithKind)).toThrow("INVALID_COOKBOOK_DOCUMENT");
+  });
+
+  test("preserves typed recipe and menu-configuration roles without changing legacy documents", () => {
+    const typed = structuredClone(validDocument) as unknown as {
+      recipes: Array<Record<string, unknown>>;
+    };
+    Object.assign(typed.recipes[0]!, {
+      recordRole: "recipe_master",
+      configKind: null,
+      portionSpec: null,
+      variantAxis: null,
+      variantValue: "",
+      components: [],
+    });
+    typed.recipes.push({
+      ...structuredClone(typed.recipes[0]!),
+      recipeId: "RCP-026-L",
+      code: "RCP-026-L",
+      name: "ไข่ข้นขนาดใหญ่",
+      kind: "sellable_menu",
+      recordRole: "menu_config",
+      configKind: "size",
+      portionSpec: { amountText: "2", unitText: "เสิร์ฟ" },
+      variantAxis: null,
+      variantValue: "",
+      components: [],
+      ingredients: [],
+      methodSteps: [],
+      yieldText: "",
+      parentRecipeIds: ["RCP-026"],
+    });
+
+    const parsed = parseCookbookV6(typed);
+
+    expect(parsed.recipes[0]).toMatchObject({ recordRole: "recipe_master", configKind: null });
+    expect(parsed.recipes[1]).toMatchObject({
+      recordRole: "menu_config",
+      configKind: "size",
+      portionSpec: { amountText: "2", unitText: "เสิร์ฟ" },
+      parentRecipeIds: ["RCP-026"],
+    });
+    expect(parseCookbookV6(validDocument)).toEqual(validDocument);
+  });
+
+  test("rejects incoherent typed menu configuration shapes", () => {
+    const invalid = structuredClone(validDocument) as unknown as {
+      recipes: Array<Record<string, unknown>>;
+    };
+    Object.assign(invalid.recipes[0]!, {
+      recordRole: "menu_config",
+      configKind: "branch",
+      portionSpec: null,
+      components: [],
+    });
+
+    expect(() => parseCookbookV6(invalid)).toThrow("INVALID_COOKBOOK_DOCUMENT");
+
+    Object.assign(invalid.recipes[0]!, {
+      kind: "sellable_menu",
+      methodSteps: [],
+      yieldText: "",
+      configKind: "size",
+      portionSpec: { amountText: "2", unitText: "เสิร์ฟ" },
+      branchId: "glass",
+    });
+    expect(() => parseCookbookV6(invalid)).toThrow("INVALID_COOKBOOK_DOCUMENT");
+  });
+
   test("rejects duplicate recipe and ingredient identities", () => {
     const duplicateRecipe = structuredClone(validDocument);
     duplicateRecipe.recipes.push(structuredClone(duplicateRecipe.recipes[0]!));

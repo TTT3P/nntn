@@ -6,6 +6,7 @@ import { prepareCookbookV6TestVault } from "../scripts/prepare-cookbook-v6-test-
 const host = "127.0.0.1";
 const port = 4176;
 const origin = `http://${host}:${port}`;
+const usePlaywrightBrowser = (process.env.PLAYWRIGHT_BROWSERS_PATH?.length ?? 0) > 0;
 const systemBrowsers = [
   process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -24,7 +25,8 @@ async function connectOrLaunchBrowser() {
   }
   return chromium.launch({
     headless: true,
-    ...(systemBrowsers[0] ? { executablePath: systemBrowsers[0] } : {}),
+    ...(!usePlaywrightBrowser && systemBrowsers[0] ? { executablePath: systemBrowsers[0] } : {}),
+    ...(process.env.PLAYWRIGHT_SINGLE_PROCESS === "1" ? { args: ["--single-process"] } : {}),
   });
 }
 
@@ -34,6 +36,7 @@ function assert(condition, message) {
 
 const isolated = await prepareCookbookV6TestVault();
 process.env.NNTN_VAULT_ROOT = isolated.vaultRoot;
+process.env.VITE_COOKBOOK_RUNTIME = "local-filesystem";
 const server = await createServer({
   logLevel: "error",
   server: { host, port, strictPort: true },

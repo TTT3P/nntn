@@ -264,12 +264,39 @@ describe("buildPrintPlan", () => {
     )).toThrowError(expect.objectContaining({ name: "DuplicatePrintDocumentError" }));
   });
 
-  test("returns an empty plan for empty inputs and no-step documents", () => {
+  test("returns an empty plan only when a no-step document has no printable content", () => {
     const media = buildMediaIndex(makeSnapshot());
     const settings = { template: "auto", stage: "all", multiplier: 1 } as const;
 
     expect(buildPrintPlan([], media, settings)).toEqual([]);
-    expect(buildPrintPlan([makeProjectedWorkDocument({ steps: [] })], media, settings)).toEqual([]);
+    expect(buildPrintPlan([makeProjectedWorkDocument({
+      ingredientLineKeys: [],
+      ingredients: [],
+      steps: [],
+    })], media, settings)).toEqual([]);
+  });
+
+  test("prints an ingredient-only draft when the method is still missing", () => {
+    const media = buildMediaIndex(makeSnapshot());
+
+    const pages = buildPrintPlan([makeProjectedWorkDocument({ steps: [] })], media, {
+      template: "station",
+      stage: "all",
+      multiplier: 1,
+    });
+
+    expect(pages).toHaveLength(1);
+    expect(pages[0]).toMatchObject({
+      kind: "station",
+      document: {
+        ingredientLineKeys: ["test-line-1"],
+        ingredients: [{ itemName: "วัตถุดิบทดสอบ" }],
+        steps: [],
+      },
+      blocks: [],
+      partNumber: 1,
+      totalParts: 1,
+    });
   });
 
   test("returns independent plan structures without mutating inputs or sibling slots", () => {
@@ -1236,9 +1263,13 @@ describe("paginateWorkDocument", () => {
     );
   });
 
-  test("returns no empty page for a no-step document", () => {
+  test("returns no empty page for a no-step document without printable content", () => {
     expect(paginateWorkDocument(
-      makeProjectedWorkDocument({ steps: [] }),
+      makeProjectedWorkDocument({
+        ingredientLineKeys: [],
+        ingredients: [],
+        steps: [],
+      }),
       buildMediaIndex(makeSnapshot()),
     )).toEqual([]);
   });

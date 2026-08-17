@@ -1,0 +1,5 @@
+# Domain kernel before migration adapters
+
+NNTN Cookbook defines Recipe Master, Recipe Revision, Kitchen Quantity, Component Recipe, Ingredient Specification, Unit Conversion Evidence, and Food Cost Projection without depending on the shape or count of current files and database rows. DOCX, PDF, scan, legacy-web, catalog-count, and other source-specific concerns belong to migration adapters that may emit reviewable proposals; only an explicit accepted decision may change a domain revision. This keeps original kitchen quantities distinct from earlier gram/ml costing derivatives and prevents available data from redesigning the culinary framework.
+
+**Consequences:** Dependencies point `domain kernel <- migration proposal contract <- source adapters`. Domain code must not import migration, filesystem, Supabase, document-parser, or browser-UI modules. Existing legacy migration modules physically under `src/domain` are compatibility seams rather than precedent and must not be extended with new source-specific rules; they will be relocated when their current callers are migrated.

@@ -156,18 +156,27 @@ test("selects one culinary specification and persists it through Work and A5 pri
     await expect(page.getByRole("heading", { name: "แก้ไขสูตร" })).toBeVisible();
 
     const row = page.getByRole("group", { name: "แถววัตถุดิบ รายการ 1" });
-    const picker = row.getByRole("combobox", { name: "วัตถุดิบ รายการ 1" });
+    const picker = row.getByRole("combobox", { name: "วัตถุดิบ รายการ 1", exact: true });
     await picker.fill("ซอสหอย");
     await row.getByRole("option", { name: /ซอสหอยนางรม แม่ครัว/u }).click();
     await expect(picker).toHaveValue(selectedLabel);
     await expect(page.getByText(/เชื่อม.*ต้นทุน|cost/iu)).toHaveCount(0);
+
+    const controlTops = await Promise.all([
+      row.getByRole("textbox", { name: "ปริมาณ รายการ 1" }),
+      row.getByRole("combobox", { name: "หน่วย รายการ 1" }),
+      row.getByRole("combobox", { name: "ประเภทวัตถุดิบ รายการ 1" }),
+      picker,
+    ].map(async (control) => (await control.boundingBox())?.y ?? Number.NaN));
+    expect(controlTops.every(Number.isFinite)).toBe(true);
+    expect(Math.max(...controlTops) - Math.min(...controlTops)).toBeLessThanOrEqual(1);
 
     await page.getByRole("button", { name: "บันทึกสูตร" }).click();
     await expect(page.getByRole("status")).toHaveText("บันทึกสูตรแล้ว");
     await page.reload();
 
     const reloadedRow = page.getByRole("group", { name: "แถววัตถุดิบ รายการ 1" });
-    await expect(reloadedRow.getByRole("combobox", { name: "วัตถุดิบ รายการ 1" }))
+    await expect(reloadedRow.getByRole("combobox", { name: "วัตถุดิบ รายการ 1", exact: true }))
       .toHaveValue(selectedLabel);
     await expect(reloadedRow.getByRole("textbox", { name: "ปริมาณ รายการ 1" })).toHaveValue("15");
     await expect(reloadedRow.getByRole("combobox", { name: "หน่วย รายการ 1" })).toHaveValue("มิลลิลิตร");
@@ -237,12 +246,11 @@ test("keeps an independently seeded culinary identity when Ingredient Master is 
     await expect(page.getByRole("heading", { name: "แก้ไขสูตร" })).toBeVisible();
     await expect(page.getByRole("status")).toHaveText("ทะเบียนวัตถุดิบยังไม่พร้อม");
     const row = page.getByRole("group", { name: "แถววัตถุดิบ รายการ 1" });
-    await expect(row.getByRole("combobox", { name: "วัตถุดิบ รายการ 1" }))
+    await expect(row.getByRole("combobox", { name: "วัตถุดิบ รายการ 1", exact: true }))
       .toHaveValue(selectedLabel);
-    await expect(row.getByRole("combobox", { name: "วัตถุดิบ รายการ 1" })).toBeDisabled();
+    await expect(row.getByRole("combobox", { name: "วัตถุดิบ รายการ 1", exact: true })).toBeDisabled();
 
-    await page.getByRole("button", { name: "บันทึกสูตร" }).click();
-    await expect(page.getByRole("alert")).toHaveText("ทะเบียนวัตถุดิบยังไม่พร้อม");
+    await expect(page.getByRole("button", { name: "บันทึกสูตร" })).toBeDisabled();
     expect(await readFile(v6Path, "utf8")).toBe(v6Before);
 
     await page.goto("./#/recipes/RCP-011");

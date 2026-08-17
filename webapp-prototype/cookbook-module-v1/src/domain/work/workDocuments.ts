@@ -2,6 +2,7 @@ import type {
   IngredientLine,
   RecipeIdentity,
   RecipeVersion,
+  MethodTable,
   WorkDocument,
   WorkStage,
 } from "../cookbook/types";
@@ -18,6 +19,7 @@ export interface ProjectedWorkDocument extends WorkDocument {
   operationalNotes: string[];
   methodDecisionNote: string | null;
   yieldText: string | null;
+  methodTables?: MethodTable[];
 }
 
 export class InvalidWorkMultiplierError extends Error {
@@ -305,6 +307,7 @@ function validateProjectionInputs(recipe: RecipeVersion, document: WorkDocument)
   }
   requireNullableString(recipe.recipeId, "methodDecisionNote", recipe.methodDecisionNote);
   requireNullableString(recipe.recipeId, "yieldText", recipe.yieldText);
+  if (recipe.methodTables !== undefined) requireArray(recipe.recipeId, "methodTables", recipe.methodTables);
   requireArray(recipe.recipeId, "lines", recipe.lines);
   requireArray(recipe.recipeId, "ingredientLineKeys", document.ingredientLineKeys);
   for (const lineKey of document.ingredientLineKeys) {
@@ -455,6 +458,7 @@ function projectStage(
       operationalNotes: stage === "service" ? [] : [...recipe.operationalNotes],
       methodDecisionNote: recipe.methodDecisionNote,
       yieldText: stage === "service" ? null : recipe.yieldText,
+      methodTables: structuredClone((recipe.methodTables ?? []).filter((table) => table.stage === stage)),
     };
     validateProjectedDocument(projectedDocument);
     projected.push(projectedDocument);

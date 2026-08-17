@@ -16,33 +16,30 @@ const readyMenu: RecipeLibraryRow = {
       itemName: `วัตถุดิบ ${index + 1}`,
     })),
   }),
-  draft: false,
+  completeness: { complete: true, missingFields: [] },
 };
 
-function renderResults(row: RecipeLibraryRow, mode: "read" | "work" | "manage", view: "read" | "compact" = "read") {
+function renderResults(row: RecipeLibraryRow, mode: "read" | "work" | "manage") {
   return render(
     <MemoryRouter>
-      <RecipeLibraryResults rows={[row]} mode={mode} view={view} />
+      <RecipeLibraryResults rows={[row]} mode={mode} />
     </MemoryRouter>,
   );
 }
 
 describe("RecipeLibraryResults", () => {
-  test.each(["read", "compact"] as const)(
-    "uses one full-row recipe link with the facts needed to choose a recipe in %s view",
-    (view) => {
-      renderResults(readyMenu, "read", view);
+  test("uses one full-row recipe link with the facts needed to choose a recipe", () => {
+      renderResults(readyMenu, "read");
 
       const link = screen.getByRole("link", { name: /ข้าวหน้าเนื้อยากินิกุ/ });
       expect(link).toHaveAttribute("href", "/recipes/RCP-069");
       expect(link).toHaveTextContent("RCP-069");
       expect(link).toHaveTextContent("เมนูขาย");
-      expect(link).toHaveTextContent("พร้อมใช้");
+      expect(link).toHaveTextContent("ข้อมูลครบ");
       expect(link).toHaveTextContent("ส่วนผสม 5 รายการ");
       expect(within(link).queryByRole("button")).not.toBeInTheDocument();
-      expect(link.closest("li")).toHaveClass(`recipe-result--${view}`);
-    },
-  );
+      expect(link.closest("li")).toHaveClass("recipe-result");
+  });
 
   test("work mode exposes only one visible Work action per row", () => {
     renderResults(readyMenu, "work");
@@ -64,6 +61,7 @@ describe("RecipeLibraryResults", () => {
     expect(within(table).getByRole("columnheader", { name: "ชื่อสูตร" })).toBeVisible();
     expect(within(table).getByRole("columnheader", { name: "ประเภท" })).toBeVisible();
     expect(within(table).getByRole("columnheader", { name: "สถานะ" })).toBeVisible();
+    expect(within(table).getByRole("columnheader", { name: "ข้อมูลที่ขาด" })).toBeVisible();
     expect(within(table).getByRole("columnheader", { name: "ส่วนผสม" })).toBeVisible();
     const editLinks = within(table).getAllByRole("link");
     expect(editLinks).toHaveLength(1);
@@ -79,11 +77,28 @@ describe("RecipeLibraryResults", () => {
     expect(row).toHaveTextContent("RCP-069");
     expect(row).toHaveTextContent("ข้าวหน้าเนื้อยากินิกุ");
     expect(row).toHaveTextContent("เมนูขาย");
-    expect(row).toHaveTextContent("พร้อมใช้");
+    expect(row).toHaveTextContent("ข้อมูลครบ");
     expect(row).toHaveTextContent("ส่วนผสม 5 รายการ");
     const editLinks = within(row).getAllByRole("link");
     expect(editLinks).toHaveLength(1);
     expect(editLinks[0]).toHaveAccessibleName("แก้ไข ข้าวหน้าเนื้อยากินิกุ");
     expect(editLinks[0]).toHaveAttribute("href", "/recipes/RCP-069/edit");
+  });
+
+  test("names missing kitchen fields instead of showing an opaque waiting state", () => {
+    renderResults({
+      recipe: readyMenu.recipe,
+      completeness: {
+        complete: false,
+        missingFields: [
+          { code: "method", label: "วิธีทำ" },
+          { code: "yield", label: "ผลผลิต" },
+        ],
+      },
+    }, "read");
+
+    const row = screen.getByRole("listitem");
+    expect(row).toHaveTextContent("ยังไม่ครบ");
+    expect(row).toHaveTextContent("ขาด: วิธีทำ, ผลผลิต");
   });
 });

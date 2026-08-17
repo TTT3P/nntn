@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { CookbookRepository } from "../data/CookbookRepository";
+import { resolveCookbookRuntime, type CookbookRuntime } from "../config/cookbookRuntime";
 import {
   HttpCookbookDocumentClient,
   type CookbookDocumentClient,
@@ -20,6 +21,19 @@ const fixtureRepository = new FixtureCookbookRepository();
 const defaultDocumentClient = new HttpCookbookDocumentClient();
 const defaultIngredientMasterClient = new HttpIngredientMasterClient();
 const defaultRecipeRevisionStore = new HttpRecipeRevisionStore();
+const fixtureIngredientMasterClient: IngredientMasterClient = {
+  async load() {
+    throw new Error("INGREDIENT_MASTER_UNAVAILABLE_IN_FIXTURE_DEMO");
+  },
+};
+const fixtureRecipeRevisionStore: RecipeRevisionStore = {
+  async read() {
+    return null;
+  },
+  async compareAndSwap() {
+    throw new Error("RECIPE_REVISION_WRITE_DISABLED_IN_FIXTURE_DEMO");
+  },
+};
 
 function CookbookDocumentBoundary({
   children,
@@ -44,23 +58,31 @@ function CookbookDocumentBoundary({
 export function App({
   repository = fixtureRepository,
   documentClient,
-  ingredientMasterClient = defaultIngredientMasterClient,
-  recipeRevisionStore = defaultRecipeRevisionStore,
+  ingredientMasterClient,
+  recipeRevisionStore,
+  runtime = resolveCookbookRuntime("local-filesystem"),
 }: {
   repository?: CookbookRepository;
   documentClient?: CookbookDocumentClient | null;
   ingredientMasterClient?: IngredientMasterClient;
   recipeRevisionStore?: RecipeRevisionStore;
+  runtime?: CookbookRuntime;
 }) {
   const activeDocumentClient = documentClient === undefined
-    ? (repository === fixtureRepository ? defaultDocumentClient : undefined)
+    ? (runtime.source !== "fixture" && repository === fixtureRepository ? defaultDocumentClient : undefined)
     : (documentClient ?? undefined);
-  const routes = <AppRouter />;
+  const activeIngredientMasterClient = ingredientMasterClient ?? (
+    runtime.source === "fixture" ? fixtureIngredientMasterClient : defaultIngredientMasterClient
+  );
+  const activeRecipeRevisionStore = recipeRevisionStore ?? (
+    runtime.source === "fixture" ? fixtureRecipeRevisionStore : defaultRecipeRevisionStore
+  );
+  const routes = <AppRouter runtime={runtime} />;
 
   return (
     <PrototypeProvider repository={repository}>
-      <IngredientMasterProvider client={ingredientMasterClient}>
-        <RecipeRevisionProvider store={recipeRevisionStore}>
+      <IngredientMasterProvider client={activeIngredientMasterClient}>
+        <RecipeRevisionProvider store={activeRecipeRevisionStore}>
           {activeDocumentClient === undefined ? routes : (
             <CookbookDocumentBoundary client={activeDocumentClient}>
               {routes}

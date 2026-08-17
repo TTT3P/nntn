@@ -1,4 +1,6 @@
 import type { RecipeIdentity, RecipeVersion } from "../../domain/cookbook/types";
+import type { RecipeCompleteness } from "../../domain/review/recipeCompleteness";
+import { MethodTables } from "../recipe/MethodTables";
 
 const contentsEntriesPerPage = 12;
 
@@ -18,10 +20,12 @@ function RecipePage({
   recipe,
   recipesByIdentity,
   readiness,
+  completeness,
 }: {
   recipe: RecipeVersion;
   recipesByIdentity: ReadonlyMap<string, RecipeVersion>;
   readiness: "draft" | "ready";
+  completeness: RecipeCompleteness;
 }) {
   const code = publicRecipeCode(recipe.recipeId);
   const componentReferences = recipe.lines.flatMap((line) => {
@@ -50,15 +54,21 @@ function RecipePage({
         </div>
         <div className="cookbook-recipe__identity">
           {code !== null && <span>{code}</span>}
-          <strong>{readiness === "ready" ? "พร้อมใช้" : "ข้อมูลยังไม่ครบ"}</strong>
+          <strong>{readiness === "ready" ? "ข้อมูลครบ" : "ข้อมูลยังไม่ครบ"}</strong>
         </div>
       </header>
 
       <dl className="cookbook-recipe__facts">
-        <div><dt>ผลผลิต</dt><dd>{recipe.yieldText ?? "รอเติมผลผลิต"}</dd></div>
+        <div><dt>ผลผลิต</dt><dd>{recipe.yieldText ?? "ครัวเติมผลผลิต"}</dd></div>
         <div><dt>ประเภท</dt><dd>{recipe.kind === "sellable_menu" ? "เมนูและการประกอบ" : "สูตรเตรียม"}</dd></div>
         <div><dt>ชุดสูตร</dt><dd>{recipe.category?.trim() || "ยังไม่จัดชุดสูตร"}</dd></div>
       </dl>
+
+      {!completeness.complete && (
+        <p className="cookbook-missing-fields">
+          <strong>ข้อมูลที่ขาด</strong> {completeness.missingFields.map(({ label }) => label).join(", ")}
+        </p>
+      )}
 
       <div className="cookbook-recipe__body">
         <section>
@@ -73,6 +83,9 @@ function RecipePage({
               ))}
             </tbody>
           </table>
+          {recipe.lines.length === 0 && (
+            <p className="cookbook-fill-later cookbook-fill-later--lines">ครัวเติมวัตถุดิบและปริมาณ</p>
+          )}
           {componentReferences.length > 0 && (
             <section className="cookbook-components" aria-label="สูตรประกอบที่อ้างอิง">
               <h3>สูตรประกอบที่อ้างอิง</h3>
@@ -91,8 +104,9 @@ function RecipePage({
         <section>
           <h3>ขั้นตอนการทำ</h3>
           {recipe.methodText === null
-            ? <p className="cookbook-fill-later">รอเติมวิธีทำ</p>
+            ? <p className="cookbook-fill-later cookbook-fill-later--lines">ครัวเติมวิธีทำ</p>
             : <p className="cookbook-method">{recipe.methodText}</p>}
+          <MethodTables tables={recipe.methodTables} />
           {recipe.operationalNotes.length > 0 && (
             <section className="cookbook-operational-notes" aria-label="ข้อมูลใช้งาน">
               <h3>ข้อมูลใช้งาน</h3>
@@ -114,10 +128,12 @@ export function CookbookBooklet({
   recipes,
   allRecipes,
   readinessFor,
+  completenessFor,
 }: {
   recipes: RecipeVersion[];
   allRecipes: RecipeVersion[];
   readinessFor: (recipeId: RecipeIdentity) => "draft" | "ready";
+  completenessFor: (recipeId: RecipeIdentity) => RecipeCompleteness;
 }) {
   const recipesByIdentity = new Map(
     allRecipes.map((recipe) => [identityKey(recipe.recipeId), recipe]),
@@ -175,6 +191,7 @@ export function CookbookBooklet({
           recipe={recipe}
           recipesByIdentity={recipesByIdentity}
           readiness={readinessFor(recipe.recipeId)}
+          completeness={completenessFor(recipe.recipeId)}
         />
       ))}
     </section>

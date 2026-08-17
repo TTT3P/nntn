@@ -21,10 +21,6 @@ function ModulePage({ id, title, description, sectionTitle, emptyTitle, emptyTex
   </section>;
 }
 
-export function BranchMenuPage() {
-  return <ModulePage id="branch-menu-title" title="สาขาและเมนู" description="จัดชุดเมนูและสูตรที่แต่ละสาขาต้องใช้" sectionTitle="ชุดเมนูของสาขา" emptyTitle="ยังไม่ได้สร้างชุดเมนูสาขา" emptyText="เริ่มจากตรวจคลังสูตรให้พร้อม แล้วจึงจัดเมนูตามสาขาโดยไม่ทำสำเนาสูตร" actionLabel="เปิดคลังสูตร" actionTo="/recipes" />;
-}
-
 export function MeasurementKnowledgePage() {
   return <ModulePage id="measurement-title" title="Measurement Knowledge" description="มาตรฐานหน่วย ภาชนะ และวิธีตวงที่ใช้ร่วมกันในครัว" sectionTitle="มาตรฐานการตวง" emptyTitle="ยังไม่มีรายการมาตรฐาน" emptyText="เมื่อกำหนดมาตรฐานแล้ว สูตรยังคงแสดงข้อความต้นฉบับ และใช้ข้อมูลนี้เป็นความรู้ประกอบเท่านั้น" actionLabel="ดูสูตรอาหาร" actionTo="/recipes" />;
 }

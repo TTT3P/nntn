@@ -11,6 +11,13 @@ import { CookbookDocumentProvider } from "../cookbook/CookbookDocumentProvider";
 import { IngredientMasterProvider } from "../ingredients/IngredientMasterProvider";
 import { RecipeEditor } from "./RecipeEditor";
 
+declare const process: {
+  getBuiltinModule(name: "node:fs"): { readFileSync(path: string, encoding: "utf8"): string };
+};
+
+const recipeEditorStyles = process.getBuiltinModule("node:fs")
+  .readFileSync("src/features/recipe/recipe-editor.css", "utf8");
+
 const v6Document: CookbookV6Document = {
   schemaVersion: "6.0.0",
   generatedAt: "2026-08-10T00:00:00.000Z",
@@ -237,6 +244,13 @@ const v6Document: CookbookV6Document = {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+});
+
+test("aligns ingredient form fields from the top when picker details grow", () => {
+  const ingredientFieldsRule = recipeEditorStyles.match(/\.editor-row__fields\s*\{[^}]+\}/u)?.[0] ?? "";
+
+  expect(ingredientFieldsRule).toContain("align-items: start");
+  expect(ingredientFieldsRule).toContain("grid-template-columns: minmax(14rem, 2fr) minmax(7rem, .7fr) minmax(10rem, 1fr) minmax(10rem, 1fr)");
 });
 
 function ingredientMasterClient(): IngredientMasterClient {

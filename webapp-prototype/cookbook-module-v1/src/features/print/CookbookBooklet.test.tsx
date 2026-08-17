@@ -33,6 +33,7 @@ describe("CookbookBooklet", () => {
         recipes={[menu]}
         allRecipes={[menu, sauce]}
         readinessFor={() => "ready"}
+        completenessFor={() => ({ complete: true, missingFields: [] })}
       />,
     );
 
@@ -60,13 +61,21 @@ describe("CookbookBooklet", () => {
         recipes={[recipe]}
         allRecipes={[recipe]}
         readinessFor={() => "draft"}
+        completenessFor={() => ({
+          complete: false,
+          missingFields: [
+            { code: "method", label: "วิธีทำ" },
+            { code: "yield", label: "ผลผลิต" },
+          ],
+        })}
       />,
     );
 
     const page = screen.getByRole("article", { name: "ผงคั่วพริกเกลือ" });
     expect(within(page).getByText("ข้อมูลยังไม่ครบ")).toBeVisible();
-    expect(within(page).getByText("รอเติมผลผลิต")).toBeVisible();
-    expect(within(page).getByText("รอเติมวิธีทำ")).toBeVisible();
+    expect(within(page).getByText("ครัวเติมผลผลิต")).toBeVisible();
+    expect(within(page).getByText("ครัวเติมวิธีทำ")).toBeVisible();
+    expect(page.querySelector(".cookbook-missing-fields")).toHaveTextContent("ข้อมูลที่ขาด วิธีทำ, ผลผลิต");
     expect(within(page).getByText("พริก")).toBeVisible();
     expect(within(page).getByText("10 กรัม")).toBeVisible();
     expect(within(page).getByText("เก็บข้อมูลเพิ่มเติมภายหลัง")).toBeVisible();
@@ -85,6 +94,7 @@ describe("CookbookBooklet", () => {
         recipes={recipes}
         allRecipes={recipes}
         readinessFor={() => "ready"}
+        completenessFor={() => ({ complete: true, missingFields: [] })}
       />,
     );
 

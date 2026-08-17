@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from "react";
+import { useSearchParams } from "react-router-dom";
 import { executeIngredientReplacement } from "../../data/revisions/IngredientReplacementTransaction.ts";
 import {
   analyzeIngredientReplacement,
@@ -36,8 +37,7 @@ export function IngredientReplacementPage() {
   const cookbook = useCookbookDocument();
   const ingredientMaster = useIngredientMaster();
   const revisions = useRecipeRevisions();
-  const [oldSpecificationId, setOldSpecificationId] = useState("");
-  const [newSpecificationId, setNewSpecificationId] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
   const [selectedRecipeIds, setSelectedRecipeIds] = useState<Set<string>>(new Set());
   const [submissionState, setSubmissionState] = useState<SubmissionState>("idle");
   const [message, setMessage] = useState<string | null>(null);
@@ -56,6 +56,18 @@ export function IngredientReplacementPage() {
       used.has(specificationId) && approvalState === "approved")
       .sort((left, right) => left.label.localeCompare(right.label, "th"));
   }, [cookbook.loadedDocument, master]);
+  const requestedOld = searchParams.get("from") ?? "";
+  const requestedNew = searchParams.get("to") ?? "";
+  const oldSpecificationId = oldOptions.some(({ specificationId }) => specificationId === requestedOld) ? requestedOld : "";
+  const newSpecificationId = selectable.some(({ specificationId }) => specificationId === requestedNew) ? requestedNew : "";
+
+  function updatePair(key: "from" | "to", value: string): void {
+    const next = new URLSearchParams(searchParams);
+    if (value === "") next.delete(key);
+    else next.set(key, value);
+    setSearchParams(next);
+    resetSelection();
+  }
 
   const impactState = useMemo<ImpactState>(() => {
     if (master === null || oldSpecificationId === "" || newSpecificationId === "") {
@@ -153,13 +165,13 @@ export function IngredientReplacementPage() {
       <form onSubmit={(event) => { void submit(event); }}>
         <section className="ingredient-replacement__selectors" aria-label="เลือกวัตถุดิบ">
           <label>วัตถุดิบเดิม
-            <select value={oldSpecificationId} onChange={(event) => { setOldSpecificationId(event.target.value); resetSelection(); }}>
+            <select value={oldSpecificationId} onChange={(event) => updatePair("from", event.target.value)}>
               <option value="">เลือกวัตถุดิบเดิม</option>
               {oldOptions.map((specification) => <option key={specification.specificationId} value={specification.specificationId}>{specification.label}</option>)}
             </select>
           </label>
           <label>วัตถุดิบใหม่
-            <select value={newSpecificationId} onChange={(event) => { setNewSpecificationId(event.target.value); resetSelection(); }}>
+            <select value={newSpecificationId} onChange={(event) => updatePair("to", event.target.value)}>
               <option value="">เลือกวัตถุดิบใหม่</option>
               {selectable.filter(({ specificationId }) => specificationId !== oldSpecificationId)
                 .map((specification) => <option key={specification.specificationId} value={specification.specificationId}>{specification.label}</option>)}

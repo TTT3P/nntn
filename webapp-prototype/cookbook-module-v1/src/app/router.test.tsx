@@ -2,6 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { CookbookDocumentClient } from "../data/CookbookDocumentClient";
+import { resolveCookbookRuntime, type CookbookRuntime } from "../config/cookbookRuntime";
 import type { CookbookV6Document } from "../domain/cookbookV6/types";
 import { CookbookDocumentProvider } from "../features/cookbook/CookbookDocumentProvider";
 import { IngredientMasterProvider } from "../features/ingredients/IngredientMasterProvider";
@@ -27,7 +28,7 @@ function productDocument(): CookbookV6Document {
   };
 }
 
-function renderProductRoute(path: string) {
+function renderProductRoute(path: string, runtime?: CookbookRuntime) {
   const document = productDocument();
   const client: CookbookDocumentClient = {
     load: vi.fn(async () => ({ document, baseSha256: "c".repeat(64), origin: "synthesized" as const, path: "draft.json" })),
@@ -38,7 +39,7 @@ function renderProductRoute(path: string) {
       <IngredientMasterProvider client={{ load: vi.fn(async () => ({ snapshot: makeIngredientMasterSnapshot(), revision: "d".repeat(64) })) }}>
         <CookbookDocumentProvider client={client} mediaSnapshot={makeSnapshot({ recipes: [], media: [], stepMedia: [] })}>
           <RecipeRevisionProvider store={new InMemoryRecipeRevisionStore()}>
-            <MemoryRouter initialEntries={[path]}><AppRoutes /></MemoryRouter>
+            <MemoryRouter initialEntries={[path]}><AppRoutes runtime={runtime} /></MemoryRouter>
           </RecipeRevisionProvider>
         </CookbookDocumentProvider>
       </IngredientMasterProvider>
@@ -52,7 +53,7 @@ describe("AppRoutes", () => {
     expect(await screen.findByRole("heading", { name: "ภาพรวม Cookbook" })).toBeVisible();
     expect(screen.getByRole("navigation", { name: "เมนูหลัก" })).toBeVisible();
     expect(screen.getByLabelText("1 สูตรทั้งหมด")).toBeVisible();
-    expect(screen.getByLabelText("1 สูตรรอข้อมูล")).toBeVisible();
+    expect(screen.getByLabelText("1 สูตรข้อมูลยังไม่ครบ")).toBeVisible();
   });
 
   test.each([
@@ -82,6 +83,60 @@ describe("AppRoutes", () => {
     );
   });
 
+  test("renders the Food Cost workflow from current product providers", async () => {
+    renderProductRoute("/food-cost");
+    expect(await screen.findByRole("heading", { name: "ต้นทุนสูตร" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "ต้นทุนสูตร" })).toHaveAttribute("href", "/food-cost");
+    expect(screen.getByRole("region", { name: "จัดการระบบ" })).toContainElement(
+      screen.getByRole("link", { name: "ต้นทุนสูตร" }),
+    );
+    expect(screen.getByRole("region", { name: "งานครัว" })).not.toContainElement(
+      screen.getByRole("link", { name: "ต้นทุนสูตร" }),
+    );
+  });
+
+  test("renders a Food Cost recipe deep link", async () => {
+    renderProductRoute("/food-cost/RCP-011");
+    expect(await screen.findByRole("region", { name: "รายละเอียดต้นทุน ข้าวเนื้อสับคั่วน้ำปลาไข่ข้น" })).toBeVisible();
+  });
+
+  test("renders the local Menu Production tracer from the management navigation", async () => {
+    renderProductRoute("/menus/local-evaluation-menu");
+    expect(await screen.findByRole("heading", { name: "ผลิตเมนูขาย" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "ผลิตเมนูขาย" })).toHaveAttribute(
+      "href",
+      "/menus/local-evaluation-menu",
+    );
+    expect(screen.getByText("พื้นที่ทดสอบ local เท่านั้น")).toBeVisible();
+  });
+
+  test("renders the local Pricing bridge from the management navigation", async () => {
+    renderProductRoute("/pricing/price-set-local-evaluation");
+    expect(await screen.findByRole("heading", { name: "ตั้งราคาขาย" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "ตั้งราคาขาย" })).toHaveAttribute(
+      "href",
+      "/pricing/price-set-local-evaluation",
+    );
+    expect(screen.getByText("ข้อมูลประเมิน local เท่านั้น")).toBeVisible();
+  });
+
+  test("renders the local Menu R&D and Pilot tracer from the management navigation", async () => {
+    renderProductRoute("/menu-development/menu-development-local-evaluation");
+    expect(await screen.findByRole("heading", { name: "พัฒนาเมนู" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "พัฒนาเมนู" })).toHaveAttribute(
+      "href",
+      "/menu-development/menu-development-local-evaluation",
+    );
+    expect(screen.getByText("Prototype · ข้อมูลจำลอง/เฉพาะเครื่อง")).toBeVisible();
+  });
+
+  test("renders the local Branch Commercial tracer from the management navigation", async () => {
+    renderProductRoute("/branches");
+    expect(await screen.findByRole("heading", { name: "สาขาและเมนู" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "สาขาและเมนู" })).toHaveAttribute("href", "/branches");
+    expect(screen.getByText("ข้อมูลประเมิน local เท่านั้น")).toBeVisible();
+  });
+
   test("keeps the operational Work page available", () => {
     render(
       <PrototypeProvider initialSnapshot={makeSnapshot({ recipes: [makeRecipe({ recipeId: 159, name: "ข้าวหน้าเนื้อยากินิกุ" })] })}>
@@ -97,7 +152,6 @@ describe("AppRoutes", () => {
   });
 
   test.each([
-    ["/branches", "สาขาและเมนู"],
     ["/knowledge", "Measurement Knowledge"],
     ["/settings", "ตั้งค่า Cookbook"],
   ])("renders the ERP module route %s without fake records", async (path, heading) => {
@@ -112,4 +166,72 @@ describe("AppRoutes", () => {
     expect(screen.getByText("ตรวจสอบที่อยู่แล้วลองอีกครั้ง")).toBeVisible();
     expect(document.body).not.toHaveTextContent(/ชั่วคราว|source.review|Prototype/i);
   });
+
+  test.each([
+    ["/recipes", "สูตรอาหาร"],
+    ["/recipes/RCP-011", "ข้าวเนื้อสับคั่วน้ำปลาไข่ข้น"],
+    ["/work/RCP-011?stage=all", "ข้าวเนื้อสับคั่วน้ำปลาไข่ข้น"],
+    ["/print", "ศูนย์การพิมพ์"],
+  ])("keeps the managed kitchen route %s available", async (path, heading) => {
+    renderProductRoute(path, resolveCookbookRuntime("managed-kitchen"));
+    expect(await screen.findByRole("heading", { name: heading })).toBeVisible();
+  });
+
+  test.each([
+    "/home",
+    "/recipes?mode=manage",
+    "/recipes/RCP-011/edit",
+    "/ingredients/new",
+    "/ingredients/replace",
+    "/food-cost",
+    "/pricing/price-set-local-evaluation",
+    "/menu-development/menu-development-local-evaluation",
+    "/menus/local-evaluation-menu",
+    "/menus/local-evaluation-menu/print",
+    "/branches",
+    "/knowledge",
+    "/settings",
+    "/source-review",
+  ])("redirects the managed kitchen route %s to the read-only recipe library", async (path) => {
+    renderProductRoute(path, resolveCookbookRuntime("managed-kitchen"));
+    expect(await screen.findByRole("heading", { name: "สูตรอาหาร" })).toBeVisible();
+    expect(screen.queryByRole("link", { name: "แก้ไขสูตร" })).not.toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent("จัดการสูตร");
+  });
+
+  test("hides the edit action from managed kitchen recipe detail", async () => {
+    renderProductRoute("/recipes/RCP-011", resolveCookbookRuntime("managed-kitchen"));
+    expect(await screen.findByRole("heading", { name: "ข้าวเนื้อสับคั่วน้ำปลาไข่ข้น" })).toBeVisible();
+    expect(screen.queryByRole("link", { name: "แก้ไขสูตร" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "เปิดใบงาน" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "พิมพ์" })).toBeVisible();
+  });
+
+  test.each([
+    "/recipes?mode=manage",
+    "/recipes/RCP-011/edit",
+    "/ingredients/replace",
+    "/food-cost",
+  ])("redirects fixture-demo write or managed-data route %s to the read-only recipe library", async (path) => {
+    renderProductRoute(path, resolveCookbookRuntime("fixture-demo"));
+    expect(await screen.findByRole("heading", { name: "สูตรอาหาร" })).toBeVisible();
+    expect(screen.queryByRole("link", { name: "แก้ไขสูตร" })).not.toBeInTheDocument();
+  });
+
+  test("keeps the fixture-demo home page free of write and managed-data calls to action", async () => {
+    renderProductRoute("/home", resolveCookbookRuntime("fixture-demo"));
+    expect(await screen.findByRole("heading", { name: "ภาพรวม Cookbook" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "เปิดสูตรอาหาร" })).toBeVisible();
+    expect(screen.queryByRole("link", { name: "จัดการสูตร" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "ต้นทุนสูตร" })).not.toBeInTheDocument();
+  });
+
+  test.each(["fixture-demo", "managed-owner"] as const)(
+    "fails closed for the Branch Commercial tracer in %s runtime",
+    async (runtimeName) => {
+      renderProductRoute("/branches", resolveCookbookRuntime(runtimeName));
+      expect(await screen.findByRole("heading", { name: "ยังไม่เชื่อมข้อมูลสาขาและช่องทาง" })).toBeVisible();
+      expect(screen.queryByRole("link", { name: "สาขาและเมนู" })).not.toBeInTheDocument();
+    },
+  );
 });

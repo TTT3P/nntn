@@ -6,10 +6,9 @@ import {
 } from "./recipeLibraryUrlState";
 
 describe("parseRecipeLibraryUrlState", () => {
-  test("uses the friendly read view when URL state is absent or invalid", () => {
+  test("uses read mode when URL state is absent or invalid", () => {
     expect(parseRecipeLibraryUrlState(new URLSearchParams())).toEqual({
       mode: "read",
-      view: "read",
       query: "",
       kind: "all",
       status: "all",
@@ -22,7 +21,6 @@ describe("parseRecipeLibraryUrlState", () => {
       ),
     ).toEqual({
       mode: "read",
-      view: "read",
       query: "",
       kind: "all",
       status: "all",
@@ -31,7 +29,7 @@ describe("parseRecipeLibraryUrlState", () => {
     });
   });
 
-  test("reads the documented compact view and filters", () => {
+  test("reads mode and filters while ignoring the retired view", () => {
     expect(
       parseRecipeLibraryUrlState(
         new URLSearchParams(
@@ -40,7 +38,6 @@ describe("parseRecipeLibraryUrlState", () => {
       ),
     ).toMatchObject({
       mode: "work",
-      view: "compact",
       query: "เนื้อ",
       kind: "sellable_menu",
       status: "ready",
@@ -71,7 +68,6 @@ describe("updateRecipeLibraryUrlState", () => {
 
     const next = updateRecipeLibraryUrlState(current, {
       status: "ready",
-      view: "read",
     });
 
     expect(next.toString()).toBe(
@@ -95,13 +91,12 @@ describe("updateRecipeLibraryUrlState", () => {
       status: "waiting",
       kind: "prepared_recipe",
       query: " stew ",
-      view: "compact",
       mode: "manage",
       collection: "unassigned",
     });
 
     expect(next.toString()).toBe(
-      "mode=manage&view=compact&q=stew&kind=prepared_recipe&status=waiting&stage=cook&collection=unassigned",
+      "mode=manage&q=stew&kind=prepared_recipe&status=waiting&stage=cook&collection=unassigned",
     );
   });
 });

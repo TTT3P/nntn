@@ -2,6 +2,19 @@ import type { RecipeIdentity } from "../sot/kitchenSotDocument";
 
 export type CookbookV6RecipeKind = "sellable_menu" | "prepared_recipe" | "sub_recipe";
 export type CookbookV6Stage = "prep" | "cook" | "service";
+export type CookbookV6RecordRole = "recipe_master" | "menu_config";
+export type CookbookV6ConfigKind = "size" | "portion" | "set" | "variant" | "costing_aggregate";
+export type CookbookV6VariantAxis = "meat" | "doneness";
+
+export interface CookbookV6PortionSpec {
+  amountText: string;
+  unitText: string;
+}
+
+export interface CookbookV6MenuComponent {
+  recipeId: string;
+  qty: number;
+}
 
 export interface CookbookV6IngredientLine {
   lineId: string;
@@ -27,6 +40,16 @@ export interface CookbookV6MethodStep {
   order: number;
 }
 
+export interface CookbookV6MethodTable {
+  tableId: string;
+  title: string;
+  stage: CookbookV6Stage;
+  afterStepId: string | null;
+  columns: string[];
+  rows: Array<{ rowId: string; cells: string[] }>;
+  notes: string[];
+}
+
 export interface CookbookV6WorkDocument {
   stage: CookbookV6Stage;
   scalable: boolean;
@@ -40,6 +63,7 @@ export interface CookbookV6BlockerEvidence {
   resolved: boolean;
   resolvedNote: string;
   resolvedAt: string;
+  resolutionKind?: "evidence_supplied" | "not_applicable";
 }
 
 export interface CookbookV6Recipe {
@@ -57,6 +81,13 @@ export interface CookbookV6Recipe {
   methodDecisionNote: string;
   ingredients: CookbookV6IngredientLine[];
   methodSteps: CookbookV6MethodStep[];
+  methodTables?: CookbookV6MethodTable[];
+  recordRole?: CookbookV6RecordRole;
+  configKind?: CookbookV6ConfigKind | null;
+  portionSpec?: CookbookV6PortionSpec | null;
+  variantAxis?: CookbookV6VariantAxis | null;
+  variantValue?: string;
+  components?: CookbookV6MenuComponent[];
   blockers: CookbookV6BlockerEvidence[];
   workDocuments: Partial<Record<CookbookV6Stage, CookbookV6WorkDocument>>;
   parentRecipeIds: string[];

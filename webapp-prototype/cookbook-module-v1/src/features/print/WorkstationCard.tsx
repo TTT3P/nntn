@@ -7,8 +7,10 @@ import type {
   WorkStage,
 } from "../../domain/cookbook/types";
 import type { MediaIndex, WorkstationPage } from "../../domain/print/printPlanner";
+import type { RecipeMissingField } from "../../domain/review/recipeCompleteness";
 import { KITCHEN_PHASE_LABELS } from "../../domain/work/workSheetLanguage";
 import { resolveSampleMediaUrl } from "../media/sampleMediaUrl";
+import { MethodTables } from "../recipe/MethodTables";
 
 const STAGE_LABELS: Record<WorkStage, string> = KITCHEN_PHASE_LABELS;
 
@@ -57,11 +59,13 @@ export function WorkstationCard({
   previewMode,
   readiness,
   componentLabelFor,
+  missingFields,
 }: {
   page: WorkstationPage;
   media: MediaIndex;
   previewMode: "draft" | "approved";
   readiness: "draft" | "ready";
+  missingFields: readonly RecipeMissingField[];
   componentLabelFor?: (componentRecipeId: RecipeIdentity) => string | null;
 }) {
   const stepsById = new Map(page.document.steps.map((step) => [step.stepId, step]));
@@ -87,7 +91,7 @@ export function WorkstationCard({
         </div>
         <div className="workstation-card__status">
           <p>{previewMode === "approved" ? "พร้อมพิมพ์" : "ตรวจทานก่อนพิมพ์"}</p>
-          <p>{readiness === "ready" ? "สถานะสูตร: พร้อมใช้" : "สถานะสูตร: ข้อมูลยังไม่ครบ"}</p>
+          <p>{readiness === "ready" ? "สถานะสูตร: ข้อมูลครบ" : "สถานะสูตร: ข้อมูลยังไม่ครบ"}</p>
           <p>
             {page.document.stage === "service"
               ? "ตัวคูณ 1 · ต่อหนึ่งเสิร์ฟ"
@@ -122,6 +126,7 @@ export function WorkstationCard({
             )}
           </section>
         )}
+        <MethodTables tables={page.document.methodTables} />
         {page.document.ingredients.length > 0 && (
           <table className="workstation-ingredients">
             <thead>
@@ -192,11 +197,20 @@ export function WorkstationCard({
             );
           })}
         </ol>
+        {readiness === "draft" && page.blocks.length === 0 && (
+          <section className="workstation-fillback" aria-label="พื้นที่ให้ครัวเติมข้อมูล">
+            <strong>ครัวเติมข้อมูลที่ขาด</strong>
+            <span>{missingFields.map(({ label }) => label).join(", ") || "ข้อมูลที่ต้องยืนยัน"}</span>
+            <div aria-hidden="true" />
+          </section>
+        )}
       </div>
 
       {(readiness === "draft" || hasMissingMedia || hasSampleMedia || hasReviewNeededMedia) && (
         <footer className="workstation-card__warnings" aria-label="คำเตือนชุดพิมพ์">
-          {readiness === "draft" && <p>ข้อมูลยังไม่ครบ — กรุณาตรวจรายการวัตถุดิบและวิธีทำ</p>}
+          {readiness === "draft" && (
+            <p>ข้อมูลยังไม่ครบ — ขาด: {missingFields.map(({ label }) => label).join(", ") || "ข้อมูลที่ต้องยืนยัน"}</p>
+          )}
           {readiness === "draft" && page.document.blockers.map((blocker, index) => (
             <p key={`${String(index)}:${blocker}`}>{blocker}</p>
           ))}

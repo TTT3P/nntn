@@ -6,6 +6,7 @@ interface ConfigUse {
     headers?: Record<string, string>;
   };
   launchOptions?: {
+    args?: string[];
     executablePath?: string;
   };
 }
@@ -47,5 +48,16 @@ describe.each([
       wsEndpoint: "ws://127.0.0.1:3999/session-token",
       headers: { "User-Agent": "caller-playwright-version" },
     });
+  });
+
+  test("uses the Playwright browser in single-process mode when the local cache is selected", async () => {
+    vi.stubEnv("PLAYWRIGHT_WS_ENDPOINT", "");
+    vi.stubEnv("PLAYWRIGHT_BROWSERS_PATH", "node_modules/.cache/ms-playwright");
+    vi.stubEnv("PLAYWRIGHT_SINGLE_PROCESS", "1");
+
+    const use = await loadUse(configPath);
+
+    expect(use.connectOptions).toBeUndefined();
+    expect(use.launchOptions).toEqual({ args: ["--single-process"] });
   });
 });

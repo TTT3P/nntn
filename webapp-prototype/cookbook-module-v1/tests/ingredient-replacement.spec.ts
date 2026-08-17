@@ -298,6 +298,14 @@ test("rejects a stale replacement transaction without a partial draft", async ({
 
   const beforeCompetingWrite = await loadRevisionLedger(page.request);
   expect(beforeCompetingWrite.revision).not.toBeNull();
+  const source = beforeCompetingWrite.ledger.records[0];
+  expect(source).toBeDefined();
+  if (source === undefined) throw new Error("Missing source revision for competing append");
+  const competingRecipeId = "RCP-COMPETING";
+  const competingSnapshot = structuredClone(source.snapshot);
+  competingSnapshot.recipeId = competingRecipeId;
+  competingSnapshot.code = competingRecipeId;
+  competingSnapshot.name = "สูตรทดสอบการเขียนพร้อมกัน";
   const competingWrite = await page.request.put(revisionEndpoint, {
     headers: {
       "Content-Type": "application/json",
@@ -308,6 +316,19 @@ test("rejects a stale replacement transaction without a partial draft", async ({
       ledger: {
         ...beforeCompetingWrite.ledger,
         generatedAt: "2026-08-12T00:00:01.000Z",
+        records: [
+          ...beforeCompetingWrite.ledger.records,
+          {
+            revisionId: `current:${"e".repeat(64)}:${encodeURIComponent(competingRecipeId)}`,
+            recipeId: competingRecipeId,
+            revisionNumber: 1,
+            status: "draft",
+            createdAt: "2026-08-12T00:00:01.000Z",
+            reason: "current-v6-baseline",
+            parentRevisionId: null,
+            snapshot: competingSnapshot,
+          },
+        ],
       },
     },
   });

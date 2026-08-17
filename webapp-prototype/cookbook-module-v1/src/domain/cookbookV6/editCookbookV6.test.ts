@@ -279,6 +279,128 @@ describe("applyCookbookV6Edits", () => {
     ])).toThrow("DUPLICATE_INGREDIENT_LINE");
   });
 
+  test("resolves one exact blocker while preserving the original evidence message", () => {
+    const original = makeDocument();
+    original.recipes[0]!.blockers = [{
+      code: "missing_method",
+      message: "ยังไม่มีวิธีทำไข่ข้นที่เจ้าของหรือครัวยืนยัน",
+      resolved: false,
+      resolvedNote: "",
+      resolvedAt: "",
+    }];
+
+    const edited = applyCookbookV6Edits(original, [{
+      type: "blocker-resolve",
+      recipeId: "RCP-026",
+      blockerCode: "missing_method",
+      resolvedNote: "เจ้าของยืนยันวิธีทำไข่ข้นครบแล้ว",
+      resolvedAt: "2026-08-17T00:00:00.000Z",
+      resolutionKind: "evidence_supplied" as const,
+    }]);
+
+    expect(edited.recipes[0]?.blockers).toEqual([{
+      code: "missing_method",
+      message: "ยังไม่มีวิธีทำไข่ข้นที่เจ้าของหรือครัวยืนยัน",
+      resolved: true,
+      resolvedNote: "เจ้าของยืนยันวิธีทำไข่ข้นครบแล้ว",
+      resolvedAt: "2026-08-17T00:00:00.000Z",
+      resolutionKind: "evidence_supplied",
+    }]);
+    expect(original.recipes[0]?.blockers[0]?.resolved).toBe(false);
+  });
+
+  test("rejects unknown, duplicate, or already-resolved blocker targets", () => {
+    const original = makeDocument();
+    original.recipes[0]!.blockers = [{
+      code: "missing_method",
+      message: "วิธีแรก",
+      resolved: false,
+      resolvedNote: "",
+      resolvedAt: "",
+    }, {
+      code: "missing_method",
+      message: "วิธีที่สอง",
+      resolved: false,
+      resolvedNote: "",
+      resolvedAt: "",
+    }];
+    const resolution = {
+      type: "blocker-resolve" as const,
+      recipeId: "RCP-026",
+      blockerCode: "missing_method",
+      resolvedNote: "ยืนยันแล้ว",
+      resolvedAt: "2026-08-17T00:00:00.000Z",
+      resolutionKind: "evidence_supplied" as const,
+    };
+
+    expect(() => applyCookbookV6Edits(original, [resolution])).toThrow("AMBIGUOUS_BLOCKER_CODE");
+    original.recipes[0]!.blockers.splice(1, 1);
+    original.recipes[0]!.blockers[0]!.resolved = true;
+    expect(() => applyCookbookV6Edits(original, [resolution])).toThrow("BLOCKER_ALREADY_RESOLVED");
+    expect(() => applyCookbookV6Edits(makeDocument(), [resolution])).toThrow("UNKNOWN_BLOCKER_CODE");
+
+    original.recipes[0]!.blockers[0]!.resolved = false;
+    expect(() => applyCookbookV6Edits(original, [{ ...resolution, resolvedNote: " " }]))
+      .toThrow("BLOCKER_RESOLUTION_NOTE_REQUIRED");
+    expect(() => applyCookbookV6Edits(original, [{ ...resolution, resolvedAt: "17/08/2026" }]))
+      .toThrow("BLOCKER_RESOLUTION_TIME_INVALID");
+  });
+
+  test("requires method evidence unless the missing method is explicitly not applicable", () => {
+    const original = makeDocument();
+    original.recipes[0]!.methodSteps = [];
+    original.recipes[0]!.workDocuments.cook!.stepIds = [];
+    original.recipes[0]!.blockers = [{
+      code: "missing_method",
+      message: "ยังไม่มีวิธีทำ",
+      resolved: false,
+      resolvedNote: "",
+      resolvedAt: "",
+    }];
+    const resolution = {
+      type: "blocker-resolve" as const,
+      recipeId: "RCP-026",
+      blockerCode: "missing_method",
+      resolvedNote: "เจ้าของยืนยันสถานะแล้ว",
+      resolvedAt: "2026-08-17T00:00:00.000Z",
+      resolutionKind: "evidence_supplied" as const,
+    };
+
+    expect(() => applyCookbookV6Edits(original, [resolution])).toThrow("BLOCKER_METHOD_EVIDENCE_REQUIRED");
+    expect(applyCookbookV6Edits(original, [{ ...resolution, resolutionKind: "not_applicable" }])
+      .recipes[0]?.blockers[0]?.resolutionKind).toBe("not_applicable");
+  });
+
+  test("narrows an unresolved blocker message without changing its status", () => {
+    const original = makeDocument();
+    original.recipes[0]!.blockers = [{
+      code: "missing_source",
+      message: "ยังขาดข้อมูลหลายรายการ",
+      resolved: false,
+      resolvedNote: "",
+      resolvedAt: "",
+    }];
+
+    const edited = applyCookbookV6Edits(original, [{
+      type: "blocker-message-update",
+      recipeId: "RCP-026",
+      blockerCode: "missing_source",
+      message: "ยังขาดเฉพาะน้ำหนักผลผลิต",
+    }]);
+
+    expect(edited.recipes[0]?.blockers[0]).toEqual({
+      code: "missing_source",
+      message: "ยังขาดเฉพาะน้ำหนักผลผลิต",
+      resolved: false,
+      resolvedNote: "",
+      resolvedAt: "",
+    });
+    expect(original.recipes[0]?.blockers[0]?.message).toBe("ยังขาดข้อมูลหลายรายการ");
+    expect(() => applyCookbookV6Edits(original, [{
+      type: "blocker-message-update", recipeId: "RCP-026", blockerCode: "missing_source", message: " ",
+    }])).toThrow("BLOCKER_MESSAGE_REQUIRED");
+  });
+
   test("selects one ingredient specification and snapshots its kitchen label", () => {
     const original = makeDocument();
     original.recipes[0]!.ingredients[0]!.ingredientId = 999;

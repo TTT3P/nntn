@@ -1,12 +1,12 @@
-import type { RecipeCatalogEntry } from "../catalog/recipeCatalog.ts";
+import type { RecipeCatalogEntry } from "../../domain/catalog/recipeCatalog.ts";
 import type {
   KitchenSotBlocker,
   KitchenSotDocument,
   KitchenSotItem,
   KitchenSotRecipe,
   RecipeIdentity,
-} from "../sot/kitchenSotDocument.ts";
-import { parseCookbookV6 } from "./parseCookbookV6.ts";
+} from "../../domain/sot/kitchenSotDocument.ts";
+import { parseCookbookV6 } from "../../domain/cookbookV6/parseCookbookV6.ts";
 import type {
   CookbookV6BlockerEvidence,
   CookbookV6Document,
@@ -16,7 +16,7 @@ import type {
   CookbookV6Stage,
   CookbookV6WorkDocument,
   V5RecipeCrosswalkEntry,
-} from "./types.ts";
+} from "../../domain/cookbookV6/types.ts";
 
 const V5_PATH = "Operations/CookBook/sot/v5-draft/kitchen-sot-first-set-v5-draft.json";
 const STAGES: CookbookV6Stage[] = ["prep", "cook", "service"];

@@ -1,6 +1,10 @@
 import { Link, useLocation, useParams } from "react-router-dom";
 import type { CookbookSnapshot, IngredientLine, RecipeIdentity, RecipeVersion, WorkStage } from "../../domain/cookbook/types";
 import { buildRecipeGraph, dependencyFirstOrder, UnknownRecipeError } from "../../domain/graph/recipeGraph";
+import {
+  evaluateRecipeCompleteness,
+  type RecipeCompleteness,
+} from "../../domain/review/recipeCompleteness";
 import { evaluateReadiness } from "../../domain/review/readiness";
 import { projectKitchenSotPrintSnapshot } from "../../domain/sot/kitchenSotPrintProjection";
 import { projectWorkDocuments, type ProjectedWorkDocument } from "../../domain/work/workDocuments";
@@ -10,6 +14,7 @@ import { StepMediaEditor } from "../media/StepMediaEditor";
 import { useOptionalCookbookDocument } from "../cookbook/CookbookDocumentProvider";
 import { decodeRecipeIdentity, encodeRecipeIdentity } from "../recipe/recipeRoute";
 import { deriveRecipeMediaCoverage } from "../recipe/recipeMediaCoverage";
+import { MethodTables } from "../recipe/MethodTables";
 import { useOptionalKitchenSotDraft } from "../review/KitchenSotDraftProvider";
 
 const STAGES: WorkStage[] = ["prep", "cook", "service"];
@@ -90,16 +95,35 @@ export function resolveWorkStageDraft(
   ).draft;
 }
 
+function resolveWorkStageCompleteness(
+  recipe: RecipeVersion,
+  snapshot: CookbookSnapshot,
+  rawDraftById: ReadonlyMap<RecipeIdentity, boolean> | null,
+): RecipeCompleteness {
+  const completeness = evaluateRecipeCompleteness(recipe);
+  if (!resolveWorkStageDraft(recipe, snapshot, rawDraftById)) {
+    return completeness;
+  }
+  if (completeness.missingFields.some(({ code }) => code === "review")) return completeness;
+  return {
+    complete: false,
+    missingFields: [
+      ...completeness.missingFields,
+      { code: "review", label: "ข้อมูลที่ต้องยืนยัน" },
+    ],
+  };
+}
+
 function WorkDocumentView({
   document,
   recipe,
   snapshot,
-  draft,
+  completeness,
 }: {
   document: ProjectedWorkDocument;
   recipe: RecipeVersion;
   snapshot: CookbookSnapshot;
-  draft: boolean;
+  completeness: RecipeCompleteness;
 }) {
   const media = deriveRecipeMediaCoverage(recipe, snapshot);
   const hasOperationalFacts =
@@ -110,7 +134,12 @@ function WorkDocumentView({
   return (
     <article aria-labelledby={`work-document-${document.recipeVersionId}-${document.stage}`}>
       <h4 id={`work-document-${document.recipeVersionId}-${document.stage}`}>{document.recipeName}</h4>
-      <p className={draft ? "work-status work-status--waiting" : "work-status work-status--ready"}>{draft ? "ข้อมูลยังไม่ครบ" : "พร้อมใช้"}</p>
+      <p className={completeness.complete ? "work-status work-status--ready" : "work-status work-status--waiting"}>
+        {completeness.complete ? "ข้อมูลครบ" : "ข้อมูลยังไม่ครบ"}
+      </p>
+      {!completeness.complete && (
+        <p>ขาด: {completeness.missingFields.map(({ label }) => label).join(", ")}</p>
+      )}
       {document.blockers.length > 0 && <ul aria-label={`ข้อมูลที่ยังต้องเติมของ ${document.recipeName}`}>{document.blockers.map((blocker) => <li key={blocker}>{blocker}</li>)}</ul>}
       <div aria-label={`สถานะรูปของ ${document.recipeName}`}>
         {media.missingMedia && <p>รูปขั้นตอนไม่ครบ</p>}
@@ -135,6 +164,7 @@ function WorkDocumentView({
           )}
         </section>
       )}
+      <MethodTables tables={document.methodTables} />
       {document.ingredients.length > 0 && (
         <table>
           <thead><tr><th>วัตถุดิบ</th><th>ปริมาณ</th></tr></thead>
@@ -261,7 +291,7 @@ export function WorkStagePage() {
                   document={document}
                   recipe={documentRecipe}
                   snapshot={snapshot}
-                  draft={resolveWorkStageDraft(documentRecipe, snapshot, rawDraftById)}
+                  completeness={resolveWorkStageCompleteness(documentRecipe, snapshot, rawDraftById)}
                 />
               );
             })}

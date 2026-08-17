@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { startTransition, useMemo, useOptimistic } from "react";
 import { useSearchParams } from "react-router-dom";
 import type {
   CookbookSnapshot,
@@ -6,6 +6,7 @@ import type {
   IngredientLine,
   MediaAsset,
   MediaCrop,
+  MethodTable,
   RecipeIdentity,
   RecipeVersion,
   StepMediaLink,
@@ -23,29 +24,35 @@ import {
   type PrintTemplate,
   type WorkstationPage,
 } from "../../domain/print/printPlanner";
-import { evaluateReadiness } from "../../domain/review/readiness";
+import {
+  evaluateRecipeCompleteness,
+  type RecipeCompleteness,
+} from "../../domain/review/recipeCompleteness";
 import { projectKitchenSotPrintSnapshot } from "../../domain/sot/kitchenSotPrintProjection";
 import { projectWorkDocuments } from "../../domain/work/workDocuments";
 import { KITCHEN_PHASE_LABELS } from "../../domain/work/workSheetLanguage";
 import { usePrototype } from "../../prototype/PrototypeProvider";
-import { deriveRecipeMediaCoverage } from "../recipe/recipeMediaCoverage";
-import { decodeRecipeIdentity } from "../recipe/recipeRoute";
 import { useOptionalKitchenSotDraft } from "../review/KitchenSotDraftProvider";
 import { CookbookBooklet } from "./CookbookBooklet";
 import { PrintCollectionPicker } from "./PrintCollectionPicker";
 import { buildPrintCollections, type PrintCollectionKey } from "./printCollections";
 import {
   projectPrintSet,
-  type PrintSetMode,
   type PrintSetProjection,
 } from "./printSetProjection";
 import { WorkstationCard } from "./WorkstationCard";
 import { useOptionalCookbookDocument } from "../cookbook/CookbookDocumentProvider";
+import {
+  parsePrintUrlState,
+  serializePrintUrlState,
+  type PrintOutputIntent,
+  type PrintPreviewMode,
+  type PrintUrlState,
+} from "./printUrlState";
 import "./print.css";
 
-type PreviewMode = "draft" | "approved";
-type OutputIntent = "master" | "station" | "booklet";
 type DependencyPolicy = "reference" | "include";
+const EMPTY_RECIPE_IDS: RecipeIdentity[] = [];
 
 class InvalidPrintUiSnapshotError extends Error {
   constructor() {
@@ -132,6 +139,22 @@ function captureWorkDocument(value: unknown): WorkDocument {
   };
 }
 
+function captureMethodTable(value: unknown): MethodTable {
+  const table = requireRecord(value);
+  return {
+    tableId: table.tableId as string,
+    title: table.title as string,
+    stage: table.stage as WorkStage,
+    afterStepId: table.afterStepId as string | null,
+    columns: requireArray(table.columns).map((column) => column as string),
+    rows: requireArray(table.rows).map((candidate) => {
+      const row = requireRecord(candidate);
+      return { rowId: row.rowId as string, cells: requireArray(row.cells).map((cell) => cell as string) };
+    }),
+    notes: requireArray(table.notes).map((note) => note as string),
+  };
+}
+
 function captureRecipe(value: unknown): RecipeVersion {
   const recipe = requireRecord(value);
   const recipeId = captureIdentity(recipe.recipeId);
@@ -161,6 +184,7 @@ function captureRecipe(value: unknown): RecipeVersion {
     yieldText: recipe.yieldText as string | null,
     blockers: requireArray(recipe.blockers).map((blocker) => blocker as string),
     operationalNotes: requireArray(recipe.operationalNotes).map((note) => note as string),
+    methodTables: recipe.methodTables === undefined ? [] : requireArray(recipe.methodTables).map(captureMethodTable),
     workDocuments,
   };
 }
@@ -221,13 +245,6 @@ function publicRecipeCode(recipeId: RecipeIdentity): string | null {
   return typeof recipeId === "string" && /^(?:RCP|SRCP)-/u.test(recipeId)
     ? recipeId
     : null;
-}
-
-function recipeIdsFromSearchParams(searchParams: URLSearchParams): RecipeIdentity[] {
-  return searchParams.getAll("recipe").flatMap((value) => {
-    const identity = decodeRecipeIdentity(value);
-    return identity === null ? [] : [identity];
-  });
 }
 
 function compareRecipes(left: RecipeVersion, right: RecipeVersion): number {
@@ -309,12 +326,14 @@ function PreviewPage({
   media,
   previewMode,
   readinessByRecipe,
+  completenessByRecipe,
   componentLabelFor,
 }: {
   page: PrintPage;
   media: MediaIndex;
-  previewMode: PreviewMode;
+  previewMode: PrintPreviewMode;
   readinessByRecipe: Map<string, "draft" | "ready">;
+  completenessByRecipe: ReadonlyMap<string, RecipeCompleteness>;
   componentLabelFor: (componentRecipeId: RecipeIdentity) => string | null;
 }) {
   if (page.kind === "station") {
@@ -329,6 +348,7 @@ function PreviewPage({
           media={media}
           previewMode={previewMode}
           readiness={readinessByRecipe.get(identityKey(page.document.recipeId)) ?? "draft"}
+          missingFields={completenessByRecipe.get(identityKey(page.document.recipeId))?.missingFields ?? []}
           componentLabelFor={componentLabelFor}
         />
       </section>
@@ -348,6 +368,7 @@ function PreviewPage({
             media={media}
             previewMode={previewMode}
             readiness={readinessByRecipe.get(identityKey(slot.document.recipeId)) ?? "draft"}
+            missingFields={completenessByRecipe.get(identityKey(slot.document.recipeId))?.missingFields ?? []}
             componentLabelFor={componentLabelFor}
           />
         </div>
@@ -357,36 +378,37 @@ function PreviewPage({
 }
 
 export function PrintCenterPage({
-  initialRecipeIds = [],
+  initialRecipeIds = EMPTY_RECIPE_IDS,
 }: {
   initialRecipeIds?: RecipeIdentity[];
 }) {
   const { snapshot: rawSnapshot } = usePrototype();
   const cookbookDocument = useOptionalCookbookDocument();
   const kitchenSotDraft = useOptionalKitchenSotDraft();
-  const [searchParams] = useSearchParams();
-  const [selectedKeys, setSelectedKeys] = useState<string[]>(() => [
-    ...new Set([
-      ...initialRecipeIds,
-      ...recipeIdsFromSearchParams(searchParams),
-    ].map(identityKey)),
-  ]);
-  const [printSetMode, setPrintSetMode] = useState<PrintSetMode>(() => ({
-    kind: "manual",
-    dependencyPolicy: "include",
-  }));
-  const [outputIntent, setOutputIntent] = useState<OutputIntent>("station");
-  const [stage, setStage] = useState<WorkStage | "all">("all");
-  const [template, setTemplate] = useState<PrintTemplate>("auto");
-  const [multiplierText, setMultiplierText] = useState("1");
-  const [previewMode, setPreviewMode] = useState<PreviewMode>("draft");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const searchParamText = searchParams.toString();
+  const parsedUrlState = useMemo(
+    () => parsePrintUrlState(new URLSearchParams(searchParamText), initialRecipeIds),
+    [initialRecipeIds, searchParamText],
+  );
+  const [selectedRecipeIds, setSelectedRecipeIds] = useOptimistic(
+    parsedUrlState.selectedRecipeIds,
+  );
+  const urlState = { ...parsedUrlState, selectedRecipeIds };
+  const { printSetMode, outputIntent, stage, template, multiplierText, previewMode } = urlState;
+  const selectedKeys = [...new Set(urlState.selectedRecipeIds.map(identityKey))];
+
+  function updateUrlState(next: PrintUrlState, replace = false): void {
+    startTransition(() => {
+      setSelectedRecipeIds(next.selectedRecipeIds);
+      setSearchParams(serializePrintUrlState(next), { replace });
+    });
+  }
 
   let snapshot: CookbookSnapshot;
-  let rawRecipeDraftById: ReadonlyMap<RecipeIdentity, boolean> | null = null;
   try {
     if (cookbookDocument !== null) {
       snapshot = capturePrintSnapshot(cookbookDocument.snapshot);
-      rawRecipeDraftById = cookbookDocument.recipeDraftById;
     } else if (kitchenSotDraft === null) {
       snapshot = capturePrintSnapshot(rawSnapshot);
     } else {
@@ -395,7 +417,6 @@ export function PrintCenterPage({
         rawSnapshot,
       );
       snapshot = capturePrintSnapshot(projected.snapshot);
-      rawRecipeDraftById = projected.recipeDraftById;
     }
   } catch (error) {
     const message = isDuplicateSnapshotError(error)
@@ -416,6 +437,15 @@ export function PrintCenterPage({
   }
 
   const availableRecipes = [...snapshot.recipes].sort(compareRecipes);
+  const completenessByRecipe = new Map(availableRecipes.map((recipe) => [
+    identityKey(recipe.recipeId),
+    evaluateRecipeCompleteness(recipe),
+  ]));
+  const completenessFor = (recipeId: RecipeIdentity): RecipeCompleteness =>
+    completenessByRecipe.get(identityKey(recipeId)) ?? {
+      complete: false,
+      missingFields: [{ code: "review", label: "ข้อมูลที่ต้องยืนยัน" }],
+    };
   const recipesByIdentity = new Map(
     availableRecipes.map((recipe) => [identityKey(recipe.recipeId), recipe]),
   );
@@ -456,16 +486,10 @@ export function PrintCenterPage({
       projection = projectPrintSet(snapshot.recipes, selectedIds, printSetMode);
       const includedRecipes = projection.fullRecipes;
       for (const recipe of includedRecipes) {
-        if (rawRecipeDraftById === null) {
-          const coverage = deriveRecipeMediaCoverage(recipe, snapshot).coverage;
-          const readiness = evaluateReadiness(recipe, coverage);
-          readinessByRecipe.set(identityKey(recipe.recipeId), readiness.draft ? "draft" : "ready");
-        } else {
-          readinessByRecipe.set(
-            identityKey(recipe.recipeId),
-            (rawRecipeDraftById.get(recipe.recipeId) ?? true) ? "draft" : "ready",
-          );
-        }
+        readinessByRecipe.set(
+          identityKey(recipe.recipeId),
+          completenessFor(recipe.recipeId).complete ? "ready" : "draft",
+        );
       }
       const printableRecipes = previewMode === "approved"
         ? includedRecipes.filter((recipe) => readinessByRecipe.get(identityKey(recipe.recipeId)) === "ready")
@@ -494,57 +518,65 @@ export function PrintCenterPage({
 
   function toggleRecipe(recipeId: RecipeIdentity, checked: boolean): void {
     const key = identityKey(recipeId);
-    setSelectedKeys((current) => checked
-      ? current.includes(key)
-        ? current
-        : [...current, key]
-      : current.filter((candidate) => candidate !== key));
+    const selected = checked
+      ? selectedKeys.includes(key)
+        ? urlState.selectedRecipeIds
+        : [...urlState.selectedRecipeIds, recipeId]
+      : urlState.selectedRecipeIds.filter((candidate) => identityKey(candidate) !== key);
+    updateUrlState({ ...urlState, selectedRecipeIds: selected });
   }
 
   function chooseCollection(collectionKey: PrintCollectionKey): void {
     const collection = collections.find(({ key }) => key === collectionKey);
-    setPrintSetMode({ kind: "collection", collectionKey });
-    setSelectedKeys(collection?.recipes.map(({ recipeId }) => identityKey(recipeId)) ?? []);
+    updateUrlState({
+      ...urlState,
+      printSetMode: { kind: "collection", collectionKey },
+      selectedRecipeIds: collection?.recipes.map(({ recipeId }) => recipeId) ?? [],
+    });
   }
 
   function chooseDaily(): void {
-    setPrintSetMode({ kind: "daily" });
-    setSelectedKeys([]);
+    updateUrlState({ ...urlState, printSetMode: { kind: "daily" }, selectedRecipeIds: [] });
   }
 
   function chooseManual(): void {
-    setPrintSetMode({ kind: "manual", dependencyPolicy: "reference" });
-    setSelectedKeys([]);
+    updateUrlState({ ...urlState, printSetMode: { kind: "manual", dependencyPolicy: "reference" }, selectedRecipeIds: [] });
   }
 
   function clearCollection(collectionKey: PrintCollectionKey): void {
     const collectionKeys = new Set(
       collections.find(({ key }) => key === collectionKey)?.recipes.map(({ recipeId }) => identityKey(recipeId)) ?? [],
     );
-    setSelectedKeys((current) => current.filter((key) => !collectionKeys.has(key)));
+    updateUrlState({
+      ...urlState,
+      selectedRecipeIds: urlState.selectedRecipeIds.filter((recipeId) => !collectionKeys.has(identityKey(recipeId))),
+    });
   }
 
   function selectAllCollection(collectionKey: PrintCollectionKey): void {
-    const collectionKeys = collections.find(({ key }) => key === collectionKey)
-      ?.recipes.map(({ recipeId }) => identityKey(recipeId)) ?? [];
-    setSelectedKeys((current) => [
-      ...current,
-      ...collectionKeys.filter((key) => !current.includes(key)),
-    ]);
+    const selected = new Set(selectedKeys);
+    const additions = collections.find(({ key }) => key === collectionKey)?.recipes
+      .filter(({ recipeId }) => !selected.has(identityKey(recipeId)))
+      .map(({ recipeId }) => recipeId) ?? [];
+    updateUrlState({ ...urlState, selectedRecipeIds: [...urlState.selectedRecipeIds, ...additions] });
   }
 
-  function chooseOutput(next: OutputIntent): void {
-    setOutputIntent(next);
+  function chooseOutput(next: PrintOutputIntent): void {
+    let nextMode = printSetMode;
     if (next === "booklet") {
       if (printSetMode.kind === "manual") {
-        setPrintSetMode({ kind: "manual", dependencyPolicy: "reference" });
+        nextMode = { kind: "manual", dependencyPolicy: "reference" };
       }
+      updateUrlState({ ...urlState, outputIntent: next, printSetMode: nextMode });
       return;
     }
-    if (printSetMode.kind === "manual") {
-      setPrintSetMode({ kind: "manual", dependencyPolicy: "include" });
-    }
-    setTemplate(next === "master" ? "two-up" : "station");
+    if (printSetMode.kind === "manual") nextMode = { kind: "manual", dependencyPolicy: "include" };
+    updateUrlState({
+      ...urlState,
+      outputIntent: next,
+      printSetMode: nextMode,
+      template: next === "master" ? "two-up" : "station",
+    });
   }
 
   const outputCount = outputIntent === "booklet" ? bookletRecipes.length : pages.length;
@@ -578,6 +610,7 @@ export function PrintCenterPage({
               onToggleRecipe={toggleRecipe}
               onSelectAll={selectAllCollection}
               onClearCollection={clearCollection}
+              completenessFor={completenessFor}
             />
 
             <fieldset className="print-intents">
@@ -596,7 +629,7 @@ export function PrintCenterPage({
             </fieldset>
 
             <section className="print-selected" aria-label="รายการที่เลือก" aria-live="polite">
-              <header><strong>เลือกแล้ว {selectedRecipes.length} สูตร</strong><button type="button" onClick={() => setSelectedKeys([])}>ล้างการเลือก</button></header>
+              <header><strong>เลือกแล้ว {selectedRecipes.length} สูตร</strong><button type="button" onClick={() => updateUrlState({ ...urlState, selectedRecipeIds: [] })}>ล้างการเลือก</button></header>
               {selectedRecipes.length === 0
                 ? <p>เลือกสูตรจากชุดด้านบน</p>
                 : <div>{selectedRecipes.map((recipe) => <span className="print-selected-chip" key={identityKey(recipe.recipeId)}>{recipe.name}</span>)}</div>}
@@ -608,7 +641,7 @@ export function PrintCenterPage({
                 aria-label="สูตรประกอบ"
                 value={dependencyPolicy}
                 disabled={printSetMode.kind !== "manual"}
-                onChange={(event) => setPrintSetMode({ kind: "manual", dependencyPolicy: event.target.value as DependencyPolicy })}
+                onChange={(event) => updateUrlState({ ...urlState, printSetMode: { kind: "manual", dependencyPolicy: event.target.value as DependencyPolicy } })}
               >
                 <option value="reference">ใช้คู่มือเตรียมกลาง</option>
                 <option value="include">แนบของที่ต้องเตรียมครั้งเดียว</option>
@@ -621,7 +654,10 @@ export function PrintCenterPage({
                 <div className="print-control-grid">
                   <label>
                     เลือกใบงานที่จะพิมพ์
-                    <select value={stage} onChange={(event) => setStage(event.target.value as WorkStage | "all")}>
+                    <select value={stage} onChange={(event) => {
+                      const nextStage = event.target.value as WorkStage | "all";
+                      updateUrlState({ ...urlState, stage: nextStage, multiplierText: nextStage === "service" ? "1" : multiplierText });
+                    }}>
                       <option value="all">ทุกใบงาน</option>
                       <option value="prep">{KITCHEN_PHASE_LABELS.prep}</option>
                       <option value="cook">{KITCHEN_PHASE_LABELS.cook}</option>
@@ -632,8 +668,7 @@ export function PrintCenterPage({
                     รูปแบบกระดาษ
                     <select value={template} onChange={(event) => {
                       const nextTemplate = event.target.value as PrintTemplate;
-                      setTemplate(nextTemplate);
-                      setOutputIntent(nextTemplate === "two-up" ? "master" : "station");
+                      updateUrlState({ ...urlState, template: nextTemplate, outputIntent: nextTemplate === "two-up" ? "master" : "station" });
                     }}>
                       <option value="auto">แนะนำอัตโนมัติ</option>
                       <option value="station">A5 ใบงาน</option>
@@ -652,15 +687,15 @@ export function PrintCenterPage({
                       aria-invalid={!multiplierValid}
                       aria-labelledby="print-multiplier-label"
                       aria-describedby={`print-multiplier-help${!multiplierValid ? " print-multiplier-error" : ""}`}
-                      onChange={(event) => setMultiplierText(event.target.value)}
+                      onChange={(event) => updateUrlState({ ...urlState, multiplierText: event.target.value }, true)}
                     />
                     <small id="print-multiplier-help">จำนวนรอบจะแสดงบนใบงานที่รองรับ ปริมาณข้อความเดิมไม่เปลี่ยนอัตโนมัติ</small>
                   </label>
                   <label>
                     แสดงสูตรสถานะ
-                    <select value={previewMode} onChange={(event) => setPreviewMode(event.target.value as PreviewMode)}>
+                    <select value={previewMode} onChange={(event) => updateUrlState({ ...urlState, previewMode: event.target.value as PrintPreviewMode })}>
                       <option value="draft">ทุกสถานะ (รวมรอข้อมูล)</option>
-                      <option value="approved">เฉพาะพร้อมใช้</option>
+                      <option value="approved">เฉพาะข้อมูลครบ</option>
                     </select>
                   </label>
                 </div>
@@ -670,9 +705,9 @@ export function PrintCenterPage({
             {outputIntent === "booklet" && (
               <label className="print-booklet-status">
                 แสดงสูตรสถานะ
-                <select value={previewMode} onChange={(event) => setPreviewMode(event.target.value as PreviewMode)}>
+                <select value={previewMode} onChange={(event) => updateUrlState({ ...urlState, previewMode: event.target.value as PrintPreviewMode })}>
                   <option value="draft">ทุกสถานะ (รวมรอข้อมูล)</option>
-                  <option value="approved">เฉพาะพร้อมใช้</option>
+                  <option value="approved">เฉพาะข้อมูลครบ</option>
                 </select>
               </label>
             )}
@@ -720,6 +755,7 @@ export function PrintCenterPage({
                 recipes={bookletRecipes}
                 allRecipes={availableRecipes}
                 readinessFor={(recipeId) => readinessByRecipe.get(identityKey(recipeId)) ?? "draft"}
+                completenessFor={completenessFor}
               />
             )}
 
@@ -732,6 +768,7 @@ export function PrintCenterPage({
                     media={media}
                     previewMode={previewMode}
                     readinessByRecipe={readinessByRecipe}
+                    completenessByRecipe={completenessByRecipe}
                     componentLabelFor={componentLabelFor}
                   />
                 ))}

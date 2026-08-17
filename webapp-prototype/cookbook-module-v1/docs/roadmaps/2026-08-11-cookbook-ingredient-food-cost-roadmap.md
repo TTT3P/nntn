@@ -30,11 +30,11 @@ These checkpoints are the rail. New ideas are recorded against a later checkpoin
 | CP1 — Culinary identity | Cookbook Ingredient, Specification, alias, reconciliation and Stock mapping ownership are explicit. | Complete in design; local recipe-selection slice implemented, no real publication | Recipes must not reference Stock identity directly. |
 | CP2 — Migration core | Immutable staging, decisions, publication, relinking, reports, exact export and CAS seam exist locally. | Complete locally; no real publication | Real data remains unchanged until reconciliation/persistence gates. |
 | CP3 — Stock Connector + Purchase Pack | Purchase label, net content, price, date and provenance cross the Stock boundary without ambiguous conversion. | **Complete 2026-08-12 — [Wayfinder #34](https://github.com/TTT3P/nntn/issues/34)** | Food Cost contract may not treat `qty_per_pack` or `cost_per_unit_v1` as approved truth. |
-| CP4 — Measurement + Food Cost contract | Costing-unit selection, conversion, yield, observation eligibility, staleness, recursion and rounding are executable examples. | **Active frontier** | No calculator until golden examples fail closed correctly. |
-| CP5 — Human workflow | TINE can reconcile ingredients, approve evidence and explain missing cost through a production-quality interface. | Blocked by CP4 | No hidden auto-approval or system terminology. |
-| CP6 — Managed persistence | Revision, restore, concurrency, auth and optional read-only refresh preserve approved evidence. | Blocked by CP5 | No production cutover without restore/rollback proof. |
+| CP4 — Measurement + Food Cost contract | Costing-unit selection, conversion, yield, observation eligibility, staleness, recursion and rounding are executable examples. | **Complete locally 2026-08-13 — [Wayfinder #26](https://github.com/TTT3P/nntn/issues/26)** | The pure engine stays transport-neutral and never blocks kitchen work. |
+| CP5 — Human workflow | TINE can reconcile ingredients, approve evidence and explain missing cost through a production-quality interface. | **Local read workflow + `tt3p` Chrome visual gate complete 2026-08-14** | No hidden auto-approval, guessed evidence or system terminology. Write/approval workflow remains downstream. |
+| CP6 — Managed persistence | Revision, restore, concurrency, auth and optional read-only refresh preserve approved evidence. | D14 current V6 + Ingredient Master + Recipe Revisions CAS/gateway, D13 rotating access and fail-closed managed-kitchen client are locally green; owner browser transport, concrete provider bindings, restore rehearsal and all cloud/deploy gates remain open | V4/V5 stay frozen baseline; no cutover without three-document restore/rollback proof and provider protection. |
 | CP7 — Migration and release | Real catalog migration, graph/export round-trip, browser/mobile/print and security gates pass. | Blocked by CP6 | Deployment remains a separate explicit authorization. |
-| CP8 — Sales Catalog + Menu Publishing | Evidenced recipe cost supports storefront/delivery pricing and A4 customer menu versions. | Protected downstream branch | Must consume Food Cost; must not fork Ingredient or Recipe identity. |
+| CP8 — Sales Catalog + Menu Publishing | Evidenced recipe cost supports configurable overhead/fees, recipe R&D, storefront/delivery pricing, pilot sales and customer menu versions. | Local Menu Version lifecycle/output/restore tracer is complete under [`2026-08-17-menu-production-tracer-bullet.md`](../superpowers/plans/2026-08-17-menu-production-tracer-bullet.md). The local [`Pricing Bridge tracer`](../superpowers/plans/2026-08-17-pricing-bridge-tracer-bullet.md) now covers exact minimum math, configurable commercial layers, rounding, owner approval and approved-price projection into Menu Version. Recipe R&D, pilot and production persistence/publication remain open and downstream of CP6/CP7. | Must consume Food Cost; must not fork Ingredient or Recipe identity; estimated and actual financial facts remain distinct; no local evaluation price may be treated as restaurant truth. |
 
 Approved design for CP3: [`2026-08-12-nntn-stock-connector-purchase-pack-design.md`](../superpowers/specs/2026-08-12-nntn-stock-connector-purchase-pack-design.md).
 
@@ -97,6 +97,8 @@ Risks: Brand-specific ingredients and multiple Stock SKUs may be collapsed incor
 Stop/Continue Gate: Food Cost implementation starts only after golden ingredient mappings and unit evidence pass review.
 
 CP3 refines this gate: the first Stock integration is a staged read-only Connector Source Record plus an approved Purchase Pack and Cost Observation. The legacy `category`, `qty_per_pack`, `yield_pct` and `cost_per_unit_v1` fields remain evidence until reviewed. Purchase-unit label, net-content quantity and net-content unit must be separate before calculation.
+
+CP4 closes the calculator contract locally with exact rational arithmetic, dated eligible observations, warning-only prices older than 30 elapsed days, explicit conversion/yield evidence, recursive component recipes, Known Cost Subtotal and line coverage. Missing evidence blocks only the affected cost line and complete-total claim; it never blocks Recipe, Work, SOP or Print. The approved contract is [`2026-08-13-food-cost-calculation-contract-design.md`](../superpowers/specs/2026-08-13-food-cost-calculation-contract-design.md), and the implementation checklist is [`2026-08-13-food-cost-calculation-engine.md`](../superpowers/plans/2026-08-13-food-cost-calculation-engine.md).
 
 ### V2 — Reproducible Food Cost
 
@@ -192,9 +194,15 @@ Stop/Continue Gate: Stock transaction integration is a separate roadmap and requ
 
 ## Recommended First Cut
 
-Complete CP3 as a written and executable contract, then define CP4 golden Food Cost examples. Do not begin the calculator while recipe lines remain name-only/unmapped or while purchase packs lack an explicit content dimension.
+CP5 now has a bounded local read workflow over the completed CP4 pure engine. `/food-cost` explains direct-line cost, missing evidence, stale-price warning, Known Cost Subtotal and line coverage without exposing system codes or changing Recipe/Work/Print readiness. Actual-App visual verification passed in the `tt3p` Chrome lane on 2026-08-14 at desktop and mobile widths; evidence writing/approval and managed persistence remain separate work.
 
-The recipe-selection slice retires the name-only identity risk for isolated V6 examples; it does not claim that real Cookbook lines have been reconciled or migrated. The next data milestone is owner reconciliation and an explicit migration report before any managed publication. The next infrastructure milestone is a production-safe Ingredient Master and Recipe Revision Store with backup, restore, concurrency and rollback proof. CP4 Food Cost remains evidence-first and consumes these identities without changing kitchen recipe bytes.
+The Food Cost list/detail workflow also assigns each Recipe Master the stable route `/food-cost/:recipeId`. URL selection is the single navigation source of truth, enabling direct links, refresh and browser history without creating a second cost state. The durable route contract is [`2026-08-13-food-cost-deep-link-design.md`](../superpowers/specs/2026-08-13-food-cost-deep-link-design.md).
+
+This tracer bullet is governed by the product-wide [`App-wide Routing & Deep-Link Contract`](../superpowers/specs/2026-08-13-app-wide-routing-deep-link-contract.md) and [GitHub issue #35](https://github.com/TTT3P/nntn/issues/35). Food Cost recipe/search/filter state, deterministic Print workspace state and the safe Ingredient Replacement pair are implemented locally; future Ingredient, Knowledge, Branch, Sales Item, Price Set and Menu Version routes ship with their entity slices rather than as empty placeholders.
+
+The recipe-selection slice retires the name-only identity risk for isolated V6 examples; it does not claim that real Cookbook lines have been reconciled or migrated. The next data milestone is owner reconciliation and an explicit migration report before any managed publication. The next infrastructure milestone is a production-safe Ingredient Master and Recipe Revision Store with backup, restore, concurrency and rollback proof. The CP4 engine remains evidence-first and consumes these identities without changing kitchen recipe bytes.
+
+Infrastructure checkpoint on 2026-08-13: the approved Phase-1 managed read/print plan now has a portable deterministic serializer, exact-byte document-store seam, `KitchenSotGateway`, thin V4/V5 HTTP handler and a filesystem adapter preserving the existing checksum/path/symlink/lock/atomic-write behavior. This is local preparation only. Managed Blob persistence, fixed runtime surfaces, auth/session configuration, backup/restore rehearsal and deployment remain behind their explicit authorization gates.
 
 ## Tooling
 
@@ -215,4 +223,4 @@ Avoid for now:
 
 ## Decisions Needed
 
-The active decisions and dependencies live in the [Wayfinder map](https://github.com/TTT3P/nntn/issues/22). CP3 is complete. CP4 Food Cost is the active frontier; CP5–CP8 remain protected downstream work.
+The active decisions and dependencies live in the [Wayfinder map](https://github.com/TTT3P/nntn/issues/22). CP3, the local CP4 engine, CP5 human workflow and local CP8 tracer bullets for Pricing, Menu R&D/Pilot and Menu Production are implemented and verified without production writes. CP6 Managed Persistence remains the protected release frontier: real providers, migration, auth, backup/restore, deployment and production cutover still require their explicit gates and TINE authorization.

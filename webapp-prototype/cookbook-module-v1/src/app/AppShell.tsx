@@ -1,15 +1,16 @@
 import { Link, useLocation } from "react-router-dom";
 import { useState, type ReactNode } from "react";
+import { resolveCookbookRuntime, type CookbookRuntime } from "../config/cookbookRuntime";
 import { useOptionalCookbookDocument } from "../features/cookbook/CookbookDocumentProvider";
 import "./product.css";
 
-type Section = "home" | "recipes" | "prepared" | "work" | "print" | "manage" | "replacement" | "branches" | "knowledge" | "settings";
+type Section = "home" | "recipes" | "prepared" | "work" | "print" | "manage" | "replacement" | "food-cost" | "development" | "pricing" | "menus" | "branches" | "knowledge" | "settings";
 
 type NavItem = {
   label: string;
   to: string;
   section: Section;
-  icon: "home" | "book" | "prep" | "work" | "print" | "edit" | "branch" | "measure" | "settings";
+  icon: "home" | "book" | "prep" | "work" | "print" | "edit" | "cost" | "branch" | "measure" | "settings";
 };
 
 const PRIMARY_ITEMS: NavItem[] = [
@@ -23,6 +24,10 @@ const PRIMARY_ITEMS: NavItem[] = [
 const MANAGEMENT_ITEMS: NavItem[] = [
   { label: "จัดการสูตร", to: "/recipes?mode=manage", section: "manage", icon: "edit" },
   { label: "เปลี่ยนวัตถุดิบในสูตร", to: "/ingredients/replace", section: "replacement", icon: "edit" },
+  { label: "ต้นทุนสูตร", to: "/food-cost", section: "food-cost", icon: "cost" },
+  { label: "พัฒนาเมนู", to: "/menu-development/menu-development-local-evaluation", section: "development", icon: "prep" },
+  { label: "ตั้งราคาขาย", to: "/pricing/price-set-local-evaluation", section: "pricing", icon: "cost" },
+  { label: "ผลิตเมนูขาย", to: "/menus/local-evaluation-menu", section: "menus", icon: "branch" },
   { label: "สาขาและเมนู", to: "/branches", section: "branches", icon: "branch" },
   { label: "Measurement Knowledge", to: "/knowledge", section: "knowledge", icon: "measure" },
   { label: "ตั้งค่า", to: "/settings", section: "settings", icon: "settings" },
@@ -36,6 +41,7 @@ function NavIcon({ name }: { name: NavItem["icon"] }) {
     work: <><path d="M8 4h8l1 3h3v13H4V7h3z" /><path d="M8 12h8M8 16h5" /></>,
     print: <><path d="M7 9V3h10v6M7 18H4V9h16v9h-3" /><path d="M7 14h10v7H7z" /></>,
     edit: <><path d="m4 20 4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z" /><path d="m14.5 7.5 3 3M4 20h6" /></>,
+    cost: <><circle cx="12" cy="12" r="8" /><path d="M9 9.5h4.5a2 2 0 0 1 0 4H10.5a2 2 0 0 0 0 4H15M12 6v3.5M12 17.5V20" /></>,
     branch: <><path d="M12 4v6M6 20v-4h12v4M6 16v-4h12v4" /><circle cx="12" cy="4" r="2" /><circle cx="6" cy="20" r="2" /><circle cx="18" cy="20" r="2" /></>,
     measure: <><path d="M4 7h16v10H4z" /><path d="M8 7v4M12 7v2M16 7v4" /></>,
     settings: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6 1.7 1.7 0 0 0 10 3V2.8h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z" /></>,
@@ -50,7 +56,11 @@ function currentSection(pathname: string, search: string): Section {
   if (pathname === "/branches") return "branches";
   if (pathname === "/knowledge") return "knowledge";
   if (pathname === "/settings") return "settings";
+  if (pathname.startsWith("/menus/")) return "menus";
+  if (pathname.startsWith("/menu-development/")) return "development";
+  if (pathname.startsWith("/pricing/")) return "pricing";
   if (pathname === "/ingredients/replace") return "replacement";
+  if (pathname === "/food-cost" || pathname.startsWith("/food-cost/")) return "food-cost";
   if (pathname === "/recipes" && params.get("mode") === "manage") return "manage";
   if (pathname.startsWith("/work/") || params.get("mode") === "work") return "work";
   if (pathname === "/recipes" && params.get("kind") === "prepared_recipe") return "prepared";
@@ -85,29 +95,47 @@ function NavigationGroup({ label, items, active, close }: { label: string; items
   return <section className="product-nav__group" aria-label={label}><p>{label}</p>{items.map((item) => <Link key={item.section} to={item.to} aria-current={active === item.section ? "page" : undefined} onClick={close}><NavIcon name={item.icon} /><span>{item.label}</span></Link>)}</section>;
 }
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({
+  children,
+  runtime = resolveCookbookRuntime("local-filesystem"),
+}: {
+  children: ReactNode;
+  runtime?: CookbookRuntime;
+}) {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const active = currentSection(location.pathname, location.search);
-  const activeLabel = [...PRIMARY_ITEMS, ...MANAGEMENT_ITEMS].find(({ section }) => section === active)?.label ?? "Cookbook";
+  const kitchenSurface = runtime.surface === "kitchen";
+  const localMenuDevelopmentAvailable = runtime.source === "local-filesystem";
+  const localBranchCommercialAvailable = runtime.source === "local-filesystem";
+  const primaryItems = kitchenSurface ? PRIMARY_ITEMS.filter(({ section }) => section !== "home") : PRIMARY_ITEMS;
+  const managementItems = MANAGEMENT_ITEMS.filter(({ section }) => (
+    (runtime.writable || (section !== "manage" && section !== "replacement")) &&
+    (runtime.source !== "fixture" || (section !== "food-cost" && section !== "pricing")) &&
+    (localMenuDevelopmentAvailable || section !== "development") &&
+    (localBranchCommercialAvailable || section !== "branches")
+  ));
+  const navigationItems = kitchenSurface ? primaryItems : [...primaryItems, ...managementItems];
+  const activeLabel = navigationItems.find(({ section }) => section === active)?.label ?? "Cookbook";
+  const homeTarget = kitchenSurface ? "/recipes" : "/home";
   const closeMenu = () => setMenuOpen(false);
 
   return (
     <div className={`product-shell${menuOpen ? " product-shell--menu-open" : ""}`}>
       <header className="product-mobile-header">
         <button type="button" className="product-menu-button" aria-expanded={menuOpen} aria-controls="product-sidebar" aria-label="เปิดเมนู" onClick={() => setMenuOpen((open) => !open)}><span aria-hidden="true">☰</span></button>
-        <Link className="product-mobile-brand" to="/home" aria-label="กลับไปภาพรวม Cookbook"><span aria-hidden="true">น</span><strong>{activeLabel}</strong></Link>
+        <Link className="product-mobile-brand" to={homeTarget} aria-label={kitchenSurface ? "กลับไปสูตรอาหาร" : "กลับไปภาพรวม Cookbook"}><span aria-hidden="true">น</span><strong>{activeLabel}</strong></Link>
       </header>
       <aside className="product-sidebar" id="product-sidebar" aria-label="แถบนำทาง Cookbook">
-        <Link className="product-brand" to="/home" aria-label="NNTN Cookbook" onClick={closeMenu}>
+        <Link className="product-brand" to={homeTarget} aria-label="NNTN Cookbook" onClick={closeMenu}>
           <span className="product-brand__mark" aria-hidden="true">น</span>
           <span><strong>NNTN</strong><small>Cookbook</small></span>
         </Link>
         <nav className="product-nav" aria-label="เมนูหลัก">
-          <NavigationGroup label="งานครัว" items={PRIMARY_ITEMS} active={active} close={closeMenu} />
-          <NavigationGroup label="จัดการระบบ" items={MANAGEMENT_ITEMS} active={active} close={closeMenu} />
+          <NavigationGroup label="งานครัว" items={primaryItems} active={active} close={closeMenu} />
+          {!kitchenSurface && <NavigationGroup label="จัดการระบบ" items={managementItems} active={active} close={closeMenu} />}
         </nav>
-        <CookbookExportButton />
+        {!kitchenSurface && runtime.source !== "fixture" && <CookbookExportButton />}
       </aside>
       {menuOpen && <button type="button" className="product-sidebar-backdrop" aria-label="ปิดเมนู" onClick={closeMenu} />}
       <main className="product-main" id="main-content">{children}</main>

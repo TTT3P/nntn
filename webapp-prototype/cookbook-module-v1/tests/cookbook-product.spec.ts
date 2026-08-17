@@ -72,7 +72,13 @@ test("uses the complete Cookbook flow on desktop and iPhone 15 Pro Max width", a
   await page.getByRole("link", { name: "แก้ไขสูตร" }).click();
   await expect(page.getByRole("heading", { name: "แก้ไขสูตร" })).toBeVisible();
   await page.getByRole("button", { name: "เพิ่มวัตถุดิบ" }).click();
-  await page.getByLabel("ชื่อวัตถุดิบ รายการ 1").fill("น้ำมันรำข้าว");
+  const ingredientRow = page.getByRole("group", { name: "แถววัตถุดิบ รายการ 1" });
+  const ingredientPicker = ingredientRow.getByRole("combobox", {
+    name: "วัตถุดิบ รายการ 1",
+    exact: true,
+  });
+  await ingredientPicker.fill("ซอสหอย");
+  await ingredientRow.getByRole("option", { name: /ซอสหอยนางรม แม่ครัว/u }).click();
   await page.getByLabel("ปริมาณ รายการ 1").fill("2");
   await page.getByLabel("หน่วย รายการ 1").selectOption("ช้อนโต๊ะ");
   await page.getByRole("button", { name: "เพิ่มขั้นตอน" }).click();

@@ -1,13 +1,13 @@
 import { Link, useParams } from "react-router-dom";
-import type { CookbookSnapshot, RecipeIdentity, RecipeVersion } from "../../domain/cookbook/types";
+import type { RecipeIdentity, RecipeVersion } from "../../domain/cookbook/types";
 import { buildRecipeGraph, dependencyFirstOrder, type GraphNode, type RecipeGraph } from "../../domain/graph/recipeGraph";
-import { evaluateReadiness } from "../../domain/review/readiness";
+import { evaluateRecipeCompleteness } from "../../domain/review/recipeCompleteness";
 import { projectKitchenSotPrintSnapshot } from "../../domain/sot/kitchenSotPrintProjection";
 import { usePrototype } from "../../prototype/PrototypeProvider";
 import { useOptionalCookbookDocument } from "../cookbook/CookbookDocumentProvider";
 import { useOptionalKitchenSotDraft } from "../review/KitchenSotDraftProvider";
-import { deriveRecipeMediaCoverage } from "./recipeMediaCoverage";
 import { decodeRecipeIdentity, encodeRecipeIdentity } from "./recipeRoute";
+import { MethodTables } from "./MethodTables";
 
 function sameIdentity(left: RecipeIdentity, right: RecipeIdentity): boolean {
   return typeof left === typeof right && left === right;
@@ -21,11 +21,6 @@ function typeLabel(recipe: RecipeVersion): string {
 
 function visibleCode(recipe: RecipeVersion): string | null {
   return typeof recipe.recipeId === "string" && /^(?:RCP|SRCP)-/u.test(recipe.recipeId) ? recipe.recipeId : null;
-}
-
-function recipeDraft(recipe: RecipeVersion, snapshot: CookbookSnapshot, draftById: ReadonlyMap<RecipeIdentity, boolean> | null): boolean {
-  const readiness = evaluateReadiness(recipe, deriveRecipeMediaCoverage(recipe, snapshot).coverage);
-  return draftById === null ? readiness.draft : (draftById.get(recipe.recipeId) ?? true);
 }
 
 function uniqueSteps(recipe: RecipeVersion) {
@@ -53,21 +48,18 @@ function BlankSection({ title }: { title: string }) {
   return <div className="blank-content"><strong>{title}</strong><span>ทีมครัวเติมภายหลัง</span></div>;
 }
 
-export function RecipeDetailPage() {
+export function RecipeDetailPage({ writable = true }: { writable?: boolean }) {
   const { recipeId: routeSegment } = useParams();
   const { snapshot: sessionSnapshot } = usePrototype();
   const cookbookDocument = useOptionalCookbookDocument();
   const kitchenSotDraft = useOptionalKitchenSotDraft();
   let snapshot = sessionSnapshot;
-  let draftById: ReadonlyMap<RecipeIdentity, boolean> | null = null;
   try {
     if (cookbookDocument !== null) {
       snapshot = cookbookDocument.snapshot;
-      draftById = cookbookDocument.recipeDraftById;
     } else if (kitchenSotDraft !== null) {
       const projection = projectKitchenSotPrintSnapshot(kitchenSotDraft.document, sessionSnapshot);
       snapshot = projection.snapshot;
-      draftById = projection.recipeDraftById;
     }
   } catch {
     return <section role="alert"><h1>เปิดสูตรอาหารไม่ได้</h1><p>กรุณาลองใหม่อีกครั้ง</p></section>;
@@ -90,7 +82,7 @@ export function RecipeDetailPage() {
   }
 
   const encodedId = encodeRecipeIdentity(recipe.recipeId);
-  const draft = recipeDraft(recipe, snapshot, draftById);
+  const completeness = evaluateRecipeCompleteness(recipe);
   const steps = uniqueSteps(recipe);
   const code = visibleCode(recipe);
 
@@ -102,10 +94,15 @@ export function RecipeDetailPage() {
         <h1 id="recipe-detail-title">{recipe.name}</h1>
         <div className="recipe-card__meta">
           <span className="type-pill">{typeLabel(recipe)}</span>
-          <span className={`status-pill ${draft ? "status-pill--waiting" : "status-pill--ready"}`}>{draft ? "รอข้อมูล" : "พร้อมใช้"}</span>
+          <span className={`status-pill ${completeness.complete ? "status-pill--ready" : "status-pill--waiting"}`}>
+            {completeness.complete ? "ข้อมูลครบ" : "ยังไม่ครบ"}
+          </span>
         </div>
+        {!completeness.complete && (
+          <p className="recipe-detail__missing">ขาด: {completeness.missingFields.map(({ label }) => label).join(", ")}</p>
+        )}
         <nav className="recipe-detail__actions" aria-label="จัดการสูตร">
-          <Link className="button-link button-link--primary" to={`/recipes/${encodedId}/edit`}>แก้ไขสูตร</Link>
+          {writable && <Link className="button-link button-link--primary" to={`/recipes/${encodedId}/edit`}>แก้ไขสูตร</Link>}
           <Link className="button-link" to={`/work/${encodedId}?stage=all`}>เปิดใบงาน</Link>
           <Link className="button-link" to={`/print?recipe=${encodeURIComponent(encodedId)}`}>พิมพ์</Link>
         </nav>
@@ -138,6 +135,7 @@ export function RecipeDetailPage() {
         {steps.length === 0 ? <BlankSection title="ยังไม่มีวิธีทำ" /> : (
           <ol className="method-list">{steps.map((step) => <li key={step.stepId}>{step.instruction}</li>)}</ol>
         )}
+        <MethodTables tables={recipe.methodTables} />
       </section>
 
       {(recipe.operationalNotes.length > 0 || recipe.methodDecisionNote !== null) && (

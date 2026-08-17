@@ -1,6 +1,6 @@
 # NNTN Cookbook — Design
 
-วันที่ปรับล่าสุด: 2026-08-10
+วันที่ปรับล่าสุด: 2026-08-17
 สถานะ: Active — production-use direction approved by TINE
 
 ## Source of truth
@@ -8,6 +8,8 @@
 - Primary product surfaces: ERP Role Center, Recipe Library, Recipe Detail, Recipe Editor, Work documents, Print Center, Branch & Menu, Measurement Knowledge and Settings
 - Active implementation specification: `docs/superpowers/specs/2026-08-10-production-cookbook-85-recipe-editor-design.md`
 - Product Design v2 specification: `docs/superpowers/specs/2026-08-10-cookbook-erp-product-design-v2.md`
+- Food Cost calculation contract: `docs/superpowers/specs/2026-08-13-food-cost-calculation-contract-design.md`
+- Sales catalog, pricing, Menu R&D and publishing contract: `docs/superpowers/specs/2026-08-16-sales-catalog-pricing-menu-rd-design.md`
 - Visual references: `webapp-prototype/preview-branch-menu.png`, `webapp-prototype/preview-desktop.png`, `webapp-prototype/preview-food-cost-knowledge.png`, `webapp-prototype/preview-print-center.png`, `webapp-prototype/preview-kitchen-sot-desktop.png` and `webapp-prototype/preview-kitchen-sot-mobile.png`
 - Data evidence: V5 current document plus the 85-recipe original-source index; their identity union is 87 because V5 adds two cooked-rice prepared recipes
 - Older source-review and operator-worksheet sections below are retained only as historical constraints for source fidelity; they do not define the default product workflow
@@ -33,7 +35,9 @@ NNTN Cookbook
 ├── หน้าดูและแก้ไขสูตร
 ├── ใบงานตามจุดครัว
 ├── รูปประกอบขั้นตอน
-└── ศูนย์พิมพ์
+├── ต้นทุนสูตรแบบอิงหลักฐาน
+├── ศูนย์พิมพ์
+└── ผลิต Menu Version จากราคาขายจริงที่อนุมัติแล้ว
 
 Managed document gateway — deployment phase
 └── V6 current document and guarded writes
@@ -58,7 +62,11 @@ Managed document gateway — deployment phase
 
 - ไม่ rewrite หรือ refactor frontend NNTN ที่ใช้งานอยู่
 - ไม่ทำ stock, purchasing, production dispense, sales, POS หรือ delivery routing
-- ไม่ทำ Food Cost engine ตัวจริง แม้จะรักษาจุดเชื่อมกับ normalized costing data
+- ไม่ทำบัญชีต้นทุน การลงบัญชี หรือการดึงราคาซื้อจาก production ใน Cookbook
+- ยังไม่ประกาศราคาขายจริงออก production; CP8 local tracer ทำ lifecycle, customer-safe projection, output manifest และ validated local restore จากราคาที่ระบุว่าอนุมัติแล้ว โดยข้อมูลทดสอบต้องติดป้ายชัดและห้ามใช้เป็นราคาจริง
+- Pricing bridge แยก Recipe Cost, fixed/percentage commercial adjustments,
+  calculated minimum, rounding proposal, manual override และ owner-approved price
+  เป็นคนละ fact; มีเพียง approved-price projection เท่านั้นที่สร้าง Menu Draft ได้
 - ไม่ทำ Supabase production migration, bucket หรือ RLS ใน prototype phase
 - ไม่ทำ Google Sheet เป็น operational source of truth
 - ไม่ทำ multi-tenant, subscription, billing หรือ marketplace
@@ -253,6 +261,135 @@ Cookbook เปิดที่ `ภาพรวม` ซึ่งเป็นศ�
 ### Recipe Detail and Graph
 
 แสดงเมนูหลัก สูตรประกอบ และวัตถุดิบเป็นต้นไม้ ผู้ใช้เปิดลงไปดูซอส น้ำซุป หรือของเตรียมได้โดยไม่หลงว่าเป็น ingredient ธรรมดา
+
+### Menu R&D and Pilot — active local tracer workflow
+
+พื้นที่ `พัฒนาเมนู` ใช้สำหรับเจ้าของร้านหรือผู้พัฒนาสูตรที่ต้องทดลองสูตรหลายรอบก่อนส่งเข้าระบบสูตรจริง ผู้ใช้หลักต้องตอบคำถามสามข้อได้จากหน้าเดียว: กำลังทดลองอะไร, รอบล่าสุดเรียนรู้อะไร และขั้นถัดไปที่มนุษย์ต้องตัดสินใจคืออะไร
+
+#### Product boundary
+
+- Menu Development Project และ Experiment Revision เป็นพื้นที่ทดลองแยกจาก Recipe Revision ที่ครัวใช้งานจริง;
+- การยอมรับผลทดลองสร้างเพียงคำขอส่งต่อไปสร้าง approved Recipe Revision ตามกระบวนการปกติ ห้ามเขียนทับสูตรต้นทางโดยตรง;
+- experiment ที่เป็น draft, tasting, paused, cancelled หรือ rejected ห้ามปรากฏใน Recipe Library ฝั่งครัว, ใบงาน หรือศูนย์พิมพ์;
+- AI อาจสรุป feedback, ชี้ความเห็นที่ขัดกัน หรือร่าง next experiment ได้ แต่ผู้ใช้มนุษย์ต้องเป็นผู้ใช้ผลสรุปและตัดสิน transition;
+- Pilot KPI เป็นข้อมูลช่วยตัดสินใจ ไม่ใช่ trigger เผยแพร่อัตโนมัติ เจ้าของร้านต้องเลือก `เผยแพร่`, `ทดลองต่อ`, `พัก` หรือ `ยกเลิก` เอง;
+- local tracer ใช้ข้อมูลประเมินที่ติดป้าย `Prototype · ข้อมูลจำลอง/เฉพาะเครื่อง` เท่านั้น ไม่มี database, managed-provider, production recipe หรือ channel write.
+
+#### Information architecture and primary actions
+
+- route หลักคือ `/menu-development/:projectId`; reload, Back, Forward และ bookmark ต้องกลับมาที่ project เดิม;
+- header แสดงชื่อ project, state ปัจจุบัน, สูตรตั้งต้น และ revision ที่กำลังเลือก โดย state ใช้ทั้งข้อความและรูปทรง ไม่พึ่งสีอย่างเดียว;
+- desktop 1440px ใช้ project summary ด้านบน ตามด้วย revision selector และพื้นที่เปรียบเทียบสองคอลัมน์: `สิ่งที่เปลี่ยน/สมมติฐาน` กับ `ผลชิม/การตัดสินใจ`; ไม่ใช้ metric-card grid ซ้ำ ๆ;
+- mobile 393px เรียงข้อมูลเป็นคอลัมน์เดียว โดยรักษา state, hypothesis, overall liking และ next action ไว้ก่อนข้อมูลรอง ห้ามบังคับเลื่อนแนวนอน;
+- primary action มีเพียงหนึ่งรายการตาม state เช่น `ส่งรอบทดลองไปชิม`, `บันทึกผลชิม`, `อนุมัติสูตร`, `เริ่ม Pilot` หรือ `บันทึกผลตัดสิน Pilot`; action รอง เช่นพักหรือยกเลิกมีน้ำหนักภาพต่ำกว่า;
+- revision history แสดงผู้บันทึกและเวลาแบบตรวจสอบได้ ไม่ซ่อนความเปลี่ยนแปลงไว้ในข้อความสรุปรวม.
+
+#### Experiment and tasting facts
+
+- Experiment Revision ต้องเก็บ starting recipe reference, ingredient diff, method diff, สมมติฐานหนึ่งบรรทัด, batch facts, ผู้บันทึก/เวลา, รูป, cost observation, observation, problem และ next action เป็นคนละ fact;
+- ค่าว่างยังคงเป็นค่าว่างและแสดง blocker ที่ตั้งชื่อได้ ห้ามแปลงเป็นศูนย์หรือแต่งข้อมูลให้ดูครบ;
+- tasting ballot ขั้นต่ำประกอบด้วย overall liking 1–10, สถานะ `พร้อม`, `ทดลองต่อ` หรือ `พัก`, สิ่งที่ได้ผล และสิ่งที่ควรเปลี่ยน;
+- attribute score 1–5, purchase intent และ blind sample code เป็นข้อมูลเสริม ไม่บังคับถ้าไม่ได้ใช้ในการทดลองนั้น;
+- กลุ่มผู้ชิม `เจ้าของ`, `ครัว` และ `ลูกค้าทดลอง` ต้องแสดงแยกกัน ระบบอาจแสดงค่าเฉลี่ยต่อกลุ่ม แต่ห้ามรวมเป็นคะแนนเดียวจนซ่อนความเห็นต่าง;
+- ตารางคะแนนจัดตัวเลขชิดแนวเดียวและใช้ tabular figures; บนมือถือแสดง group, overall liking และ ready state ก่อน attribute รอง.
+
+#### Pilot readiness and decision surface
+
+- การเริ่ม Pilot fail-closed จนมี approved recipe reference, bounded Food Cost, approved Sales Item/price, SOP, safety/allergen/storage review, customer content และ owner approval ตามที่เกี่ยวข้อง;
+- blocker แสดงเป็นรายการ `ขาดอะไร` และ `ต้องทำที่ไหน` โดยไม่เปิดเผยชื่อ schema หรือ adapter;
+- pilot setup เก็บสาขา, channel, ช่วงวันที่ และ success measures แบบ explicit; ไม่มีค่าเริ่มต้นสมมติว่าพร้อม;
+- review แสดงยอดขาย, feedback, cost/fee observation และ operating problems แยกหมวด เจ้าของเห็นหลักฐานก่อน action;
+- `ส่งต่อผลิตเมนู` ต้องเป็น owner-only checkpoint ส่วน `ทดลองต่อ`, `พัก` และ `ยกเลิก` ต้องบันทึก actor และ timestamp;
+- การตัดสินใจผ่าน Pilot เปลี่ยนสถานะเป็น `พร้อมส่งต่อผลิตเมนู` และสร้างคำขอ Menu Version เท่านั้น ห้ามเรียกว่าเผยแพร่แล้วจนกว่า Menu Production lifecycle จะ publish สำเร็จ.
+
+#### States, accessibility and verification
+
+- loading รักษาโครงหน้าและบอกว่ากำลังเปิด project ใด; empty state อธิบายวิธีเริ่ม experiment แรก; error บอกสิ่งที่เกิด สาเหตุที่คนเข้าใจ และวิธีลองใหม่;
+- disabled action ต้องมี blocker ที่มองเห็นได้ใกล้ action; success ใช้ `role=status` และไม่บัง revision ที่กำลังอ่าน;
+- form control หลักสูงอย่างน้อย 48px, touch target อย่างน้อย 44px, label/helper/error อยู่ติดกับ field ของตน และ focus-visible ชัดเจน;
+- revision selector ที่มีรายการสั้นใช้ control ที่เห็นตัวเลือก ส่วนรายการยาวใช้ select/list; keyboard ต้องผ่านหัวข้อ, revision, ballot และ action ตามลำดับงาน;
+- ก่อนรับ UI ต้องตรวจ desktop 1440×900 และ mobile 393×844 ด้วยข้อความไทยยาว, ไม่มีข้อมูล, blocker หลายรายการ และ feedback ต่างกลุ่ม โดยไม่มี horizontal overflow;
+- visual acceptance ต้องผ่าน first-glance, empty-state, mobile readability, color-independence และ navigation-learnability tests; browser evidence อาจรอ lane ภายนอกได้แต่ต้องระบุ gap ตรง ๆ ห้ามอ้างว่าผ่านจาก unit test.
+
+### Branch Commercial Configuration — active local tracer workflow
+
+หน้า `สาขาและเมนู` เป็นชั้นหลัง Sales Item กลาง ไม่ใช่ที่สร้างสูตรของสาขา
+ผู้ใช้เลือก Sales Item ID ให้แต่ละสาขา แล้วกำหนด commercial configuration แยก
+ตามคู่ `สาขา × ช่องทาง` โดยไม่แก้ Recipe Master, Recipe Revision หรือ Recipe Cost.
+
+- assignment เก็บ Sales Item ID เท่านั้น รายการซ้ำและชุดว่าง fail-closed;
+- ช่องทางต้องมีทั้ง branch identity และ channel identity ห้ามใช้ชื่อ platform
+  ลอย ๆ เป็นตัวตน;
+- overhead รองรับบาทต่อรายการ, เปอร์เซ็นต์ยอดขาย และ pool รายเดือนหารด้วย
+  forecast volume ที่ระบุชัด; pool/driver เดิมต้องยังตรวจสอบย้อนหลังได้;
+- monthly-pool projection ใช้ exact fraction เข้าสูตรราคา ไม่ปัดทิ้งเงียบ ๆ;
+- automation สร้างหรือแก้ draft ได้แต่อนุมัติไม่ได้; approved configuration
+  แก้ในที่เดิมไม่ได้;
+- หน้า local แสดงข้อมูลตัวอย่างพร้อมป้ายชัด และ runtime อื่นซ่อน navigation พร้อม
+  route unavailable เพื่อไม่สร้าง dead-end หรืออ้างว่าต่อข้อมูลสาขาจริงแล้ว;
+- desktop ใช้ branch cards สองคอลัมน์เมื่อพื้นที่พอ และ mobile เรียงหนึ่งคอลัมน์;
+  controls สูงอย่างน้อย 44px, label อยู่กับ field, error/status มองเห็นได้.
+
+### Customer Menu Layout Template — active local print tracer workflow
+
+หน้าพิมพ์เมนูลูกค้าใช้ `MenuLayoutTemplate` แยกจาก frozen Menu Version.
+เปลี่ยนขนาดกระดาษ แนว คอลัมน์ จำนวนชุด หรือ density ได้โดยชื่อ คำอธิบาย ลำดับ
+และราคาที่อนุมัติแล้วต้อง byte-equivalent กับ snapshot เดิม.
+
+- รองรับ A4/A3, portrait/landscape, จำนวนคอลัมน์ที่ bounded ตามพื้นที่ และ
+  หนึ่ง/สอง panel ต่อแผ่น; query string เก็บทุก fact เพื่อ refresh/bookmark ได้;
+- unsupported combination และ deep link ที่ระบุไม่ครบ fail-closed;
+- menu item ใช้ `break-inside: avoid`; ระบบไม่ตัดหรือย่อขนาดอักษรเงียบ ๆ;
+- density ใช้ token `comfortable` หรือ `compact` เท่านั้น ไม่รับ arbitrary CSS;
+- preview ต้องพอดีกับ viewport โดยไม่บังคับเลื่อนแนวนอน ส่วน hidden measurement
+  ใช้ขนาด mm จริงเพื่อตรวจ overflow ก่อนเปิดปุ่มพิมพ์;
+- bundle `NNTN Noto Sans Thai` และรอ `document.fonts.ready` ก่อนวัด เพื่อให้
+  metric ไทยคงที่ข้าม macOS, Windows และ CI;
+- UI controls, status และปุ่มย้อนกลับไม่พิมพ์ออกกระดาษ; `@page size` เป็นผู้กำหนด
+  ขนาดและแนวจริงของ output;
+- unit test พิสูจน์ identity/content isolation เท่านั้น การรับงานต้องมี browser/PDF
+  matrix สำหรับข้อความไทยยาวและเมนู 10 รายการก่อนประกาศว่า template ผ่านจริง.
+
+### Manual Menu Rollout — active local tracer workflow
+
+หลัง Menu Version อยู่สถานะ `เผยแพร่แล้ว` เจ้าของหรือผู้ปฏิบัติงานต้องเห็นงาน
+manual แยกตามคู่ `สาขา × ช่องทาง` และยืนยันได้ว่ารายการภายนอกถูกจัดการแล้ว
+โดยไม่ทำให้ระบบอ้างว่าได้ส่งข้อมูลออกไปเอง
+
+#### Product boundary
+
+- rollout อ้างอิง frozen published snapshot เดิมและห้ามแก้ชื่อ ราคา หมวด หรือ
+  Menu Version ผ่าน checklist;
+- หนึ่ง task ต้องมี branch identity และ channel identity ชัดเจน ห้ามใช้ label
+  อย่างเดียวแทนตัวตน;
+- การยืนยัน task เก็บ external SKU, ผู้ยืนยัน, เวลา และ screenshot reference
+  แบบ optional เป็นคนละ fact;
+- AI/automation อาจเตรียมรายการ task แต่ห้ามกดยืนยันแทนเจ้าของหรือ operator;
+- local tracer ใช้เป้าหมายจำลองที่ติดป้ายชัด ไม่มี external API, database,
+  managed provider หรือ production write.
+
+#### Interaction and states
+
+- checklist แสดงหลัง publication เท่านั้น; ก่อนหน้านั้น output lane คงสถานะ
+  รอ publication/configuration ตามจริง;
+- task ที่รอทำแสดงสาขา ช่องทาง ช่องกรอก external SKU และ primary action
+  `ยืนยันเสร็จ`; ค่า SKU ว่างต้องไม่เปิด action;
+- task ที่เสร็จแล้วแสดงสถานะ ผู้ยืนยัน เวลา และ SKU โดยใช้ข้อความ/โครงสร้าง
+  ไม่พึ่งสีอย่างเดียว และแก้ซ้ำจากหน้าจอนี้ไม่ได้;
+- progress แสดง `เสร็จ x จาก y` และห้ามซ่อน task ที่ยังค้าง;
+- form control และปุ่มสูงอย่างน้อย 44px, label อยู่ติด input, focus-visible ชัด,
+  mobile 393px ต้องเรียงเป็นคอลัมน์เดียวโดยไม่เลื่อนแนวนอน;
+- error บอกให้ตรวจ SKU/สถานะแล้วลองใหม่ ไม่แสดงชื่อ adapter, schema หรือ stack.
+
+### Food Cost recipe URLs — active product workflow
+
+- หน้า `ต้นทุนสูตร` ใช้ route สูตร `#/food-cost/:recipeId` เป็นที่อยู่ถาวรของรายละเอียดแต่ละ Recipe Master;
+- การเลือกสูตรต้องเปลี่ยน URL เพื่อให้ Refresh, Back, Forward, bookmark และการส่งลิงก์กลับมาสูตรเดิม;
+- route ฐาน `#/food-cost` เลือกสูตรแรกด้วย history replacement ไม่สร้างรายการ Back ที่ไม่มีความหมาย;
+- recipe ID ที่ไม่มีจริงต้องแสดง not-found ที่คนเข้าใจ ห้ามแอบเปิดสูตรอื่น;
+- route เป็น presentation state เท่านั้น ไม่สร้างข้อมูลต้นทุนหรือ persistence ชุดใหม่.
+
+กติกา URL ทั้งระบบอยู่ใน [`2026-08-13-app-wide-routing-deep-link-contract.md`](./superpowers/specs/2026-08-13-app-wide-routing-deep-link-contract.md). ทุก resource หรือมุมมองที่ควรกลับมาเปิดซ้ำ ส่งต่อ คั่นหน้า รีเฟรช หรือใช้ Back/Forward ต้องเป็น Addressable UI; modal, toast, hover และ input ที่ยังไม่บันทึกไม่ต้องมี deep link.
 
 ### Recipe Editor — active product workflow
 

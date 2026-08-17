@@ -22,6 +22,7 @@ export type GuardDrainOptions = {
 };
 
 export interface StrictPageGuard {
+  allowRequestMethod(method: string, pathname: string): void;
   drain(options?: GuardDrainOptions): Promise<void>;
   assertClean(): Promise<void>;
   detach(): void;
@@ -58,6 +59,11 @@ export function installStrictPageGuard(page: Page): StrictPageGuard {
   const activityWaiters = new Set<() => void>();
   let activityVersion = 0;
   let detached = false;
+  const allowedRequestMethods = new Set<string>();
+
+  function allowRequestMethod(method: string, pathname: string): void {
+    allowedRequestMethods.add(`${method.toUpperCase()} ${pathname}`);
+  }
 
   function noteActivity(): void {
     activityVersion += 1;
@@ -81,7 +87,9 @@ export function installStrictPageGuard(page: Page): StrictPageGuard {
       addProblem("forbidden service request", request.url());
     }
     const method = request.method().toUpperCase();
-    if (method !== "GET" && method !== "HEAD") {
+    const pathname = new URL(request.url()).pathname;
+    if (method !== "GET" && method !== "HEAD" &&
+      !allowedRequestMethods.has(`${method} ${pathname}`)) {
       addProblem("disallowed method", `${method} ${request.url()}`);
     }
     const body = request.postData();
@@ -197,7 +205,7 @@ export function installStrictPageGuard(page: Page): StrictPageGuard {
     for (const resolve of waiters) resolve();
   }
 
-  return { drain, assertClean, detach };
+  return { allowRequestMethod, drain, assertClean, detach };
 }
 
 export const test = base.extend<{ strictBrowserBoundary: StrictPageGuard }>({

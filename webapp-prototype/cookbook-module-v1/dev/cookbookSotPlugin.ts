@@ -3,8 +3,9 @@ import { link, lstat, mkdir, open, readFile, realpath, rename, unlink, type File
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import type { Plugin } from "vite";
+import { KitchenSotGateway } from "../src/domain/sot/KitchenSotGateway.ts";
 import { parseRecipeCatalog } from "../src/domain/catalog/recipeCatalog.ts";
-import { migrateV5ToV6 } from "../src/domain/cookbookV6/migrateV5ToV6.ts";
+import { migrateV5ToV6 } from "../src/migration/cookbookV5/migrateV5ToV6.ts";
 import { parseCookbookV6 } from "../src/domain/cookbookV6/parseCookbookV6.ts";
 import { INGREDIENT_MASTER_ENDPOINT } from "../src/data/ingredients/IngredientMasterClient.ts";
 import { RECIPE_REVISION_ENDPOINT } from "../src/data/revisions/HttpRecipeRevisionStore.ts";
@@ -26,13 +27,15 @@ import {
 import type { CookbookV6Document } from "../src/domain/cookbookV6/types.ts";
 import { parseKitchenSotDocument } from "../src/domain/sot/kitchenSotDocument.ts";
 import { validateKitchenSotTransition } from "../src/domain/sot/kitchenSotValidation.ts";
+import { FileKitchenSotDocumentStore } from "./FileKitchenSotDocumentStore.ts";
+import { createKitchenSotHttpHandler } from "./cookbookSotHttpHandler.ts";
 import {
-  V4_ENDPOINT,
-  V5_ENDPOINT,
-  type SotReadResponse,
-  type SotSaveRequest,
-  type SotSaveResponse,
-} from "../src/domain/sot/kitchenSotTransport.ts";
+  CURRENT_COOKBOOK_V6_BLOB_PATHNAME,
+  CURRENT_INGREDIENT_MASTER_BLOB_PATHNAME,
+  CURRENT_RECIPE_REVISIONS_BLOB_PATHNAME,
+  type ManagedCurrentBlobPathname,
+} from "../src/server/VercelBlobCurrentDocumentStore.ts";
+import { KITCHEN_ACCESS_TTL_MS, KITCHEN_REFRESH_TTL_MS } from "../src/server/access.ts";
 
 const V4_RELATIVE_PATH = "Operations/CookBook/sot/v4-2026-08-05/source/kitchen-sot-first-set-v2.json";
 const V4_DIRECTORY_RELATIVE_PATH = "Operations/CookBook/sot/v4-2026-08-05";
@@ -54,15 +57,33 @@ const CATALOG_PATH = resolve(process.cwd(), "src/data/catalog/recipe-catalog-85.
 const CROSSWALK_PATH = resolve(process.cwd(), "src/data/catalog/v5-recipe-crosswalk.json");
 const MAX_BODY_BYTES = 5 * 1024 * 1024;
 const LOCK_RETRY_MS = 10;
+const FROZEN_V4_SHA256 = "09e5d64dc54fcd2103769088310d9028fe8317b11243c70341574465ed246f1d";
 
 interface CookbookSotPluginOptions {
   vaultRoot: string;
+  managedKitchenTestAccess?: boolean;
   afterLockOwnershipVerified?: (lockPath: string) => Promise<void>;
   beforeLockPublication?: () => Promise<void>;
   openFile?: typeof open;
   renameFile?: typeof rename;
   unlinkFile?: typeof unlink;
 }
+
+const MANAGED_KITCHEN_TEST_SESSION_ENDPOINT = "/api/cookbook-session";
+const MANAGED_KITCHEN_TEST_DOCUMENT_ENDPOINTS: ReadonlyMap<string, {
+  pathname: ManagedCurrentBlobPathname;
+  relativePath: string;
+}> = new Map([
+  ["/__cookbook/test-private/v6", { pathname: CURRENT_COOKBOOK_V6_BLOB_PATHNAME, relativePath: V6_RELATIVE_PATH }],
+  ["/__cookbook/test-private/ingredient-master", {
+    pathname: CURRENT_INGREDIENT_MASTER_BLOB_PATHNAME,
+    relativePath: INGREDIENT_MASTER_RELATIVE_PATH,
+  }],
+  ["/__cookbook/test-private/recipe-revisions", {
+    pathname: CURRENT_RECIPE_REVISIONS_BLOB_PATHNAME,
+    relativePath: `${RECIPE_REVISION_DIRECTORY_RELATIVE_PATH}/${RECIPE_REVISION_FILENAME}`,
+  }],
+] as const);
 
 type NextFunction = () => void;
 
@@ -97,6 +118,80 @@ function sendJson(response: ServerResponse, status: number, body: unknown): void
   response.statusCode = status;
   response.setHeader("Content-Type", "application/json; charset=utf-8");
   response.end(JSON.stringify(body));
+}
+
+async function handleManagedKitchenTestAccess(
+  request: IncomingMessage,
+  response: ServerResponse,
+  options: CookbookSotPluginOptions,
+): Promise<boolean> {
+  if (!options.managedKitchenTestAccess) return false;
+  const path = request.url?.split("?", 1)[0];
+  if (path === MANAGED_KITCHEN_TEST_SESSION_ENDPOINT) {
+    if (request.method !== "POST") {
+      sendJson(response, 405, { code: "METHOD_NOT_ALLOWED" });
+      return true;
+    }
+    const host = request.headers.host;
+    if (host === undefined || !/^(?:127\.0\.0\.1|localhost):[0-9]+$/u.test(host)) {
+      sendJson(response, 403, { code: "FORBIDDEN" });
+      return true;
+    }
+    const origin = `http://${host}`;
+    const nowMs = Date.now();
+    const urls = [
+      [CURRENT_COOKBOOK_V6_BLOB_PATHNAME, "/__cookbook/test-private/v6"],
+      [CURRENT_INGREDIENT_MASTER_BLOB_PATHNAME, "/__cookbook/test-private/ingredient-master"],
+      [CURRENT_RECIPE_REVISIONS_BLOB_PATHNAME, "/__cookbook/test-private/recipe-revisions"],
+    ] as const;
+    sendJson(response, 200, {
+      accessExpiresAtMs: nowMs + KITCHEN_ACCESS_TTL_MS,
+      refreshExpiresAtMs: nowMs + KITCHEN_REFRESH_TTL_MS,
+      capabilities: urls.map(([pathname, endpoint]) => ({ pathname, url: `${origin}${endpoint}` })),
+    });
+    return true;
+  }
+  const document = path === undefined ? undefined : MANAGED_KITCHEN_TEST_DOCUMENT_ENDPOINTS.get(path);
+  if (document === undefined) return false;
+  if (request.method !== "GET") {
+    sendJson(response, 405, { code: "METHOD_NOT_ALLOWED" });
+    return true;
+  }
+  try {
+    let bytes: Buffer;
+    if (document.pathname === CURRENT_COOKBOOK_V6_BLOB_PATHNAME) {
+      const synthesis = await loadV6Synthesis(options.vaultRoot);
+      try {
+        bytes = (await loadV6Draft(options.vaultRoot, synthesis)).bytes;
+      } catch (error) {
+        if (!(error instanceof DraftNotFoundError)) throw error;
+        bytes = synthesis.bytes;
+      }
+    } else {
+      const realVaultRoot = await realpath(options.vaultRoot);
+      const target = await requireExactPath(realVaultRoot, document.relativePath);
+      bytes = await readFile(target);
+    }
+    response.statusCode = 200;
+    response.setHeader("Cache-Control", "no-store");
+    response.setHeader("Content-Type", "application/json; charset=utf-8");
+    response.end(bytes);
+  } catch (error) {
+    if (isMissingFile(error) && document.pathname === CURRENT_RECIPE_REVISIONS_BLOB_PATHNAME) {
+      const bytes = Buffer.from(serializeRecipeRevisionLedger({
+        schemaVersion: "1.0.0",
+        generatedAt: "1970-01-01T00:00:00.000Z",
+        records: [],
+      }), "utf8");
+      response.statusCode = 200;
+      response.setHeader("Cache-Control", "no-store");
+      response.setHeader("Content-Type", "application/json; charset=utf-8");
+      response.end(bytes);
+    } else {
+      sendJson(response, 422, { code: "INVALID_TEST_DOCUMENT" });
+    }
+  }
+  return true;
 }
 
 function checksumFromManifest(manifest: string): string | null {
@@ -292,22 +387,6 @@ async function readBoundedBody(request: IncomingMessage): Promise<Buffer> {
   return Buffer.concat(chunks);
 }
 
-function parseSaveRequest(bytes: Buffer): SotSaveRequest {
-  let value: unknown;
-  try {
-    value = JSON.parse(bytes.toString("utf8")) as unknown;
-  } catch {
-    throw new InvalidDraftError();
-  }
-  if (typeof value !== "object" || value === null || Array.isArray(value)) throw new InvalidDraftError();
-  const body = value as Record<string, unknown>;
-  const document = parseKitchenSotDocument(body.document);
-  return {
-    base_sha256: typeof body.base_sha256 === "string" ? body.base_sha256 : "",
-    document,
-  };
-}
-
 function requireMatchingPreconditions(
   request: IncomingMessage,
   bodyBaseSha256: string,
@@ -324,38 +403,6 @@ function requireMatchingPreconditions(
   ) {
     throw new StaleDraftError();
   }
-}
-
-async function writeDraft(
-  realDraftDirectory: string,
-  document: VerifiedSource["document"],
-  openFile: typeof open,
-  renameFile: typeof rename,
-  unlinkFile: typeof unlink,
-): Promise<{ bytes: Buffer; sha256: string }> {
-  const targetPath = join(realDraftDirectory, V5_FILENAME);
-  try {
-    const existingTarget = await realpath(targetPath);
-    if (existingTarget !== targetPath) throw new InvalidDraftError();
-  } catch (error) {
-    if (!isMissingFile(error)) throw error;
-  }
-
-  const bytes = Buffer.from(`${JSON.stringify(document, null, 2)}\n`, "utf8");
-  const temporaryPath = join(realDraftDirectory, `.${V5_FILENAME}.${randomUUID()}.tmp`);
-  let handle: FileHandle | undefined;
-  try {
-    handle = await openFile(temporaryPath, "wx");
-    await handle.writeFile(bytes);
-    await handle.sync();
-    await handle.close();
-    await renameFile(temporaryPath, targetPath);
-  } catch {
-    await handle?.close().catch(() => undefined);
-    if (handle !== undefined) await unlinkFile(temporaryPath).catch(() => undefined);
-    throw new WriteFailedError();
-  }
-  return { bytes, sha256: sha256(bytes) };
 }
 
 interface V6Synthesis {
@@ -684,70 +731,6 @@ async function acquireWriteLock(
   };
 }
 
-async function handlePut(
-  request: IncomingMessage,
-  response: ServerResponse,
-  options: CookbookSotPluginOptions,
-): Promise<void> {
-  await loadVerifiedSource(options.vaultRoot);
-  const saveRequest = parseSaveRequest(await readBoundedBody(request));
-  let realDraftDirectory: string;
-  try {
-    realDraftDirectory = await resolveDraftDirectory(options.vaultRoot, true);
-  } catch (error) {
-    if (error instanceof InvalidDraftError) throw error;
-    throw new WriteFailedError();
-  }
-  const lock = await acquireWriteLock(
-    realDraftDirectory,
-    options.afterLockOwnershipVerified,
-    options.beforeLockPublication,
-  );
-  let saved: Awaited<ReturnType<typeof writeDraft>>;
-  try {
-    const source = await loadVerifiedSource(options.vaultRoot);
-    let previousDraft: Awaited<ReturnType<typeof loadDraft>> | null;
-    try {
-      previousDraft = await loadDraft(options.vaultRoot);
-      validateExistingDraft(source, previousDraft);
-    } catch (error) {
-      if (error instanceof DraftNotFoundError) previousDraft = null;
-      else throw error;
-    }
-    const currentBaseSha256 = previousDraft === null ? source.sha256 : sha256(previousDraft.bytes);
-    requireMatchingPreconditions(request, saveRequest.base_sha256, currentBaseSha256);
-    validateKitchenSotTransition(
-      source.document,
-      previousDraft?.document ?? null,
-      saveRequest.document,
-      { path: V4_RELATIVE_PATH, sha256: source.sha256 },
-    );
-    saved = await writeDraft(
-      realDraftDirectory,
-      saveRequest.document,
-      options.openFile ?? open,
-      options.renameFile ?? rename,
-      options.unlinkFile ?? unlink,
-    );
-  } catch (error) {
-    try {
-      await lock.release();
-    } catch {
-      throw new WriteFailedError();
-    }
-    throw error;
-  }
-  await lock.release();
-  const body: SotSaveResponse = {
-    document: saveRequest.document,
-    sha256: saved.sha256,
-    base_sha256: saved.sha256,
-    generatedAt: saveRequest.document.generated_at,
-    path: V5_RELATIVE_PATH,
-  };
-  sendJson(response, 200, body);
-}
-
 async function handleV6Put(
   request: IncomingMessage,
   response: ServerResponse,
@@ -861,15 +844,21 @@ async function handleRecipeRevisionPut(
 export function createCookbookSotRequestHandler(
   options: CookbookSotPluginOptions,
 ): CookbookSotRequestHandler {
+  const kitchenSotHttpHandler = createKitchenSotHttpHandler(new KitchenSotGateway(
+    new FileKitchenSotDocumentStore(options),
+    FROZEN_V4_SHA256,
+  ));
   return async (request, response, next) => {
+    if (await handleManagedKitchenTestAccess(request, response, options)) return;
     const path = request.url?.split("?", 1)[0];
-    if (path !== V4_ENDPOINT && path !== V5_ENDPOINT && path !== V6_ENDPOINT &&
+    if (await kitchenSotHttpHandler.handle(request, response)) return;
+    if (path !== V6_ENDPOINT &&
       path !== INGREDIENT_MASTER_ENDPOINT && path !== RECIPE_REVISION_ENDPOINT) {
       next();
       return;
     }
 
-    const allowed = path === V4_ENDPOINT || path === INGREDIENT_MASTER_ENDPOINT
+    const allowed = path === INGREDIENT_MASTER_ENDPOINT
       ? request.method === "GET"
       : request.method === "GET" || request.method === "PUT";
     if (!allowed) {
@@ -919,33 +908,6 @@ export function createCookbookSotRequestHandler(
         sendJson(response, 200, body);
         return;
       }
-      if (path === V5_ENDPOINT && request.method === "PUT") {
-        await handlePut(request, response, options);
-        return;
-      }
-      const source = await loadVerifiedSource(options.vaultRoot);
-      if (path === V4_ENDPOINT) {
-        const body: SotReadResponse = {
-          document: source.document,
-          sourcePath: V4_RELATIVE_PATH,
-          sourceSha256: source.sha256,
-          base_sha256: source.sha256,
-          origin: "v4",
-        };
-        sendJson(response, 200, body);
-        return;
-      }
-
-      const draft = await loadDraft(options.vaultRoot);
-      validateExistingDraft(source, draft);
-      const body: SotReadResponse = {
-        document: draft.document,
-        sourcePath: V4_RELATIVE_PATH,
-        sourceSha256: source.sha256,
-        base_sha256: sha256(draft.bytes),
-        origin: "v5-draft",
-      };
-      sendJson(response, 200, body);
     } catch (error) {
       if (error instanceof SourceChecksumMismatchError) {
         sendJson(response, 409, { code: "SOURCE_CHECKSUM_MISMATCH" });

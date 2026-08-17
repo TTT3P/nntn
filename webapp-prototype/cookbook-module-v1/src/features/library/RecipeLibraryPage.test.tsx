@@ -94,27 +94,21 @@ describe("RecipeLibraryPage", () => {
 
     expect(screen.getByRole("heading", { name: "สูตรอาหาร" })).toBeVisible();
     expect(screen.getByRole("searchbox", { name: "ค้นหาชื่อหรือรหัสสูตร" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "ดูง่าย", pressed: true })).toBeVisible();
-    expect(screen.getByRole("button", { name: "รายการย่อ", pressed: false })).toBeVisible();
+    expect(screen.queryByRole("group", { name: "รูปแบบการแสดงสูตร" })).not.toBeInTheDocument();
     expect(screen.queryByLabelText("สรุปสูตรอาหาร")).not.toBeInTheDocument();
     expect(screen.getByText("87 สูตร")).toBeVisible();
-    expect(screen.getAllByText("รอข้อมูล").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("ยังไม่ครบ").length).toBeGreaterThan(0);
   });
 
-  test("groups view controls after filters in keyboard order", async () => {
+  test("moves keyboard focus from search directly to filters", async () => {
     const user = userEvent.setup();
     renderWithPrototype(<RecipeLibraryPage />, { snapshot: librarySnapshot() });
 
     const searchbox = screen.getByRole("searchbox", { name: "ค้นหาชื่อหรือรหัสสูตร" });
     const filters = screen.getByRole("button", { name: "ตัวกรอง" });
-    const viewGroup = screen.getByRole("group", { name: "รูปแบบการแสดงสูตร" });
-    const readView = within(viewGroup).getByRole("button", { name: "ดูง่าย" });
-
     searchbox.focus();
     await user.tab();
     expect(filters).toHaveFocus();
-    await user.tab();
-    expect(readView).toHaveFocus();
   });
 
   test("includes the owner-confirmed egg recipe from the current document", async () => {
@@ -138,9 +132,9 @@ describe("RecipeLibraryPage", () => {
     };
     render(<PrototypeProvider initialSnapshot={librarySnapshot()}><KitchenSotDraftProvider client={client}><MemoryRouter><RecipeLibraryPage /><OwnerConfirmationEditor /></MemoryRouter></KitchenSotDraftProvider></PrototypeProvider>);
     const row = (await screen.findByRole("link", { name: /ข้าวหน้าเนื้อยากินิกุ/ })).closest("li")!;
-    expect(within(row).getByText("รอข้อมูล")).toBeVisible();
+    expect(within(row).getByText("ยังไม่ครบ")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "ยืนยันข้าวญี่ปุ่น" }));
-    expect(within(row).getByText("พร้อมใช้")).toBeVisible();
+    expect(within(row).getByText("ขาด: ผลผลิต")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "บันทึกทดสอบ" }));
     expect(await screen.findByText("saved", { selector: "output" })).toBeVisible();
   });
@@ -232,7 +226,7 @@ describe("RecipeLibraryPage", () => {
   test("turns the recipe library into Manage without read-density controls", () => {
     const recipeRow = recipe({ recipeId: "RCP-011", name: "แกงกะหรี่เนื้อ" });
     renderWithPrototype(<RecipeLibraryPage />, {
-      route: "/recipes?mode=manage&view=compact",
+      route: "/recipes?mode=manage",
       snapshot: makeSnapshot({ recipes: [recipeRow] }),
     });
 
@@ -260,20 +254,6 @@ describe("RecipeLibraryPage", () => {
     expect(screen.getByText("แสดง 1 จาก 2 สูตร")).toBeVisible();
   });
 
-  test("stores the view in the URL while preserving valid state and dropping unsupported parameters", async () => {
-    const user = userEvent.setup();
-    renderWithPrototype(<><RecipeLibraryPage /><CurrentLocation /></>, {
-      route: "/recipes?mode=work&q=แกง&kind=prepared_recipe&status=ready&stage=cook&junk=x",
-      snapshot: librarySnapshot(),
-    });
-
-    await user.click(screen.getByRole("button", { name: "รายการย่อ" }));
-
-    expect(screen.getByLabelText("ตำแหน่งปัจจุบัน")).toHaveTextContent(
-      "/recipes?mode=work&view=compact&q=%E0%B9%81%E0%B8%81%E0%B8%87&kind=prepared_recipe&status=ready&stage=cook",
-    );
-  });
-
   test("keeps advanced filters collapsed until requested", async () => {
     const user = userEvent.setup();
     renderWithPrototype(<RecipeLibraryPage />, { snapshot: librarySnapshot() });
@@ -298,7 +278,7 @@ describe("RecipeLibraryPage", () => {
     });
 
     expect(screen.getByRole("button", { name: "ลบตัวกรอง เมนูขาย" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "ลบตัวกรอง พร้อมใช้" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "ลบตัวกรอง ข้อมูลครบ" })).toBeVisible();
     expect(screen.getByRole("button", { name: "ลบตัวกรอง จัดเสิร์ฟ" })).toBeVisible();
     expect(screen.getByRole("button", { name: "ล้างตัวกรอง" })).toBeVisible();
 

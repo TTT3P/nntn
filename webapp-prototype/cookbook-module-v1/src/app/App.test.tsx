@@ -4,9 +4,10 @@ import catalogJson from "../data/catalog/recipe-catalog-85.json";
 import crosswalkJson from "../data/catalog/v5-recipe-crosswalk.json";
 import type { CookbookDocumentClient } from "../data/CookbookDocumentClient";
 import type { CookbookRepository } from "../data/CookbookRepository";
+import { resolveCookbookRuntime } from "../config/cookbookRuntime";
 import fixture from "../data/fixtures/first-set.json";
 import { parseRecipeCatalog } from "../domain/catalog/recipeCatalog";
-import { migrateV5ToV6 } from "../domain/cookbookV6/migrateV5ToV6";
+import { migrateV5ToV6 } from "../migration/cookbookV5/migrateV5ToV6";
 import { parseKitchenSotDocument } from "../domain/sot/kitchenSotDocument";
 import { makeSnapshot } from "../test/builders";
 import { withOwnerConfirmedEggRecipe } from "../test/ownerConfirmedEggRecipe";
@@ -55,7 +56,7 @@ test("opens as the complete read-first production recipe library", async () => {
   expect(await screen.findByRole("heading", { name: "สูตรอาหาร" })).toBeVisible();
   expect(screen.getByText("87 สูตร")).toBeVisible();
   expect(screen.getByRole("searchbox", { name: "ค้นหาชื่อหรือรหัสสูตร" })).toBeVisible();
-  expect(screen.getByRole("button", { name: "ดูง่าย", pressed: true })).toBeVisible();
+  expect(screen.queryByRole("group", { name: "รูปแบบการแสดงสูตร" })).not.toBeInTheDocument();
   expect(screen.queryByLabelText("สรุปสูตรอาหาร")).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: "NNTN Cookbook" })).toBeVisible();
   expect(client.load).toHaveBeenCalledTimes(1);
@@ -78,6 +79,36 @@ test("fails closed with a plain message when recipe data cannot load", async () 
   render(<App repository={repository()} documentClient={client} />);
   expect(await screen.findByRole("alert")).toHaveTextContent("เปิดข้อมูลสูตรอาหารไม่ได้ กรุณาลองใหม่อีกครั้ง");
   expect(document.body).not.toHaveTextContent("network detail must stay private");
+});
+
+test("applies the managed kitchen surface at the App boundary", async () => {
+  window.location.hash = "#/recipes/RCP-011/edit";
+  const client = productClient();
+  render(
+    <App
+      repository={repository()}
+      documentClient={client}
+      runtime={resolveCookbookRuntime("managed-kitchen")}
+    />,
+  );
+
+  expect(await screen.findByRole("heading", { name: "สูตรอาหาร" })).toBeVisible();
+  expect(screen.queryByRole("link", { name: "จัดการสูตร" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "แก้ไขสูตร" })).not.toBeInTheDocument();
+  expect(client.save).not.toHaveBeenCalled();
+});
+
+test("renders the fixture demo without network access or write navigation", async () => {
+  window.location.hash = "#/recipes";
+  const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("network must stay unused"));
+
+  render(<App runtime={resolveCookbookRuntime("fixture-demo")} />);
+
+  expect(await screen.findByRole("heading", { name: "สูตรอาหาร" })).toBeVisible();
+  expect(screen.getByText("18 สูตร")).toBeVisible();
+  expect(screen.queryByRole("link", { name: "จัดการสูตร" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "เปลี่ยนวัตถุดิบในสูตร" })).not.toBeInTheDocument();
+  expect(fetchSpy).not.toHaveBeenCalled();
 });
 
 test("uses 48px controls and the approved responsive ERP layout", () => {

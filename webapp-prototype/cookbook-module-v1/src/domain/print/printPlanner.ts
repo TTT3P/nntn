@@ -1377,6 +1377,7 @@ function paginateCapturedDocument(
   validateFixedRegionalLayout(documentSnapshot, componentLabels);
   if (steps.length === 0) {
     if (
+      documentSnapshot.ingredients.length === 0 &&
       documentSnapshot.blockers.length === 0 &&
       documentSnapshot.operationalNotes.length === 0 &&
       documentSnapshot.yieldText === null &&

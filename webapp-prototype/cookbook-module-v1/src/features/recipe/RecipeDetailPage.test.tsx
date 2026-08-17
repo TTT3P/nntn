@@ -7,7 +7,7 @@ import fixture from "../../data/fixtures/first-set.json";
 import type { CookbookDocumentClient } from "../../data/CookbookDocumentClient";
 import type { KitchenSotDraftClient } from "../../data/KitchenSotDraftClient";
 import type { CookbookSnapshot, RecipeIdentity } from "../../domain/cookbook/types";
-import { migrateV5ToV6 } from "../../domain/cookbookV6/migrateV5ToV6";
+import { migrateV5ToV6 } from "../../migration/cookbookV5/migrateV5ToV6";
 import { parseRecipeCatalog } from "../../domain/catalog/recipeCatalog";
 import { parseKitchenSotDocument } from "../../domain/sot/kitchenSotDocument";
 import { PrototypeProvider } from "../../prototype/PrototypeProvider";
@@ -115,7 +115,8 @@ describe("RecipeDetailPage", () => {
     renderDetail(makeSnapshot({ recipes: [blank] }), "/recipes/RCP-011");
 
     expect(screen.getByRole("heading", { name: "ข้าวเนื้อสับคั่วน้ำปลาไข่ข้น" })).toBeVisible();
-    expect(screen.getByText("รอข้อมูล")).toBeVisible();
+    expect(screen.getByText("ยังไม่ครบ")).toBeVisible();
+    expect(screen.getByText(/ขาด: รายการวัตถุดิบ, วิธีทำ, ผลผลิต, ข้อมูลที่ต้องยืนยัน/u)).toBeVisible();
     expect(screen.getByRole("link", { name: "แก้ไขสูตร" })).toHaveAttribute("href", "/recipes/RCP-011/edit");
     expect(screen.getByText("ยังไม่มีรายการวัตถุดิบ")).toBeVisible();
     expect(screen.getByText("ยังไม่มีวิธีทำ")).toBeVisible();
@@ -143,7 +144,7 @@ describe("RecipeDetailPage", () => {
     expect(article).not.toBeNull();
     expect(within(article!).getByText("ไข่ไก่")).toBeVisible();
     expect(within(article!).getByText("รสดีก๋วยเตี๋ยวเข้มข้น")).toBeVisible();
-    expect(within(article!).getByText("รอข้อมูล")).toBeVisible();
+    expect(within(article!).getByText("ยังไม่ครบ")).toBeVisible();
     expect(screen.queryByText("น้ำปลาทิพรส")).not.toBeInTheDocument();
     expect(screen.queryByText("ผงชูรส")).not.toBeInTheDocument();
   });
@@ -165,8 +166,8 @@ describe("RecipeDetailPage", () => {
     );
     const header = (await screen.findByRole("heading", { name: "ข้าวหน้าเนื้อยากินิกุ" })).closest("header");
     expect(header).not.toBeNull();
-    expect(within(header!).getByText("รอข้อมูล")).toBeVisible();
-    expect(within(header!).queryByText("พร้อมใช้")).not.toBeInTheDocument();
+    expect(within(header!).getByText("ยังไม่ครบ")).toBeVisible();
+    expect(within(header!).queryByText("ข้อมูลครบ")).not.toBeInTheDocument();
   });
 
   test("links prepared ingredients and keeps direct ingredients as plain text", () => {

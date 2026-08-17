@@ -13,3 +13,10 @@ Golden examples must include:
 - a 3.2 L liquid pack costed in `ml` without inventing grams;
 - an egg tray costed per `ฟอง` without requiring grams;
 - a kilogram dry-seasoning pack whose `ช้อนชา` recipe quantity remains blocked until ingredient-specific spoon-to-gram evidence exists.
+
+## Owner decisions — 2026-08-13
+
+- Evidence older than 30 elapsed days remains calculable with a visible warning; it does not block work.
+- Missing Food Cost evidence fails locally. Recipe reading, editing, Work, SOP and Print remain usable.
+- Partial projections expose a Known Cost Subtotal plus line coverage, while complete total, percentage and margin remain unavailable until their dependencies are complete.
+- The approved executable contract is [`2026-08-13-food-cost-calculation-contract-design.md`](../../superpowers/specs/2026-08-13-food-cost-calculation-contract-design.md).

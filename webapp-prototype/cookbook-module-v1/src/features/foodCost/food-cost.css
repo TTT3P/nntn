@@ -1,0 +1,63 @@
+.food-cost-page { min-width: 0; }
+.food-cost-workspace { min-height: 38rem; display: grid; grid-template-columns: minmax(19rem, 25rem) minmax(0, 1fr); gap: 1rem; }
+.food-cost-browser, .food-cost-detail { min-width: 0; border: 1px solid var(--cb-line); border-radius: 1rem; background: var(--cb-surface); box-shadow: var(--cb-shadow-1); }
+.food-cost-browser { align-self: start; overflow: hidden; }
+.food-cost-toolbar { padding: 1rem; display: grid; gap: .75rem; border-bottom: 1px solid var(--cb-line); background: #f7f9f7; }
+.food-cost-toolbar label { display: grid; gap: .35rem; color: var(--cb-ink-secondary); font-size: .8125rem; font-weight: 700; }
+.food-cost-toolbar input, .food-cost-toolbar select { width: 100%; min-height: 2.75rem; padding: .6rem .75rem; border: 1px solid var(--cb-line-strong); border-radius: .5rem; color: var(--cb-ink); background: #fff; font: inherit; }
+.food-cost-browser__count { margin: 0; padding: .75rem 1rem; color: var(--cb-muted); border-bottom: 1px solid var(--cb-line); font-size: .8125rem; }
+.food-cost-recipes { max-height: calc(100vh - 19rem); margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.food-cost-recipes li + li { border-top: 1px solid var(--cb-line); }
+.food-cost-recipes button { width: 100%; min-height: 6.75rem; padding: 1rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .65rem 1rem; border: 0; color: var(--cb-ink); background: #fff; font: inherit; text-align: left; cursor: pointer; }
+.food-cost-recipes button:hover { background: #f5f8f5; }
+.food-cost-recipes button[aria-pressed="true"] { background: var(--cb-green-soft); box-shadow: inset .25rem 0 0 var(--cb-green); }
+.food-cost-recipes button > span { min-width: 0; }
+.food-cost-recipes button > span:nth-child(3), .food-cost-recipes button > span:nth-child(4) { display: grid; gap: .15rem; }
+.food-cost-recipes button > span:nth-child(4) { text-align: right; }
+.food-cost-recipes strong, .food-cost-recipes small { display: block; }
+.food-cost-recipes small { margin-top: .2rem; color: var(--cb-muted); font-size: .75rem; }
+.food-cost-status { width: fit-content; min-height: 1.75rem; max-width: 100%; padding: .25rem .65rem; display: inline-flex; align-items: center; align-self: start; border-radius: 999px; color: #175426; background: #e4f2e7; font-size: .75rem; font-weight: 700; line-height: 1; white-space: nowrap; }
+.food-cost-status--partial { color: #754f15; background: #fff1cf; }
+.food-cost-detail { padding: 1.5rem; }
+.food-cost-detail > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.food-cost-detail > header p, .food-cost-detail > header h2 { margin: 0; }
+.food-cost-detail > header p { color: var(--cb-muted); font-size: .8125rem; }
+.food-cost-detail > header h2 { margin: .25rem 0 .6rem; color: var(--cb-green); font-family: Georgia, "Noto Serif Thai", "Leelawadee UI", serif; font-size: clamp(1.5rem, 3vw, 2.25rem); }
+.food-cost-detail > header nav { display: flex; align-items: center; gap: .75rem; }
+.food-cost-link { min-height: 3rem; padding: .65rem .25rem; display: inline-flex; align-items: center; color: var(--cb-green); font-weight: 700; text-decoration-color: var(--cb-line-strong); text-underline-offset: .2rem; }
+.food-cost-link:hover { text-decoration-color: currentColor; }
+.food-cost-detail__summary { margin: 1.5rem 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-block: 1px solid var(--cb-line); }
+.food-cost-detail__summary p { min-width: 0; margin: 0; padding: 1rem; display: grid; gap: .25rem; border-bottom: 1px solid var(--cb-line); }
+.food-cost-detail__summary p:nth-child(odd) { border-right: 1px solid var(--cb-line); }
+.food-cost-detail__summary span { color: var(--cb-muted); font-size: .8125rem; }
+.food-cost-detail__summary strong { color: var(--cb-green); font-size: 1.25rem; }
+.food-cost-warning { padding: .75rem 1rem; border: 1px solid #ead8ac; border-radius: .5rem; color: #654d1d; background: #fff9e9; }
+.food-cost-lines { margin: 1rem 0 0; padding: 0; border-top: 1px solid var(--cb-line); list-style: none; }
+.food-cost-lines li { padding: 1rem 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(10rem, auto); gap: 1rem; border-bottom: 1px solid var(--cb-line); }
+.food-cost-lines li > span:last-child { text-align: right; }
+.food-cost-lines strong, .food-cost-lines small { display: block; }
+.food-cost-lines small { margin-top: .25rem; color: var(--cb-muted); }
+.food-cost-lines__missing strong, .food-cost-lines__missing small { color: #754f15; }
+.food-cost-profit { margin-top: 1.5rem; padding: 1rem; border-radius: .75rem; background: #f3f7f3; }
+.food-cost-profit h3 { margin-top: 0; }
+.food-cost-profit p { display: flex; justify-content: space-between; gap: 1rem; }
+
+@media (max-width: 72rem) {
+  .food-cost-workspace { grid-template-columns: minmax(17rem, 21rem) minmax(0, 1fr); }
+  .food-cost-detail > header { flex-direction: column; }
+}
+
+@media (max-width: 56rem) {
+  .food-cost-workspace { grid-template-columns: 1fr; }
+  .food-cost-recipes { max-height: 24rem; }
+}
+
+@media (max-width: 40rem) {
+  .food-cost-detail { padding: 1rem; }
+  .food-cost-detail > header nav { width: 100%; align-items: stretch; flex-direction: column; }
+  .food-cost-detail > header nav a { min-height: 2.75rem; display: grid; place-items: center; }
+  .food-cost-detail__summary { grid-template-columns: 1fr; }
+  .food-cost-detail__summary p:nth-child(odd) { border-right: 0; }
+  .food-cost-lines li { grid-template-columns: 1fr; }
+  .food-cost-lines li > span:last-child { text-align: left; }
+}

@@ -8,12 +8,6 @@ export interface RecipeCatalogEntry {
   legacyMethodAvailable: boolean;
 }
 
-const EXPECTED_KIND_COUNTS: Readonly<Record<RecipeCatalogKind, number>> = {
-  sellable_menu: 51,
-  prepared_recipe: 33,
-  sub_recipe: 1,
-};
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -56,13 +50,6 @@ export function parseRecipeCatalog(value: unknown): readonly RecipeCatalogEntry[
   if (!Array.isArray(value)) throw new Error("INVALID_RECIPE_CATALOG");
   const entries = value.map(parseEntry);
   const codes = new Set(entries.map(({ code }) => code));
-  if (entries.length !== 85 || codes.size !== entries.length) {
-    throw new Error("INVALID_RECIPE_CATALOG");
-  }
-  for (const [kind, expectedCount] of Object.entries(EXPECTED_KIND_COUNTS)) {
-    if (entries.filter((entry) => entry.kind === kind).length !== expectedCount) {
-      throw new Error("INVALID_RECIPE_CATALOG");
-    }
-  }
+  if (codes.size !== entries.length) throw new Error("INVALID_RECIPE_CATALOG");
   return entries;
 }

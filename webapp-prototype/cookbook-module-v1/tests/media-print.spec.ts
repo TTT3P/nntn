@@ -190,7 +190,7 @@ test("prints named collections and deduplicates the daily packet", async ({ page
   const proofHeader = page.locator(".print-proof__header");
   await expect(proofHeader.getByText("2 สูตร", { exact: true })).toBeVisible();
   await expect(proofHeader.getByText("2 แผ่น", { exact: true })).toBeVisible();
-  await expect(proofHeader.getByText("อ้างอิงสูตรนอกหมวด 1 สูตร", { exact: true })).toBeVisible();
+  await expect(proofHeader.getByText("อ้างอิงสูตรนอกชุด 1 สูตร", { exact: true })).toBeVisible();
   await expect(page.getByText(removedDependencyName, { exact: true })).toHaveCount(0);
   await expect(page.getByText(forbiddenCostBasis, { exact: true })).toHaveCount(0);
 
@@ -225,6 +225,7 @@ test("prints named collections and deduplicates the daily packet", async ({ page
 
   await page.getByRole("button", { name: /^A4 สูตรเต็ม/u }).click();
   const a4Sheets = page.locator(".two-up-sheet");
+  await expect(a4Sheets).toHaveCount(2);
   const a4SheetCount = await expectSheetsFit(a4Sheets);
   expect(a4SheetCount).toBe(2);
   expect(await a4Sheets.evaluateAll((sheets) => sheets.map((sheet) =>
@@ -481,7 +482,7 @@ test("keeps every production fixture media sequence in its exact accessible step
     },
     {
       stepId: "kitchen-v2-37-draft-001:cook:2",
-      cardName: /ข้าวขยำเนื้อแดดเดียว · ครัวปรุง \/ BOM/u,
+      cardName: /ข้าวขยำเนื้อแดดเดียว · ปรุงหน้าเตา/u,
       stepOrder: 2,
       alts: ["ภาพตัวอย่าง DEMO แสดงสีและความสุกหลังทอด"],
     },
@@ -603,9 +604,12 @@ for (const viewport of [
     });
     expect(printOverflow.body).toBeLessThanOrEqual(1);
     expect(printOverflow.document).toBeLessThanOrEqual(1);
-    expect(printOverflow.previewOverflowX).toBe("auto");
     if (viewport.width === 390) {
+      expect(printOverflow.previewOverflowX).toBe("auto");
       expect(printOverflow.previewScrollWidth).toBeGreaterThan(printOverflow.previewClientWidth);
+    } else {
+      expect(printOverflow.previewOverflowX).toBe("hidden");
+      expect(printOverflow.previewScrollWidth - printOverflow.previewClientWidth).toBeLessThanOrEqual(1);
     }
   });
 }

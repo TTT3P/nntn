@@ -25,6 +25,16 @@ export interface WorkStep {
   order: number;
 }
 
+export interface MethodTable {
+  tableId: string;
+  title: string;
+  stage: WorkStage;
+  afterStepId: string | null;
+  columns: string[];
+  rows: Array<{ rowId: string; cells: string[] }>;
+  notes: string[];
+}
+
 export interface WorkDocument {
   stage: WorkStage;
   scalable: boolean;
@@ -47,6 +57,7 @@ export interface RecipeVersion {
   yieldText: string | null;
   blockers: string[];
   operationalNotes: string[];
+  methodTables?: MethodTable[];
   workDocuments: Partial<Record<WorkStage, WorkDocument>>;
 }
 

@@ -1,5 +1,5 @@
-import { parseCookbookV6 } from "./parseCookbookV6";
-import { inferPrimaryWorkStage, ingredientWorkStages } from "./recipeWorkSheets";
+import { parseCookbookV6 } from "./parseCookbookV6.ts";
+import { inferPrimaryWorkStage, ingredientWorkStages } from "./recipeWorkSheets.ts";
 import type {
   CookbookV6Document,
   CookbookV6IngredientLine,
@@ -10,12 +10,15 @@ import type {
 
 export type RecipeEditablePatch = Partial<Pick<
   CookbookV6Recipe,
-  "code" | "name" | "kind" | "category" | "active" | "yieldText" | "operationalNotes" | "methodDecisionNote"
+  "code" | "name" | "kind" | "category" | "active" | "yieldText" | "operationalNotes" | "methodDecisionNote" |
+  "methodTables" | "recordRole" | "configKind" | "portionSpec" | "variantAxis" | "variantValue" | "components" |
+  "parentRecipeIds"
 >>;
 
 export type IngredientEditablePatch = Partial<Pick<
   CookbookV6IngredientLine,
-  "name" | "kind" | "amountText" | "unitText" | "ingredientId" | "componentRecipeId" | "servingNote" | "active"
+  "name" | "kind" | "amountText" | "unitText" | "ingredientId" | "componentRecipeId" | "servingNote" |
+  "costBasisText" | "decisionStatus" | "selectedSource" | "active"
 >>;
 
 export type MethodEditablePatch = Partial<Pick<CookbookV6MethodStep, "stage" | "instruction">>;
@@ -33,7 +36,16 @@ export type CookbookV6Edit =
   | { type: "method-add"; recipeId: string; step: CookbookV6MethodStep }
   | { type: "method-update"; recipeId: string; stepId: string; patch: MethodEditablePatch }
   | { type: "method-move"; recipeId: string; stepId: string; toIndex: number }
-  | { type: "method-remove"; recipeId: string; stepId: string };
+  | { type: "method-remove"; recipeId: string; stepId: string }
+  | {
+      type: "blocker-resolve";
+      recipeId: string;
+      blockerCode: string;
+      resolvedNote: string;
+      resolvedAt: string;
+      resolutionKind: "evidence_supplied" | "not_applicable";
+    }
+  | { type: "blocker-message-update"; recipeId: string; blockerCode: string; message: string };
 
 function fail(code: string): never {
   throw new Error(code);
@@ -49,6 +61,15 @@ function lineFor(recipe: CookbookV6Recipe, lineId: string): CookbookV6Ingredient
 
 function stepFor(recipe: CookbookV6Recipe, stepId: string): CookbookV6MethodStep {
   return recipe.methodSteps.find((step) => step.stepId === stepId) ?? fail("UNKNOWN_METHOD_STEP");
+}
+
+function unresolvedBlockerFor(recipe: CookbookV6Recipe, blockerCode: string) {
+  const matches = recipe.blockers.filter(({ code }) => code === blockerCode);
+  if (matches.length === 0) fail("UNKNOWN_BLOCKER_CODE");
+  if (matches.length > 1) fail("AMBIGUOUS_BLOCKER_CODE");
+  const blocker = matches[0]!;
+  if (blocker.resolved) fail("BLOCKER_ALREADY_RESOLVED");
+  return blocker;
 }
 
 function move<T>(values: T[], fromIndex: number, toIndex: number): void {
@@ -243,6 +264,30 @@ function applyEdit(document: CookbookV6Document, edit: CookbookV6Edit): void {
         workDocument.stepIds = workDocument.stepIds.filter((stepId) => stepId !== edit.stepId);
       }
       syncMethodOrder(recipe);
+      return;
+    case "blocker-resolve": {
+      if (edit.resolvedNote.trim() === "") fail("BLOCKER_RESOLUTION_NOTE_REQUIRED");
+      if (edit.resolutionKind !== "evidence_supplied" && edit.resolutionKind !== "not_applicable") {
+        fail("BLOCKER_RESOLUTION_KIND_INVALID");
+      }
+      const resolvedAtMs = Date.parse(edit.resolvedAt);
+      if (Number.isNaN(resolvedAtMs) || new Date(resolvedAtMs).toISOString() !== edit.resolvedAt) {
+        fail("BLOCKER_RESOLUTION_TIME_INVALID");
+      }
+      const blocker = unresolvedBlockerFor(recipe, edit.blockerCode);
+      if (blocker.code === "missing_method" && edit.resolutionKind === "evidence_supplied" &&
+        recipe.methodSteps.length === 0) fail("BLOCKER_METHOD_EVIDENCE_REQUIRED");
+      blocker.resolved = true;
+      blocker.resolvedNote = edit.resolvedNote;
+      blocker.resolvedAt = edit.resolvedAt;
+      blocker.resolutionKind = edit.resolutionKind;
+      return;
+    }
+    case "blocker-message-update": {
+      if (edit.message.trim() === "") fail("BLOCKER_MESSAGE_REQUIRED");
+      unresolvedBlockerFor(recipe, edit.blockerCode).message = edit.message;
+      return;
+    }
   }
 }
 

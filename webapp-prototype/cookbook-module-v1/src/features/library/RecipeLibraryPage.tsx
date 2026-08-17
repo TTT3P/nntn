@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import type { CookbookSnapshot, RecipeIdentity, RecipeVersion, WorkStage } from "../../domain/cookbook/types";
-import { evaluateReadiness } from "../../domain/review/readiness";
+import type { CookbookSnapshot, RecipeVersion, WorkStage } from "../../domain/cookbook/types";
+import { evaluateRecipeCompleteness } from "../../domain/review/recipeCompleteness";
 import { projectKitchenSotPrintSnapshot } from "../../domain/sot/kitchenSotPrintProjection";
 import { KITCHEN_PHASE_LABELS } from "../../domain/work/workSheetLanguage";
 import { usePrototype } from "../../prototype/PrototypeProvider";
 import { useOptionalCookbookDocument } from "../cookbook/CookbookDocumentProvider";
 import { encodeRecipeIdentity } from "../recipe/recipeRoute";
-import { deriveRecipeMediaCoverage } from "../recipe/recipeMediaCoverage";
 import { useOptionalKitchenSotDraft } from "../review/KitchenSotDraftProvider";
 import {
   recipePrintCollectionKey,
@@ -35,8 +34,8 @@ const KIND_LABELS: Record<Exclude<RecipeKindFilter, "all">, string> = {
 };
 
 const STATUS_LABELS: Record<Exclude<RecipeStatusFilter, "all">, string> = {
-  ready: "พร้อมใช้",
-  waiting: "รอข้อมูล",
+  ready: "ข้อมูลครบ",
+  waiting: "ยังไม่ครบ",
 };
 
 const STAGE_LABELS: Record<Exclude<RecipeStageFilter, "all">, string> = {
@@ -83,35 +82,28 @@ export function RecipeLibraryPage() {
   }, [serializedSearch, state.query]);
 
   let snapshot: CookbookSnapshot = sessionSnapshot;
-  let draftById: ReadonlyMap<RecipeIdentity, boolean> | null = null;
   try {
     if (cookbookDocument !== null) {
       snapshot = cookbookDocument.snapshot;
-      draftById = cookbookDocument.recipeDraftById;
     } else if (kitchenSotDraft !== null) {
       const projection = projectKitchenSotPrintSnapshot(kitchenSotDraft.document, sessionSnapshot);
       snapshot = projection.snapshot;
-      draftById = projection.recipeDraftById;
     }
   } catch {
     return <section role="alert"><h1>เปิดสูตรอาหารไม่ได้</h1><p>กรุณาลองใหม่อีกครั้ง</p></section>;
   }
 
-  const rows = snapshot.recipes.map((recipe) => {
-    const media = deriveRecipeMediaCoverage(recipe, snapshot);
-    const readiness = evaluateReadiness(recipe, media.coverage);
-    return {
-      recipe,
-      draft: draftById === null ? readiness.draft : (draftById.get(recipe.recipeId) ?? true),
-    };
-  });
+  const rows = snapshot.recipes.map((recipe) => ({
+    recipe,
+    completeness: evaluateRecipeCompleteness(recipe),
+  }));
   const normalizedQuery = state.query.toLocaleLowerCase("th");
-  const filteredRows = rows.filter(({ recipe, draft }) => {
+  const filteredRows = rows.filter(({ recipe, completeness }) => {
     const code = visibleCode(recipe)?.toLocaleLowerCase("th") ?? "";
     if (normalizedQuery !== "" && !recipe.name.toLocaleLowerCase("th").includes(normalizedQuery) && !code.includes(normalizedQuery)) return false;
     if (state.kind !== "all" && recipe.kind !== state.kind) return false;
-    if (state.status === "ready" && draft) return false;
-    if (state.status === "waiting" && !draft) return false;
+    if (state.status === "ready" && !completeness.complete) return false;
+    if (state.status === "waiting" && completeness.complete) return false;
     if (state.stage !== "all" && recipe.workDocuments[state.stage as WorkStage] === undefined) return false;
     if (state.collection !== "all" && recipePrintCollectionKey(recipe) !== state.collection) return false;
     return true;
@@ -156,8 +148,8 @@ export function RecipeLibraryPage() {
           </select></label>
           <label>สถานะข้อมูล<select value={state.status} onChange={(event) => updateUrl({ status: event.target.value as RecipeStatusFilter })}>
             <option value="all">ทุกสถานะ</option>
-            <option value="ready">พร้อมใช้</option>
-            <option value="waiting">รอข้อมูล</option>
+            <option value="ready">ข้อมูลครบ</option>
+            <option value="waiting">ยังไม่ครบ</option>
           </select></label>
           <label>ช่วงงานครัว<select value={state.stage} onChange={(event) => updateUrl({ stage: event.target.value as RecipeStageFilter })}>
             <option value="all">ทุกใบงาน</option>
@@ -178,17 +170,13 @@ export function RecipeLibraryPage() {
           {collectionLabel !== null && <button type="button" aria-label={`ลบตัวกรอง ${collectionLabel}`} onClick={() => updateUrl({ collection: "all" })}>{collectionLabel} ×</button>}
           <button type="button" onClick={clearFilters}>ล้างตัวกรอง</button>
         </div>}
-        {state.mode !== "manage" && <div role="group" aria-label="รูปแบบการแสดงสูตร">
-          <button type="button" aria-pressed={state.view === "read"} onClick={() => updateUrl({ view: "read" })}>ดูง่าย</button>
-          <button type="button" aria-pressed={state.view === "compact"} onClick={() => updateUrl({ view: "compact" })}>รายการย่อ</button>
-        </div>}
       </div>
 
       <p><strong>{filteredRows.length} สูตร</strong></p>
       <p className="recipe-count" aria-live="polite">แสดง {filteredRows.length} จาก {rows.length} สูตร</p>
       {filteredRows.length === 0
         ? <p className="blank-content">ไม่พบสูตรที่ตรงกับการค้นหา</p>
-        : <RecipeLibraryResults rows={filteredRows} mode={state.mode} view={state.view} />}
+        : <RecipeLibraryResults rows={filteredRows} mode={state.mode} />}
     </section>
   );
 }

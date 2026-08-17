@@ -20,9 +20,25 @@ _Avoid_: Recipe copy, print recipe
 One controlled snapshot of a Recipe Master whose ingredients, kitchen-facing labels, method, yield and evidence take effect together. Later renaming of an Ingredient Master does not rewrite what an approved historical revision printed.
 _Avoid_: Latest JSON, edited copy
 
+**Recipe Configuration (ตัวเลือกของสูตร)**:
+One approved selection of variable inputs within a Recipe Revision when the kitchen method and the identity of the finished dish remain the same. A configuration may select an Ingredient Specification and quantity, such as Thai or Australian picanha at 100 or 200 grams, so costing and Sales Items remain exact without copying the SOP. A changed method, ingredient structure or finished-dish identity requires a different Recipe Master or Revision rather than another configuration.
+_Avoid_: Recipe copy, branch recipe, free-text modifier
+
+**Shared Kitchen Procedure (วิธีปฏิบัติร่วม)**:
+A reusable set of kitchen method steps and control tables referenced by more than one Recipe Revision, such as drying, searing, temperature checking and resting picanha. It carries no selling price and does not create a sellable or prepared output by itself; each recipe still owns its dish-specific cooking, assembly and service steps.
+_Avoid_: Copied SOP, Component Recipe, Sales Item
+
 **Component Recipe**:
 A reusable prepared recipe consumed by another recipe, such as sauce, broth, cooked rice or marinated meat.
 _Avoid_: Ingredient, embedded recipe
+
+**Preparation Run (รอบการผลิตสูตรเตรียม)**:
+One kitchen transformation that consumes one set of inputs and may produce one or more usable outputs. Input consumption belongs to the run and is not duplicated when the run has multiple outputs.
+_Avoid_: Recipe copy, independent batch per output
+
+**Co-product (ผลผลิตร่วม)**:
+One of multiple distinct, intentionally used outputs from the same Preparation Run. Each Co-product keeps its own Recipe Master, yield and downstream uses, while sharing the source production run; for example, frying garlic produces both fried garlic and garlic oil. Cost allocation between Co-products requires a separate approved decision and must not be inferred by charging the full input batch to each output.
+_Avoid_: Waste, duplicated input recipe, automatic cost split
 
 **Direct Ingredient (วัตถุดิบที่ใช้ตรง)**:
 A Cookbook Ingredient used directly by a recipe rather than through a Component Recipe. It is a recipe line, not a recipe, kitchen phase or work sheet of its own.
@@ -48,6 +64,14 @@ _Avoid_: Duplicate row, copied ingredient
 The explicit, reviewable decision that maps a legacy row to a canonical identity, leaves it unmapped, or merges a duplicate through a recorded redirect. Reconciliation never silently deletes or combines source evidence.
 _Avoid_: Automatic name normalization, destructive deduplication
 
+**Source Evidence**:
+An immutable referenced fact from an owner confirmation, kitchen handwriting, document, scan, or legacy system. Source Evidence can support a decision but does not define the shape or rules of a Recipe Revision.
+_Avoid_: Domain model, current recipe, imported truth
+
+**Migration Proposal**:
+A reviewable suggestion produced by translating Source Evidence into existing Cookbook concepts. It has no authority until an explicit reconciliation decision accepts it.
+_Avoid_: Imported recipe, automatic migration, domain rule
+
 **Inactive Ingredient**:
 A Cookbook Ingredient or Ingredient Specification unavailable for new recipe selection. Existing Recipe Revisions remain readable and printable; a recipe locked to an inactive specification requires an owner-approved replacement rather than automatic substitution.
 _Avoid_: Deleted ingredient, automatic brand replacement
@@ -65,6 +89,10 @@ _Avoid_: Shared row, name matching
 **Kitchen Quantity**:
 The exact amount and unit the kitchen uses or serves, preserved from approved evidence.
 _Avoid_: Normalized quantity, cost quantity
+
+**Legacy Derived Quantity**:
+A quantity stored by an earlier system after the original kitchen value was converted for costing. It is historical costing evidence, not a recovered Kitchen Quantity, unless an approved lineage connects it to Source Evidence.
+_Avoid_: Original quantity, reverse-converted kitchen quantity
 
 **Purchase Unit**:
 The commercial label used to buy or count a Stock Item, such as `แกลลอน`, `ถุง`, or `แผง`. It does not by itself state the content quantity or dimension inside the package.
@@ -110,11 +138,27 @@ _Avoid_: Accounting cost, stock valuation
 A state where Food Cost cannot be calculated safely because price, unit conversion, yield or provenance is absent.
 _Avoid_: Zero cost
 
+**Known Cost Subtotal**:
+The sum of only the recipe lines whose Cost Basis is complete. It remains visible when another line has Missing Cost Evidence, but it is never presented as the recipe's complete Food Cost.
+_Avoid_: Estimated total, partial Food Cost total
+
+**Cost Coverage**:
+The explicit count of costable recipe lines with complete Cost Basis compared with all active costable lines, including incomplete Component Recipes. It explains how much of a Food Cost Projection is known without inventing a percentage of monetary accuracy.
+_Avoid_: Confidence score, cost completeness percentage
+
+**Stale Cost Evidence**:
+An approved Cost Observation older than the accepted freshness threshold. It remains eligible for calculation with a visible warning and never blocks recipe reading, editing, kitchen work or printing.
+_Avoid_: Missing Cost Evidence, expired price
+
 ## Sales catalog and menu publishing
 
 **Sales Item (รายการขาย)**:
-A customer-facing offer derived from exactly one Recipe Master in the first release. It owns its customer name, description and publication state without changing the kitchen recipe; one Recipe Master may support more than one Sales Item.
+A customer-facing offer derived from exactly one Recipe Master and, when the recipe has variable inputs, one exact Recipe Configuration. It owns its customer name, description and publication state without changing the kitchen recipe; one Recipe Master may support more than one Sales Item, such as Thai/Australian picanha and 100/200-gram offers that share one SOP.
 _Avoid_: Recipe copy, unlinked product, stock item
+
+**Branch Menu Assignment (การเลือกเมนูของสาขา)**:
+The selection of Sales Items a branch offers. It controls availability and which deduplicated recipe SOPs appear in that branch's print set, but it never creates a branch-specific Recipe Master or Shared Kitchen Procedure.
+_Avoid_: Branch recipe, copied SOP, recipe code suffix
 
 **Menu Category (หมวดเมนูลูกค้า)**:
 A configurable customer-facing grouping such as จานหลัก or ของทานเล่น. It organizes Sales Items for publishing and is independent of Recipe Set and Kitchen Phase.
@@ -123,6 +167,14 @@ _Avoid_: Recipe Set, Kitchen Phase, POS category
 **Price Set (ชุดราคา)**:
 A named set of selling prices for one sales channel or use, initially หน้าร้าน and เดลิเวอรี. A Sales Item may have a different price in each Price Set.
 _Avoid_: Food Cost, current price field
+
+**Channel Route (ช่องทางขายของสาขา)**:
+One branch's route for selling Sales Items, such as front counter, POS or a delivery platform. It owns channel identity and effective commercial configuration without changing the Sales Item or Recipe Master.
+_Avoid_: Price Set, branch recipe, generic platform name without branch
+
+**Overhead Scenario (สถานการณ์เฉลี่ยค่าใช้จ่ายส่วนกลาง)**:
+A reviewable pricing assumption that recovers overhead as THB per item, a percentage of sales, or a monthly pool allocated by an explicit forecast driver. It is estimated configuration, not Recipe Cost or an accounting posting.
+_Avoid_: Ingredient cost, actual settlement, hidden five-percent default
 
 **Cost Adjustment (รายการปรับต้นทุน)**:
 A reusable, user-named fixed or percentage adjustment used to analyse a Sales Item or Price Set, such as packaging, a venue share or a platform fee. It is not forced into predefined accounting terminology and never changes recipe Food Cost.
@@ -137,8 +189,48 @@ A frozen publication snapshot containing selected Sales Items, Menu Categories, 
 _Avoid_: Live recipe list, print preview state
 
 **Menu Publishing (การสร้างใบเมนู)**:
-The customer-document projection that renders a Menu Version as an A4 single-sided or front-and-back menu, with one Price Set or two Price Sets shown together. Food Cost and internal Cost Adjustments never appear unless a separate internal document is explicitly designed.
+The customer-document projection that renders one frozen Menu Version through an approved A4/A3 layout template. Paper size, orientation, columns and repeated panels may change, but customer copy, ordering and approved prices remain frozen. Food Cost and internal Cost Adjustments never appear unless a separate internal document is explicitly designed.
 _Avoid_: Recipe printing, Food Cost report
+
+**Menu Layout Template (รูปแบบจัดหน้าเมนู)**:
+A reusable presentation rule for paper size, orientation, columns, panels, typography and spacing. It renders one frozen Menu Version without changing its customer copy, order or approved prices.
+_Avoid_: Menu Version, recipe print template, customer-content edit
+
+**Food Cost Knowledge Rule (กติกาอ้างอิงต้นทุน)**:
+A dated, sourced and reviewable recommendation for a business/menu/channel context, such as a target or warning Food Cost range. It may seed an editable NNTN policy but never changes one automatically.
+_Avoid_: Universal 25% rule, hidden hard-coded threshold
+
+**Rounding Policy (กติกาปัดราคา)**:
+A Price Set rule that converts a calculated minimum into a price proposal while retaining the exact pre-round value. It may round upward by a chosen increment or ending but may not cross below an active minimum-profit rule.
+_Avoid_: Recipe quantity correction, silent price mutation
+
+**Campaign (แคมเปญราคา)**:
+A dated discount scenario applied after the active Price Set, with eligible items/channels, funding split and stacking rule. It never overwrites the approved base price.
+_Avoid_: Price Set edit, Recipe discount
+
+**Menu Development Project (โครงการพัฒนาเมนู)**:
+The container for an idea, its Experiment Revisions, tasting feedback, cost comparisons and decision path before an approved recipe or sellable menu exists.
+_Avoid_: Draft Recipe Master visible to kitchen, untracked copy
+
+**Experiment Revision (ฉบับทดลองสูตร)**:
+An exact trial derived from a starting recipe or prior experiment, recording its hypothesis, ingredient/method diff, batch evidence and result. It becomes a normal Recipe Revision only after owner acceptance.
+_Avoid_: Published Recipe Revision, anonymous tasting note
+
+**Tasting Evaluation (ผลชิมทดลอง)**:
+A structured observation tied to one Experiment Revision and evaluator group. Overall liking, readiness and free notes are the minimum; attribute scores are optional and never replace the original comments.
+_Avoid_: AI taste verdict, one hidden average across groups
+
+**Pilot Sale (การทดลองขาย)**:
+A time-bounded release of an approved Sales Item to selected branches/channels with explicit success measures. Completion produces an owner decision and never auto-promotes the item.
+_Avoid_: Published menu, permanent availability
+
+**Availability Override (การปิดขายชั่วคราว)**:
+An expiring branch/channel availability change for a Sales Item. It does not create another Menu Version or alter recipe identity.
+_Avoid_: Retired Sales Item, Menu Version edit
+
+**Settlement Observation (หลักฐานยอดรับจริง)**:
+A dated read-only financial fact from a platform or payment source, such as payout or fee. It is distinct from configured estimates and may not rewrite Recipe Cost, Price Set or historical sales.
+_Avoid_: Estimated fee labelled actual, accounting ledger
 
 ## Extension boundary
 
@@ -147,7 +239,7 @@ The six owned capabilities: Recipe and BOM, Ingredient Master, Measurement Knowl
 _Avoid_: Full ERP, Stock, POS, accounting
 
 **Cookbook Extension**:
-An optional capability connected through explicit Cookbook Core contracts without taking ownership of core identities or rewriting approved evidence. Combo, promotions, POS, purchasing and accounting integrations belong here unless later promoted through a separate boundary decision.
+An optional capability connected through explicit Cookbook Core contracts without taking ownership of core identities or rewriting approved evidence. Combo, POS, purchasing and accounting integrations belong here unless later promoted through a separate boundary decision.
 _Avoid_: Core feature shortcut, direct source mutation
 
 **NNTN Stock Connector**:

@@ -330,6 +330,360 @@ Latest Task 9 attempt on 2026-08-12:
 
 Therefore the local implementation checkpoint is committed for review, while browser acceptance remains **NOT-GO**. Re-run the exact sequence in a lane where npm delegates normally and Chrome remains alive, stopping at the first product assertion failure.
 
+### Integration follow-up on `f61ac71` plus the current uncommitted print fix
+
+- Task 9 received final static **APPROVE** for both spec compliance and code quality. Follow-up commits `13aafff` and `f61ac71` respectively harden inactive Food Cost identity and append-only Recipe Revision transitions.
+- The current worktree also contains an uncommitted TDD repair on top of `f61ac71`; do not describe it as a commit. An ingredient-only Work document whose method is still missing now produces one A5 station page instead of disappearing. A document with no method and no printable ingredients/facts still produces no empty page.
+- Planner RED evidence was exact: expected one page, received zero. GREEN evidence on the current worktree is `3/3` targeted planner tests, `122/122` focused planner tests, and a fresh serialized full unit run of `74 files / 1242 tests`.
+- Repository ESLint, TypeScript, Vite build, and `/opt/homebrew/bin/git diff --check` are clean. The ingredient-selection browser locator now uses exact accessible-name matching so it selects the ingredient combobox rather than a similarly named quantity/unit control.
+- Empirical browser evidence was collected through the `tt3p` Playwright MCP Chrome 151 session against the current source: editor save/reload retained the selected label, quantity, and unit; Work showed the selected ingredient row; Print produced exactly one sheet; the private cost sentinel was absent; sheet geometry was `794 × 559` with no horizontal or vertical overflow; and the PDF contained exactly one A5 MediaBox, `594.95996 × 420` points.
+- This MCP evidence does **not** complete the exact CLI Playwright sequence. The CLI runner cannot attach to the MCP-owned browser, and local Chrome still exits `SIGABRT` before a test body opens. Full browser acceptance therefore remains **NOT-GO** until the required sequential command list passes on the current source.
+- Real artifacts remain untouched: V4 checksum manifest is still `5/5 OK`, V5 remains byte-identical, and the real V6 exists and remains byte-identical at SHA-256 `96775abb92580182e4c9b4bb324d199a8bf4bb043b572170e379276119031695`. Do not describe real V6 as absent.
+
 Still outside the checkpoint: publishing a real Ingredient Master, reconciling or migrating real recipe lines, applying/approving replacement drafts, production persistence, auth, backup/restore cutover, deployment, Stock V1/V2 writes, Supabase, procurement, automatic substitution, or a completed Food Cost calculator.
 
+### Recipe-editor ingredient alignment follow-up — 2026-08-13
+
+- The direct-ingredient picker can render selected-specification context below its input. The prior row-level `align-items: end` aligned the bottom of that taller block with the plain quantity/unit/type fields and visibly lifted the ingredient input.
+- The ingredient row now uses one explicit fields grid ordered `วัตถุดิบ → ปริมาณ → หน่วย → ประเภท`. Its four primary controls align from the top, while picker context and the optional custom-unit input grow downward without moving neighboring controls.
+- The same grid collapses to two columns at notebook width and one column on mobile. Prepared-recipe selection uses the same first-column slot; method-row layout is unchanged.
+- Regression coverage includes a static CSS contract and a Playwright geometry assertion requiring the four control tops to differ by at most one CSS pixel after choosing `ซอสหอยนางรม แม่ครัว`.
+- Fresh local evidence: Recipe Editor `23/23`; full Vitest `75 files / 1243 tests`; ESLint, TypeScript, Vite build and `git diff --check` clean. The Impeccable executable is not installed and npm retrieval is unavailable in this environment, so the project-approved manual fallback checked the changed React/CSS for its binding bans and found none.
+- The exact CLI Playwright launch still exits `SIGABRT` before the test body opens, but the same source was exercised in the `tt3p` Chrome profile against an isolated V6 fixture. After selecting `ซอสหอยนางรม แม่ครัว`, all four desktop controls had the exact same top coordinate (`356.6875px`, delta `0px`), each control was `48px` high, and the row had `scrollWidth === clientWidth === 1238px`. At a `393px` viewport the fields collapsed to one `327px` column, the row did not overflow, and the document had `scrollWidth === clientWidth === 393px`.
+- Chrome evidence is saved as `cookbook-alignment-desktop.png` and `cookbook-alignment-mobile.png` in the Playwright artifact directory. This closes the visual alignment defect; it does not waive the broader required sequential CLI browser gate for the Ingredient Specification milestone.
+
 Next milestone: owner reconciliation plus managed Ingredient Master/Recipe Revision persistence and an explicit real-data migration, validation, rollback and restore plan. Do not infer owner decisions or silently map labels during that migration.
+
+## CP4 Food Cost calculation engine — 2026-08-13
+
+- Owner-approved contract: [`2026-08-13-food-cost-calculation-contract-design.md`](./superpowers/specs/2026-08-13-food-cost-calculation-contract-design.md). Implementation checklist: [`2026-08-13-food-cost-calculation-engine.md`](./superpowers/plans/2026-08-13-food-cost-calculation-engine.md).
+- Added an isolated pure domain under `src/domain/foodCost/`: normalized bigint rational arithmetic; direct Ingredient Specification costing from nested Purchase Pack evidence; deterministic as-of observation selection; exact metric and approved specification conversion; explicit usable yield; 30-day fresh / 31-day warning-only staleness; recursive Component Recipe costing; cycle/missing-child/missing-yield states; Known Cost Subtotal, line coverage, exact-sum rounding, portion cost, Food Cost percentage and gross margin.
+- Fail-local is an invariant: missing cost evidence returns one stable line reason and suppresses only complete totals that depend on it. It does not throw, change recipe readiness, or block Recipe, Work, SOP or Print. Work/Print boundary regressions exclude prices, packs, supplier/SKU text, subtotal, stale/missing-conversion diagnostics and margin.
+- TDD RED evidence was observed for every new production module. Mutation checks additionally exposed incorrect negative half-up rounding and acceptance of a zero purchase price; both boundaries were repaired. The focused Food Cost suite is now `3 files / 40 tests`, and Food Cost plus Work/Print boundaries pass `5 files / 104 tests`.
+- The first full parallel Vitest attempt timed out in five unrelated files under resource contention. Those five files passed `104/104` with one worker. The authoritative fresh full run after the final guards used `--maxWorkers=1 --no-file-parallelism` and passed `77 files / 1283 tests`.
+- Fresh direct static gates: ESLint exit `0`; TypeScript exit `0`; Vite production build exit `0`, 89 modules transformed. The npm wrapper still returns controller exit `255` without child output, so the same repo-local binaries used by prior checkpoints provide the observable evidence. `git diff --check` remains required after documentation closure.
+- The sorted SHA-256 manifest of all files under `src/domain/foodCost/` is `70752acf88d6819572dfcf311fa2655d3152c0b54b78203c4ad4efb618013db9`; the contract SHA is `5a75c478fcc17892df42e8b12fb6ce49c7f62a1a7b26644b437dda3b80061dfd`, and the completed plan SHA is `258cdce9b40a6dd4b00d17a5bcfc5695936ddf7a96ff02fbb8115ee2ae14f411`.
+- CP4 has no browser-facing production consumer: its executable acceptance is pure-domain plus Work/Print exclusion regression. No browser pass is claimed for CP4. Browser/actual-App evidence becomes required in CP5 when the human Food Cost workflow consumes this engine.
+- Safety after the test runs: V4 `SHA256SUMS.txt` remains `5/5 OK`; real V5 remains SHA-256 `9da9f445d7757990af873eb89a47e103399cf5d81428423d02f4281d8ae637e7`; real V6 remains SHA-256 `96775abb92580182e4c9b4bb324d199a8bf4bb043b572170e379276119031695`.
+- CP4 is complete locally, not deployed and not connected to real Stock or managed persistence. CP5 Human workflow is next: show evidence, missing-line explanations, stale warnings, partial subtotal and coverage in production-quality language without exposing system codes or altering kitchen documents.
+
+## CP5 Food Cost human workflow — 2026-08-13
+
+- Owner direction: missing cost data must never block Recipe, Work, SOP, Print or navigation. The first local read workflow is implemented at `/#/food-cost` under [`2026-08-13-food-cost-human-workflow-design.md`](./superpowers/specs/2026-08-13-food-cost-human-workflow-design.md) and [`2026-08-13-food-cost-human-workflow.md`](./superpowers/plans/2026-08-13-food-cost-human-workflow.md).
+- Food Cost recipe selection is addressable at `/#/food-cost/:recipeId`; Refresh, Back, Forward and shared links use the URL as the selection source of truth. The contract and issue draft are in [`2026-08-13-food-cost-deep-link-design.md`](./superpowers/specs/2026-08-13-food-cost-deep-link-design.md) and [`food-cost-recipe-deep-link-issue.md`](./wayfinder/drafts/food-cost-recipe-deep-link-issue.md).
+- Treat [`2026-08-13-app-wide-routing-deep-link-contract.md`](./superpowers/specs/2026-08-13-app-wide-routing-deep-link-contract.md) and [GitHub issue #35](https://github.com/TTT3P/nntn/issues/35) as the app-wide Addressable UI gate. Food Cost recipe/search/filter state, Print workspace state and the safe Ingredient Replacement `from`/`to` pair are implemented locally. Future domain entities add routes only with approved real-data slices.
+- Added a pure V6/Ingredient Master adapter, exact inverse use of approved unit conversion evidence, conservative one-token yield parsing, exhaustive Thai reason copy, complete/partial/empty/stale presentation, search/filter, list/detail route, sidebar and home entry. Empty root recipes never display zero-cost complete state; empty component recipes never make a parent complete at zero cost.
+- Focused CP5 plus Work/Print boundary suite passes `10 files / 145 tests`. Fresh authoritative full sequential Vitest passes `80 files / 1302 tests`; ESLint exit `0`; TypeScript exit `0`; Vite build exit `0`, 96 modules transformed; `git diff --check` is required after this documentation update.
+- The sorted SHA-256 manifest for all current files under `src/domain/foodCost/` and `src/features/foodCost/` is `fa0fdb9a0b676c09794de603cfa567b814f80b8c73c9d13ad59e4ae640e27604`; the CP5 design SHA is `aca1b099673acba71962871527dc9bb58068845b5c886652df36385426d8f3cc`, and the implementation-plan SHA is `f8972773fb9bd44dce4fd393e64c9e3026482955604d42ef579eb9cb473116fd`.
+- Playwright V6 discovery is `9 tests / 5 files`, including two new Food Cost route/responsive assertions. Fresh `tt3p` Chrome evidence on 2026-08-14 opened the isolated V6 fixture at `/#/food-cost/RCP-011`, verified search/status presentation without system-code leakage, navigated to `RCP-017A`, retained the selected recipe after reload, kept Food Cost terms out of the Work document, and measured zero horizontal overflow at `1280 × 800` and `393 × 852`. This closes CP5 visual acceptance. The separate CLI Playwright runner still exits while launching system Chrome; that environment failure is not reported as a product pass.
+- Safety after tests: frozen V4 remains `5/5 OK`; real V5 remains SHA-256 `9da9f445d7757990af873eb89a47e103399cf5d81428423d02f4281d8ae637e7`; real V6 remains SHA-256 `96775abb92580182e4c9b4bb324d199a8bf4bb043b572170e379276119031695`.
+- This checkpoint is read-only and local. It does not publish or edit cost evidence, migrate data, connect Stock/Supabase, implement accounting/VAT/fees, deploy, or claim production approval.
+
+## Managed document gateway portable core — 2026-08-13
+
+- Phase-1 Tasks 2–4 from [`2026-08-08-cookbook-phase-1-managed-read-print.md`](./superpowers/plans/2026-08-08-cookbook-phase-1-managed-read-print.md) are implemented locally without creating cloud resources or changing the browser transport contract.
+- `KitchenSotGateway` is now the portable V4/V5 orchestration boundary. It verifies SHA-256 from exact bytes, validates frozen-source lineage and V4→V5 transitions, preserves the existing named error vocabulary, serializes canonical JSON deterministically and issues compare-and-swap writes only.
+- `KitchenSotDocumentStore` exposes exact-byte source/draft reads and one draft CAS operation. There is no V4 write/delete operation. The in-memory contract proves first-write/stale behavior and the filesystem adapter retains exact path/symlink checks, manifest verification, owned exclusive temp files, fsync + atomic rename, lock serialization and replacement-lock preservation.
+- Only V4/V5 routes were rewired through the new HTTP handler. Existing V6, Ingredient Master and Recipe Revision routes remain in the current plugin and were not redesigned or migrated in this slice.
+- Fresh focused evidence: deterministic serialization and existing SOT domain `59/59`; gateway/domain/client/provider `127/127`; filesystem adapter + plugin + gateway `62/62`; isolated V5 local-draft E2E `3/3`; ESLint, TypeScript, Vite production build and `git diff --check` exit `0`.
+- A monolithic full Vitest process was terminated by the controller before it emitted a summary, so the same sorted set of all 83 test files was executed deterministically in nine serial batches. All `83 files / 1,328 tests` passed; the batch totals were `104 + 90 + 118 + 193 + 388 + 64 + 117 + 187 + 67 = 1,328`.
+- Safety after verification: V4 manifest remains `5/5 OK`; real V5 remains SHA-256 `9da9f445d7757990af873eb89a47e103399cf5d81428423d02f4281d8ae637e7`; real V6 remains SHA-256 `96775abb92580182e4c9b4bb324d199a8bf4bb043b572170e379276119031695`.
+- Still not started: Vercel Blob adapter, cloud accounts/resources, runtime owner/kitchen surfaces, auth/session D13 implementation, backup/restore, deploy, Stock/Supabase integration or production cutover. CP5 Chrome visual acceptance is complete; this does not authorize or imply any of those downstream mutations.
+
+## Managed owner/kitchen runtime checkpoint — 2026-08-14
+
+- Phase-1 Task 5 now has an explicit fail-closed runtime contract: `fixture-demo | local-filesystem | managed-owner | managed-kitchen`. `main.tsx` requires `VITE_COOKBOOK_RUNTIME`; it does not infer capability from Vite DEV mode. Local development and test servers name their local runtime explicitly.
+- The fixed kitchen surface exposes only `สูตรอาหาร`, `สูตรเตรียม`, `ใบงานครัว` and `ศูนย์พิมพ์`. It removes overview, management, Food Cost, settings, data export and edit actions. Known management deep links redirect to `/recipes`; Detail, Work and Print remain addressable.
+- No role table, permission record, cloud resource, backend adapter, auth/session configuration or deployment was added at this checkpoint. The same V6 read projection remains the source for Library/Detail/Work/Print. D13 was still open here and was closed by the later access/CAS checkpoint below.
+- Fresh focused evidence is `4 files / 56 tests`; the fresh full sequential suite is `85 files / 1,355 tests`. ESLint, TypeScript, explicit local-runtime Vite build and `git diff --check` exit `0`. A dedicated `cookbook-managed-kitchen.spec.ts` contains the `/__cookbook/*` non-GET tripwire and route matrix.
+- The Playwright CLI launch blocker was traced through two deterministic failures: missing read access to macOS `SystemAppearance.bundle`, then a denied Chromium Mach rendezvous. The `tine-free` profile now grants only the required appearance/font directories, and local Playwright launches use the pinned Chromium headless shell with `--single-process` instead of system Chrome. The dedicated managed-kitchen CLI gate now builds the isolated fixture and passes `1/1`; its first product-level rerun exposed only an ambiguous `พิมพ์` locator, corrected with an exact-role assertion.
+- The broader sequential browser gate is not yet complete: before the font grants were loaded, the headless shell used fallback Thai metrics and the print harness correctly stopped on A5 overflow. Start a fresh Codex runtime, confirm `/System/Library/Fonts` and `/Library/Fonts` are readable, then rerun `test:browser`, export, default E2E, local-draft, V6, and managed-kitchen sequentially. Do not promote browser acceptance from the managed-kitchen result alone.
+- Safety: fresh `shasum -c` reports V4 `5/5 OK`. Isolated fixture preparation reported V4 SHA-256 `09e5d64dc54fcd2103769088310d9028fe8317b11243c70341574465ed246f1d`, real V5 `9da9f445d7757990af873eb89a47e103399cf5d81428423d02f4281d8ae637e7`, and real V6 unchanged at `96775abb92580182e4c9b4bb324d199a8bf4bb043b572170e379276119031695`.
+
+## Managed owner/kitchen browser-gate closure — 2026-08-14
+
+- The required macOS font directories were readable in the resumed runtime. A managed Playwright BrowserServer was used to cross the local Chromium Mach-rendezvous sandbox boundary; product requests and test servers remained restricted to the isolated loopback fixtures.
+- Both direct browser harnesses pass: A5 print layout and Cookbook snapshot export. The export harness now names `local-filesystem` explicitly, matching the fail-closed runtime contract instead of relying on an absent runtime default.
+- Fresh sequential Playwright evidence on the final source is: default `40/40`, isolated local-draft `3/3`, isolated V6 `10/10`, and managed-kitchen `1/1`.
+- Browser failures found during the gate were repaired as contract drift or synchronization defects: Print selection now uses React optimistic state while preserving URL/history ownership; Ingredient Specification tests use the approved combobox workflow; missing Ingredient Master remains fail-closed with Save disabled; the stale-write scenario performs a valid append-only competing transition; Work/Print assertions use current component and stage semantics; and A4 assertions wait for the asynchronous projection before measuring sheets.
+- Fresh static evidence is full serialized Vitest `85 files / 1,357 tests`, ESLint exit `0`, TypeScript exit `0`, explicit `local-filesystem` Vite build exit `0`, and `git diff --check` exit `0`.
+- Safety remains intact: V4 manifest `5/5 OK`; real V5 SHA-256 `9da9f445d7757990af873eb89a47e103399cf5d81428423d02f4281d8ae637e7`; real V6 SHA-256 `96775abb92580182e4c9b4bb324d199a8bf4bb043b572170e379276119031695`.
+- This closes the local browser gate only. It does not add or authorize auth, a cloud adapter, deployment, production cutover, Stock/Supabase writes, real-data migration, or owner approval of recipe/replacement drafts.
+
+## D13 and local managed access/CAS checkpoint — 2026-08-14
+
+- TINE accepted D13: kitchen signed read capability lasts 7 days; renewal begins with less than 24 hours remaining; the notebook refresh capability rotates on every use, is replay-resistant, revocable and expires permanently after 90 days; renewal does not require owner OTP; kitchen never receives `BLOB_READ_WRITE_TOKEN`.
+- Added a provider boundary plus local implementations under `src/server/`: exact private V4/V5 reads with `useCache: false`; V5 atomic create and ETag conditional overwrite; one-winner same-base concurrency; immutable V4 surface; one fixed private refresh-state record storing only the token hash; and CAS rotation/revocation.
+- The access service issues only two constant exact-path GET capabilities. It keeps the refresh token in a Secure + HttpOnly + SameSite=Strict host cookie, shortens the final access grant at the 90-day boundary, and rejects expired, revoked or replayed refresh capabilities.
+- The trusted surfaces were corrected after provider research: owner data access is gated by a verified identity matching the configured TINE email; kitchen has no data Function or Blob token. A separately protected issuer accepts only the exact configured HTTPS kitchen origin and valid refresh cookie, rotates the cookie and returns signed GET URLs. Unknown paths/methods are rejected before datastore access.
+- Focused evidence: `4 files / 18 tests` covers exact bytes, fixed keys, atomic first write, forced ETag race, no V4 mutation API, D13 lifetimes, renewal threshold, replay/expiry/revocation, cookie flags, owner identity/method gates and issuer origin/cookie gates. The full serialized suite passes `89 files / 1,375 tests`; full ESLint and TypeScript pass; the explicit local-filesystem Vite build passes with `98 modules`; `/opt/homebrew/bin/git diff --check` passes.
+- Key-contract SHA-256 for `cookbook/v4-source.json`, `cookbook/v5-current.json` and `cookbook/access/kitchen-notebook.json` is `d7ba589256321a02fe4f118decd748974e8c79c785434b893884157a0002184e`. The sorted `src/server` source/test manifest SHA-256 is `6b39a6d8d3a06f10e00530264d1f947ed79dab3e62eba7ecfbdf42ddd8e1d60f`.
+- Active server/package/Vite config contains no Stock project ID, Supabase integration or service-role secret. Frozen V4 remains `5/5 OK`; real V5 remains `9da9f445d7757990af873eb89a47e103399cf5d81428423d02f4281d8ae637e7`; real V6 remains `96775abb92580182e4c9b4bb324d199a8bf4bb043b572170e379276119031695`.
+- Still intentionally absent: `@vercel/blob`, `api/` entrypoint, `vercel.json`, provider credentials/resources, production identity assertion verifier, signed-URL SDK binding, initial notebook provisioning command, frontend renewal client, staging expiry-cycle evidence, commit and deployment. Vercel plan/protection cost is still unaccepted.
+- Next architecture gate: the current application reads V6 plus Ingredient Master and Recipe Revision state, while the inherited managed gateway plan persists legacy V4/V5 only. Do not wire Task 7 production transport until TINE accepts the current managed document set and restore boundary; otherwise the deployment would persist a document the current UI no longer uses as its source of truth.
+
+## D14 managed-current and kitchen transport checkpoint — 2026-08-14
+
+- TINE accepted D14: managed current truth is exactly V6 Cookbook, Ingredient Master and Recipe Revision Ledger. V4/V5 are frozen lineage/import/rollback baselines only. The inherited V4/V5 provider adapter remains unbound migration-lineage evidence and must never be registered as the Task 7 current transport.
+- Added fixed-path private current-document stores with exact-byte SHA revisions and Blob ETag compare-and-swap, plus `ManagedCurrentGateway` canonical/lineage/transition checks. The current owner handler exposes GET/PUT V6, GET Ingredient Master and GET/PUT Recipe Revision Ledger only after exact trusted-owner verification; frozen V4/V5 routes are absent from that handler.
+- D13 issuance now grants exactly three signed GET capabilities. The managed-kitchen browser client renews one grant at a time when at most 24 hours remain, validates the 7-day/90-day bounds and exact path set, uses credentialed issuer POST plus credential-free signed GETs, loads canonical current documents, treats a missing ledger as empty, and denies V6/revision writes with 405. It never receives a Blob token.
+- Browser validation found and fixed two defects missed by mocks: grant TTL must be validated against response receipt time rather than request start, and native browser `fetch` must be bound to `globalThis` before storing it as a client property. Regression tests cover both. The managed test port moved from blocked Fetch port 4190 to 4191.
+- The managed-kitchen test issuer is enabled only by `COOKBOOK_MANAGED_KITCHEN_TEST=1`, accepts loopback Host only and serves isolated exact/canonical fixtures. The strict browser boundary allows only the exact empty-body session POST; it still rejects all other non-GET requests. Missing isolated revision state is represented by a canonical empty ledger so the browser gate has no expected 404/console noise.
+- `package.json` no longer forces Chromium `--single-process`; the opt-in environment hook remains. After restart the forced flag caused deterministic alternating browser deaths, while normal pinned Chromium passed the full suite.
+- Fresh local evidence: `src/server/__tests__` `6 files / 31 tests`; managed client `7/7`; focused server/client/plugin `8 files / 88 tests`; full Vitest `92 files / 1,395 tests`; ESLint, TypeScript, Vite build and `/opt/homebrew/bin/git diff --check` pass. Direct A5 print and snapshot-export harnesses pass. Sequential Playwright passes default `40/40`, local-draft `3/3`, V6 `10/10`, managed-kitchen `1/1`.
+- Final local key-contract SHA-256 is `54bfa40fd97f5d53a1d4339b47c11e81c948d7081e05ccd9d22bead4ce5821e2`; `src/server` manifest SHA-256 is `398b94832a432fb52f413c45117ca4674de7ab645ba6d71d41aea838cbdd9d07`; managed-kitchen client/test manifest SHA-256 is `7799638159ab292a80578780fac59eaff2a349aec6d1003d94d392e75ea3433b`.
+- Safety remains intact: V4 manifest `5/5 OK`; real V5 `9da9f445d7757990af873eb89a47e103399cf5d81428423d02f4281d8ae637e7`; real V6 `96775abb92580182e4c9b4bb324d199a8bf4bb043b572170e379276119031695`; active managed code/config has no Stock/Supabase secret/integration match.
+- Still intentionally absent: provider SDK dependency, `api/` entrypoint, `vercel.json`, provider resources/secrets, trusted production assertion binding, signed-URL SDK binding, notebook provisioning command, owner browser transport/E2E, three-current-document export/restore rehearsal, staging expiry-cycle evidence, commit and deployment. Do not claim CP6/provider completion or production GO.
+
+## Static Preview readiness checkpoint — 2026-08-15
+
+- Added `npm run build:preview`, which names `fixture-demo` explicitly and creates a static `dist/` artifact at base `/nntn-cookbook/`. Preview does not require Supabase, auth, secrets, a database, local vault, complete SOP content, DOCX/handwriting extraction, or GLASS service instructions.
+- Closed the prior fixture runtime leak: `fixture-demo` no longer mounts HTTP Cookbook/Ingredient/Revision clients. Its Ingredient Master remains explicitly unavailable, its revision store is read-only, and a regression proves the mounted application makes zero `fetch` calls.
+- Closed the prior capability mismatch: non-writable owner runtime now redirects Recipe manage/edit, Ingredient create/replacement, and fixture-only Food Cost routes to the read-only Recipe Library. Preview navigation hides those actions and its data-export control.
+- Local filesystem middleware is registered only when runtime explicitly equals `local-filesystem` or the isolated managed-kitchen test flag is enabled. A static Preview build does not activate the vault middleware.
+- Fresh bounded evidence: focused runtime/app/router/shell/config suite `5 files / 69 tests`; targeted ESLint exit `0`; TypeScript exit `0`; Preview Vite build exit `0` with `105 modules`, `688K` output and no secret-marker matches; `/opt/homebrew/bin/git diff --check` exit `0`. No Vite/Playwright/Chrome server was started and all Cookbook ports remained closed.
+- The Preview artifact is framework-review evidence only. Production remains NO-GO until owner transport, trusted production identity, provider resources/secrets, signed kitchen access, three-document backup/restore, staging security/concurrency/expiry, actual-device print, and explicit deploy/cutover approval are complete.
+
+## Exact artifact-tool checkpoint — 2026-08-17
+
+- Phase-1 Task 8 now has an isolated, provider-neutral core plus explicit CLI surfaces for the five fixed artifacts: frozen V4, accepted V5, current V6, Ingredient Master, and Recipe Revision Ledger. No source path, SHA, target label, store root, export root, or receipt path is inferred from the real vault.
+- Import preflights all five sources before the first write, verifies exact SHA-256 and canonical current-document bytes, makes seed idempotent, refuses frozen-baseline replacement, refuses current-document replacement outside restore mode, rejects stale CAS, compensates earlier writes after a partial restore failure, and requires exact restore/production confirmations.
+- The directory-backed CLI is an isolated test adapter only; the target environment is a receipt label and is not a provider binding. No Vercel SDK, resource, credential, API route, deployment, database, Supabase, or real Cookbook artifact was accessed or changed.
+- Fresh Node evidence passes `8/8`, including wrong-SHA-before-write, immutable baselines, canonical exact export, stale rollback compensation, production confirmation, explicit CLI arguments, and a full CLI seed → changed current set → rollback → export cycle. The combined acceptance/candidate/artifact-tool Node gate passes `13/13`; focused managed-current gateway/provider tests pass `10/10`; ESLint, TypeScript, and the non-server Vite production build exit `0`.
+- Gitignored evidence `cookbook-artifact-tool-rehearsal.owner-run1.json` has SHA-256 `2d394833549812964d2745e871c9d67d2df25aba347bda8433c2cb7e5bfe293f`. Synthetic set A was `cfc6db36ba67509cfc9e4e6c6bf2f713017d5a5a0a5cfacebd48ff4b083fc31e`, set B was `6441a6c53702367f6e98035ecca2a3ac74620533c3ee932ac5ddc37dd0afa392`, and the verified final export returned set A exactly; the temporary store was removed.
+- The no-dual-write runbook now requires: edit freeze, exact export/hash capture, staging import, immediate export comparison, three-document restore rehearsal, deployment approval, old-writer stop, one controlled managed write/read/export, and only then local-writer retirement. Any mismatch keeps or returns to the prior single writer.
+- The Windows CROO print-layout sheet-4 result is recorded as environment-specific: the module does not bundle Noto Sans Thai, Windows fell back to Leelawadee UI, and its taller metrics produced 23 px overflow under a zero-tolerance assertion. Linux CI remains authoritative at `100 passed / 2 skipped`; no layout change was made. Bundled Noto Sans Thai is optional future work for deterministic cross-machine PDFs.
+- Fresh read-only safety checks after all tooling/tests report frozen V4 `5/5 OK`, real V5 SHA-256 `9da9f445d7757990af873eb89a47e103399cf5d81428423d02f4281d8ae637e7`, and real V6 SHA-256 `96775abb92580182e4c9b4bb324d199a8bf4bb043b572170e379276119031695`. `git diff --check` could not execute because this restarted Mac lacks Xcode Command Line Tools; Node syntax checks plus the other static gates are green, and no commit is claimed.
+- Managed staging and production remain NO-GO. Do not point these tools at real accepted V5/current V6/Ingredient Master/Revision artifacts until TINE separately authorizes migration rehearsal and a real managed adapter exists.
+
+## Manifest-driven Phase-1 readiness checkpoint — 2026-08-17
+
+- Added a read-only V6 readiness checker driven by the accepted manifest rather than restaurant-specific constants in framework code. The acceptance manifest now records every recipe's ingredient-line count and the aggregate 349-line denominator; candidate V6 bytes remain unchanged at `53e36ad7d015ae4c1a5359845b0922aeebfa9778b5dc81f26cf0cd26d38d0ac9`.
+- The checker uses the canonical V6 parser, verifies recipe identity/name/active state and recipe/ingredient counts, excludes only explicitly deferred or retired manifest entries, and reports named counts for unresolved decisions, missing provenance, unresolved blockers, canonical DRAFT state, missing method without resolved `missing_method` N/A evidence, missing yield, and total not-ready recipes. It never writes the input document.
+- Fixture evidence passes `3/3`; acceptance-builder plus readiness tests pass `6/6`. The regenerated acceptance manifest SHA-256 is `716bb5cc59b7e20ff25b1f5bc644e557ca8c12d22121148a8972acb33c64ba49`.
+- The isolated owner candidate intentionally exits `1`: all 87 recipe identities and 349 ingredient lines match, with 0 unresolved ingredient decisions and 0 missing provenance, but 10 unresolved blockers, 30 missing methods, 65 missing yields, and 68 accepted recipes not ready. Receipt `phase1-readiness.owner-run1.json` SHA-256 is `49dd06fab069e65ab899e042d5c9bfcd97e2002e3380c399ff80cb2e03ff2e17`.
+- This result is an honest fill-work queue, not a release failure and not permission to manufacture kitchen data. RCP-058 remains explicitly deferred; RCP-007/SRCP-008 remain retired lineage. Real V6, database, managed store, deployment, and production remain untouched.
+
+### Japanese-rice exact owner update
+
+- TINE re-supplied the current Japanese-rice Recipe Master: Sasanishiki 500 g, clean water 700 g, rice-bran or soybean oil 10 g; wash 6–8 times, mix oil, add water and rest 10 minutes, cook 35 minutes, fluff and rest in the cooker; store in a plastic container in the ordinary refrigerator compartment.
+- Removed prior externally derived storage/reheating details and the obsolete 72 g cost-basis/menu-use notes from this recipe's operational print facts. The system still refuses to manufacture a cooked batch yield because no weighed output was supplied.
+- Focused decision/compiler tests pass `5/5`. Owner-run59 applies 557 deterministic edits with zero unresolved/unmapped decisions. Candidate owner-run2 SHA is `ad59623d76c1ddbcecacc1be21f64342105aad713e531708d353abcb4bd59be8`; isolated rehearsal is byte-identical and rolls back to base `96775abb...1695`.
+- Readiness counts do not change because owner-run1 already contained the three corrected quantities and four method steps; this update corrects exact wording and storage authority. The old screenshot remains the untouched real V6 source. Showing owner-run2 on the website requires the separately gated candidate-to-current migration, not a partial one-recipe write.
+
+## SRCP-004/005/006 exact kitchen-formula checkpoint — 2026-08-17
+
+- TINE confirmed the current SRCP-004 พริกน้ำส้ม batch: red and green Jinda chili 500 g each, unpeeled garlic 200 g, coriander root 50 g, vinegar 5 L, followed by five days of pickling. The original 1 kg/1 kg/400 g/90 g/10 L formula remains separate lineage; its vinegar was added in two rounds, but the second-round timing is still unknown. Do not describe the current batch as exactly half because the coriander-root ratio differs.
+- TINE confirmed SRCP-005 กระเทียมเจียว at 5 kg unpeeled Chinese garlic plus 5000 ml palm oil. One production run yields both SRCP-005 fried garlic and SRCP-007 fried-garlic oil. SRCP-007 intentionally has no duplicate BOM or method, so input cost is not counted twice. The original two-normal-bottle oil basis remains unresolved because bottle volume is unknown.
+- TINE confirmed SRCP-006 พริกผัด at peeled shallot 200 g, peeled Chinese garlic 200 g, shrimp paste **30 g**, tamarind water 200 g, SRCP-007 oil 300 g, and chili powder 1 kg. It is made immediately after fried garlic while the oil is hot. Extra SRCP-007 oil is an unquantified consistency adjustment and must not receive a fabricated amount.
+- Focused decision/compiler tests pass `5/5`; TypeScript passes. Owner-run60 applies 571 deterministic edits with zero unresolved/unmapped decisions. Candidate owner-run3 contains 87 recipes and 362 ingredient lines at SHA-256 `611b75cad0c35e147d51c342e9236ea108f08c50b42d4e464946631b4cf59996`.
+- Readiness remains honestly non-zero: 10 unresolved blockers, 30 missing methods, 65 missing yields, and 68 accepted recipes not ready. Isolated rehearsal exported byte-identical candidate bytes and rolled back to `96775abb...1695`.
+- Read-only safety verification remains green: frozen V4 `5/5 OK`, real V5 `9da9f445d7757990af873eb89a47e103399cf5d81428423d02f4281d8ae637e7`, and real V6 `96775abb92580182e4c9b4bb324d199a8bf4bb043b572170e379276119031695`. No real source, database, managed store, publication, or deployment was changed.
+
+## Blocker lifecycle and actionable readiness checkpoint — 2026-08-17
+
+- Added generic fail-closed V6 blocker editing: exact-code resolution and
+  unresolved-message correction reject unknown, duplicate, already-resolved,
+  blank, or invalid-timestamp input while preserving the original blocker text.
+  Resolution kind is typed as `evidence_supplied` or `not_applicable`.
+- Closed only four blockers already satisfied by owner evidence: RCP-007B,
+  RCP-026, SRCP-017, and SRCP-018 `missing_method`. SRCP-017 records its exact
+  non-separate one-batch soup integration yield. SRCP-018 remains blocked on
+  weighed final yield and shelf life; Japanese rice remains blocked on cooker
+  program and weighed cooked yield.
+- Direct low-memory DOCX XML inspection confirmed that the remaining RCP-002,
+  SRCP-001V2, and RCP-009 gaps are absent from the inspected source files. No
+  OCR, browser, or local server was started, and no method/yield was inferred.
+- The readiness artifact now includes exact actionable `issues` lists and fails
+  closed if supplied method steps later disappear. Only an explicit typed
+  `not_applicable` resolution can excuse an empty method. Current owner-run66 is
+  664 edits with zero unresolved/unmapped decisions; owner-run9 is 87 recipes /
+  362 ingredient lines with 68 Recipe Masters, 19 typed menu configurations,
+  6 blockers, 11 missing methods, 45 missing yields, 11 named configuration
+  issues, and 58 not-ready recipes.
+- Current evidence SHA-256: dry-run
+  `1fb85ee3d906b227f2e536a9708fe6e004b2405ff6eff2f75e4500314936b5f4`;
+  acceptance `4855b7921c542bec3a18dae5b576e186d86176a520f3644c7b9f428791acff6e`;
+  candidate `7b0d79815ea9098bdec0adce2e5100879b0d317a94b553348551fe3eaf4c7f07`;
+  readiness `635e0663d0c609d667eeee55c051acf70eceb4adacbfc435e08afb4884f09a1d`;
+  rehearsal `8eee374150fbfea3316d8c81c9b69dc289cc53e003641fac29c53a2644f797e1`.
+- Fresh framework evidence passes `13 files / 229 tests`; Node acceptance and
+  readiness gates pass `16/16`; targeted ESLint, TypeScript, and production build
+  pass. Rehearsal exported
+  byte-identical candidate bytes, restored `96775abb...1695`, and removed its
+  temporary store. Real V6, database, managed store, publication, and deployment
+  remain untouched.
+- The additive typed configuration layer is implemented and backfilled in the
+  evidence-cache candidate. Cookbook is branch-agnostic; Glass branch assignments
+  are deferred to Sales/Menu; RCP-064–066 promotions are deferred there too.
+  Data authoring is paused: do not fabricate the missing shared masters, methods,
+  yields, parents, or deal components merely to make readiness green.
+
+## Framework-first kitchen fill-back checkpoint — 2026-08-17
+
+- Home, Recipe Library, Recipe Detail, Work sheets, and Print Center now present
+  one operator-facing result: `ข้อมูลครบ` or `ข้อมูลยังไม่ครบ`, plus exact missing
+  fields. This is deliberately simpler than exposing migration/readiness policy.
+- Print Center accepts incomplete recipes and prints ruled kitchen fill-back areas
+  for missing methods/yields. The kitchen's written tablespoon/teaspoon values are
+  the operational source for later capture; food-cost conversion does not replace
+  that text.
+- The strict readiness checker remains a read-only audit and future promotion
+  gate. It does not block framework completion. No real V6, database, managed
+  store, publication, deployment, browser, or local server was changed or started
+  by this framework slice.
+
+## Menu Production endcap tracer checkpoint — 2026-08-17
+
+- TINE confirmed that the Git-traced product destination is not Food Cost alone:
+  it continues through an owner-approved real selling price to an immutable Menu
+  Version and customer outputs. The local implementation plan is
+  `docs/superpowers/plans/2026-08-17-menu-production-tracer-bullet.md`.
+- Added a transport-neutral Menu Version domain kernel with the explicit lifecycle
+  `Draft → Review → Approved → Scheduled → Published → Retired`, append-only audit
+  events, exact positive-price validation, deterministic customer ordering and a
+  frozen publication snapshot. Invalid jumps and early publication fail closed.
+- Publish readiness names missing Recipe Revision approval, Food Cost coverage,
+  Sales Item configuration, approved Price Set, kitchen SOP, allergen/storage/
+  shelf-life review and customer copy/image. `explicitly_bounded` and
+  `not_applicable` are typed states; missing evidence is never converted to zero or
+  silently accepted.
+- Added stable local routes `/menus/:menuVersionId` and
+  `/menus/:menuVersionId/print`, owner action buttons for every lifecycle step,
+  an A4-friendly customer projection and a print action. Unknown IDs fail closed.
+  Managed and fixture runtimes do not pretend to have persisted Menu Version data.
+- The visible local example is explicitly labelled evaluation-only. Its names and
+  prices are test inputs, not restaurant data, approved prices or permission to
+  publish. Customer projection excludes Recipe Revision IDs, Price Set IDs,
+  readiness, Food Cost, fees, overhead and margin.
+- Fresh low-RAM verification covered all `106` Vitest files / `1,489` tests in
+  sequential chunks; all passed. Full ESLint, TypeScript and Vite production build
+  passed (`111` modules). The build retains the existing non-blocking large-chunk
+  warning. No browser, Vite server, database, managed-store write, provider binding,
+  external publication, deployment or production cutover occurred.
+- Independent read-only review by `1:nntn` approved the domain kernel against the
+  plan invariants and acceptance criteria. Its only LOW diagnostic finding was
+  closed with a dedicated `MISSING_SALES_ITEM_ID` issue and regression instead of
+  mislabelling an empty identity as a duplicate.
+- The next slice is now implemented: a typed output manifest names customer web,
+  A4, PDF, share image, QR/web, front-counter and manual channel rollout. Missing
+  public URL, image template, counter target or channel targets remain explicitly
+  `requires_configuration`; browser PDF and external rollout remain manual actions.
+- Added a validated browser-local document store. Restore rejects unknown schema,
+  invalid readiness enums, impossible lifecycle/audit sequences, corrupted JSON,
+  missing snapshots and snapshot/version mismatches. Rejected state cannot enter
+  the owner lifecycle until the user explicitly clears it.
+- Fresh focused evidence after this slice passes `6 files / 79 tests`; the full
+  low-RAM regression passes `108 files / 1,492 tests`. Targeted ESLint, TypeScript,
+  Vite build (`113` modules) and `git diff --check` pass. The existing non-blocking
+  large-chunk warning remains. CP6/CP7 provider, database, restore rehearsal,
+  migration and deploy gates remain authoritative and untouched.
+- Independent read-only review by `1:nntn` approved the output/persistence slice.
+  Its LOW local-tamper finding was closed by re-running full approval readiness
+  whenever an approved, scheduled, published or retired document is restored;
+  a lifecycle-shaped document with regressed readiness is now rejected.
+
+## Pricing bridge tracer checkpoint — 2026-08-17
+
+- Added exact, transport-neutral pricing math under `src/domain/pricing/priceSet.ts`.
+  Recipe Cost remains an immutable input; named variable, channel and overhead
+  adjustments remain separate. Percentage-of-sales costs solve against price with
+  `(fixed costs)/(1-rate)` rather than being treated as fixed THB.
+- Active constraints are cost recovery, target Food Cost, minimum contribution and
+  loaded-margin scenario; the highest exact minimum wins. Invalid facts, duplicate
+  adjustments, explicit zero targets and impossible percentage denominators fail
+  closed with named issue codes. `null` means that a target is inactive.
+- Rounding is deterministic and upward-only at currency precision, 1/5/10 THB or
+  ending 9. Manual owner override may be below the minimum only with a retained
+  reason, actor and timestamp. Automation may draft/reprice/submit but cannot
+  approve or retire a Price Set.
+- Added local `/pricing/price-set-local-evaluation` owner UI with editable
+  evaluation-only packaging/channel/overhead/target inputs. Recipe Cost is read-only.
+  Only `projectApprovedPrice()` can seed the local Menu Draft; before approval the
+  Menu review action is disabled and exact missing-price issues remain visible.
+- Independent read-only review by `1:nntn` approved the pricing math, lifecycle and
+  Menu bridge with no blocking findings. Its INFO about zero targets was resolved
+  to match the written fail-closed contract. No real prices, platform contracts,
+  DB, managed provider, deployment or external publication were touched.
+- Fresh low-RAM regression passes `110 files / 1,511 tests`; full ESLint,
+  TypeScript, Vite build (`117` modules) and `git diff --check` pass. The existing
+  non-blocking large-chunk warning remains. Real V6 SHA-256 remains
+  `96775abb92580182e4c9b4bb324d199a8bf4bb043b572170e379276119031695`.
+- The independent delta review also approved editable commercial configuration
+  and the zero-target rule. Its LOW UI finding was closed by validating a trimmed,
+  strictly positive currency value before enabling manual override; `0`, `0.0`,
+  `0.00` and whitespace variants remain disabled instead of throwing on click.
+- Independent read-only browser QA by `1:nntn` now passes the real local tracer
+  flow at desktop `1440 × 900` and mobile `390 × 844`: Pricing draft → rounding →
+  review → owner approval → Menu Draft. There is no horizontal overflow, long Thai
+  labels wrap, and the Menu surface exposes customer name/copy/category/price only;
+  Recipe Cost, percentage rates, constraints, fees, overhead, Price Set ID and
+  Recipe Revision ID do not leak. The QA lane did not edit source or touch a
+  database, managed provider or deployment.
+
+## Menu R&D and Pilot tracer checkpoint — 2026-08-17
+
+- The active product/UI contract is now fixed in `docs/DESIGN.md` before UI code.
+  The owner-facing primary task is to compare an experiment revision with
+  group-specific tasting evidence and make the next explicit decision. Desktop
+  uses a two-column decision surface; mobile preserves hypothesis, state, liking
+  and next action without horizontal scrolling. Loading/empty/error/disabled/
+  success, focus, touch target and long-Thai-content requirements are explicit.
+- Added the pure `src/domain/menuDevelopment/menuDevelopmentProject.ts` kernel.
+  Experiment Revisions are append-only, retain exact ingredient/method changes,
+  batch facts, actor and monotonic timestamp, and never mutate Recipe Revision.
+  Automation cannot apply an experiment revision, accept a recipe, start Pilot or
+  decide publication.
+- Tasting ballots enforce overall liking `1–10` and optional attributes `1–5`.
+  Owner, kitchen and trial-customer summaries remain separate; no combined score
+  can replace disagreement evidence. Acceptance creates an
+  `ApprovedRecipeRevisionRequest`, not a Cookbook write.
+- Pilot readiness names missing recipe, Food Cost, Sales Item, approved price,
+  SOP, safety/storage/shelf-life/customer content, owner approval, branch,
+  channel, period and success measure evidence. Observations carry a Pilot-cycle
+  identity so a later cycle cannot consume prior KPI evidence.
+- Completing every Pilot measure leaves the project in `pilot`. Only an owner can
+  choose publish/continue/pause/cancel; publish creates a
+  `MenuVersionDraftRequest` and state `approved_for_publication`, not `published`.
+  The existing Menu Production lifecycle remains the only path to a published
+  customer menu.
+- Added the local-only route
+  `/menu-development/menu-development-local-evaluation`, management navigation,
+  separate experiment/tasting/Pilot sections, a minimum tasting form, exact
+  blocker copy and explicit evaluation-only banner. Managed-kitchen routes remain
+  read-only and fixture runtime does not expose the local R&D entry.
+- Independent read-only review by `1:nntn` approved all invariants and acceptance
+  criteria. Its LOW cross-cycle observation finding was closed with explicit
+  `pilotCycleId` validation and current-cycle UI filtering. Its two INFO items are
+  intentional slice boundaries: paused resume and published link-back belong to a
+  future lifecycle extension rather than a hidden transition.
+- Fresh post-fix focused verification passes `4 files / 74 tests`. Fresh full
+  low-RAM verification passes `113 files / 1,541 tests` with one worker and no file
+  parallelism. Full ESLint, forced TypeScript build, Vite production build (`121`
+  modules) and `git diff --check` pass. The existing non-blocking large-chunk
+  warning remains (`691.16 kB`, gzip `168.65 kB`). No local server was left open.
+  Real V6 remains byte-identical at `182093` bytes and SHA-256
+  `96775abb92580182e4c9b4bb324d199a8bf4bb043b572170e379276119031695`.
+
+## Menu R&D AI-slop cleanup checkpoint — 2026-08-17
+
+- Locked two cleanup regressions before repair: a non-monotonic owner transition
+  must render the existing actionable alert without leaving tasting, and runtimes
+  without the local Menu R&D provider must not expose its navigation entry.
+- Removed empty-string identity masking for the active Experiment Revision and
+  Pilot cycle. Provider actions now calculate domain transitions synchronously
+  before committing React state, so the page action boundary catches failures
+  instead of allowing exceptions to escape from state-updater callbacks.
+- Split the dense page into responsibility-focused experiment, tasting and Pilot
+  panels; reused the existing Cookbook visual language; removed only the dead
+  reduced-motion rule because this slice defines no motion to disable.
+- Independent read-only review by `1:nntn` approved the cleanup. Its LOW
+  managed-owner dead-end finding was closed by matching the navigation allow-list
+  to the route guard: Menu R&D is visible only for `local-filesystem`. The delta
+  review approved the closure with no findings remaining.
+- Fresh final focused verification passes `4 files / 76 tests`; fresh final
+  low-RAM verification passes `113 files / 1,543 tests`. Full ESLint, forced
+  TypeScript, Vite production build (`121` modules), scoped boundary scan and
+  `git diff --check` pass. Ports `4173` and `5173` are clear. Real V6 remains
+  `182093` bytes with SHA-256
+  `96775abb92580182e4c9b4bb324d199a8bf4bb043b572170e379276119031695`.

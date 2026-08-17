@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { RecipeIdentity } from "../../domain/cookbook/types";
+import type { RecipeCompleteness } from "../../domain/review/recipeCompleteness";
 import type { PrintCollection, PrintCollectionKey } from "./printCollections";
 import type { PrintSetMode } from "./printSetProjection";
 
@@ -15,6 +16,7 @@ export interface PrintCollectionPickerProps {
   onToggleRecipe(recipeId: RecipeIdentity, checked: boolean): void;
   onSelectAll(collectionKey: PrintCollectionKey): void;
   onClearCollection(collectionKey: PrintCollectionKey): void;
+  completenessFor(recipeId: RecipeIdentity): RecipeCompleteness;
 }
 
 function identityKey(recipeId: RecipeIdentity): string {
@@ -41,6 +43,7 @@ export function PrintCollectionPicker({
   onToggleRecipe,
   onSelectAll,
   onClearCollection,
+  completenessFor,
 }: PrintCollectionPickerProps) {
   const [searchText, setSearchText] = useState("");
   const normalizedSearch = searchText.trim().toLocaleLowerCase("th");
@@ -139,16 +142,23 @@ export function PrintCollectionPicker({
                   </button>
                   </div>
                   <div className="print-collection__recipes">
-                  {collection.recipes.map((recipe) => (
-                    <label key={`${identityKey(recipe.recipeId)}:${JSON.stringify(recipe.recipeVersionId)}`}>
+                  {collection.recipes.map((recipe) => {
+                    const completeness = completenessFor(recipe.recipeId);
+                    return <label key={`${identityKey(recipe.recipeId)}:${JSON.stringify(recipe.recipeVersionId)}`}>
                       <input
                         type="checkbox"
+                        aria-label={recipeChoiceLabel(recipe)}
                         checked={selectedRecipeKeys.includes(identityKey(recipe.recipeId))}
                         onChange={(event) => onToggleRecipe(recipe.recipeId, event.target.checked)}
                       />
-                      {recipeChoiceLabel(recipe)}
-                    </label>
-                  ))}
+                      <span>
+                        <strong>{recipeChoiceLabel(recipe)}</strong>
+                        <small>{completeness.complete
+                          ? "ข้อมูลครบ"
+                          : `ขาด: ${completeness.missingFields.map(({ label }) => label).join(", ")}`}</small>
+                      </span>
+                    </label>;
+                  })}
                   </div>
                   {collection.key === "unassigned" && (
                     <Link to="/recipes?mode=manage&collection=unassigned" aria-label={`จัดชุดสูตร ${collection.recipes.length} สูตร`}>

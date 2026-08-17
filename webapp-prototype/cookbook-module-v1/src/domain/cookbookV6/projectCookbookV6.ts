@@ -107,6 +107,7 @@ function projectRecipe(
     yieldText: recipe.yieldText === "" ? null : recipe.yieldText,
     blockers: recipe.blockers.filter(({ resolved }) => !resolved).map(({ message }) => message),
     operationalNotes: [...recipe.operationalNotes],
+    methodTables: structuredClone(recipe.methodTables ?? []),
     workDocuments,
   };
 }

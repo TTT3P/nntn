@@ -21,26 +21,35 @@ test("persists the first editor save and rejects a stale second page without los
   ]);
 
   await pageA.getByRole("button", { name: "เพิ่มวัตถุดิบ" }).click();
-  await pageA.getByLabel("ชื่อวัตถุดิบ รายการ 1").fill("น้ำมันรำข้าว");
+  const pageARow = pageA.getByRole("group", { name: "แถววัตถุดิบ รายการ 1" });
+  const pageAPicker = pageARow.getByRole("combobox", { name: "วัตถุดิบ รายการ 1", exact: true });
+  await pageAPicker.fill("ซอสหอย");
+  await pageARow.getByRole("option", { name: /^ซอสหอยนางรม แม่ครัว/u }).click();
   await pageA.getByLabel("ปริมาณ รายการ 1").fill("2");
   await pageA.getByLabel("หน่วย รายการ 1").selectOption("ช้อนโต๊ะ");
   await pageA.getByRole("button", { name: "บันทึกสูตร" }).click();
   await expect(pageA.getByRole("status")).toHaveText("บันทึกสูตรแล้ว");
 
   await pageA.reload();
-  await expect(pageA.getByLabel("ชื่อวัตถุดิบ รายการ 1")).toHaveValue("น้ำมันรำข้าว");
+  await expect(pageA.getByRole("combobox", { name: "วัตถุดิบ รายการ 1", exact: true }))
+    .toHaveValue("ซอสหอยนางรม แม่ครัว");
   await expect(pageA.getByLabel("ปริมาณ รายการ 1")).toHaveValue("2");
   await expect(pageA.getByLabel("หน่วย รายการ 1")).toHaveValue("ช้อนโต๊ะ");
 
   await pageB.getByRole("button", { name: "เพิ่มวัตถุดิบ" }).click();
-  await pageB.getByLabel("ชื่อวัตถุดิบ รายการ 1").fill("น้ำปลาสำหรับหน้าครัว");
+  const pageBRow = pageB.getByRole("group", { name: "แถววัตถุดิบ รายการ 1" });
+  const pageBPicker = pageBRow.getByRole("combobox", { name: "วัตถุดิบ รายการ 1", exact: true });
+  await pageBPicker.fill("น้ำเปล่า");
+  await pageBRow.getByRole("option", { name: /^น้ำเปล่า/u }).click();
   await pageB.getByRole("button", { name: "บันทึกสูตร" }).click();
   await expect(pageB.getByRole("alert")).toContainText("มีการบันทึกจากหน้าต่างอื่น");
-  await expect(pageB.getByLabel("ชื่อวัตถุดิบ รายการ 1")).toHaveValue("น้ำปลาสำหรับหน้าครัว");
+  await expect(pageBPicker).toHaveValue("น้ำเปล่า");
 
-  const bytes = await readFile(v6Path, "utf8");
-  expect(bytes).toContain("น้ำมันรำข้าว");
-  expect(bytes).not.toContain("น้ำปลาสำหรับหน้าครัว");
+  const saved = JSON.parse(await readFile(v6Path, "utf8")) as {
+    recipes: Array<{ recipeId: string; ingredients: Array<{ name: string }> }>;
+  };
+  expect(saved.recipes.find(({ recipeId }) => recipeId === "RCP-011")?.ingredients[0]?.name)
+    .toBe("ซอสหอยนางรม แม่ครัว");
   await context.close();
 });
 
@@ -87,7 +96,8 @@ test("uses one primary work sheet in the editor while preserving Work, Print, an
   expect(afterDocument.document.recipes.find(({ recipeId }) => recipeId === "RCP-009")).toEqual(componentBefore);
 
   await page.goto("./#/work/RCP-021?stage=prep");
-  await expect(page.getByText("สูตรนี้ไม่มีรายการในใบงานที่เลือก")).toBeVisible();
+  await expect(page.getByRole("article", { name: "เนื้อแดด (ข้าวขยำ)", exact: true })).toBeVisible();
+  await expect(page.getByRole("article", { name: "ข้าวขยำเนื้อแดดเดียว", exact: true })).toHaveCount(0);
 
   await page.goto("./#/work/RCP-021?stage=cook");
   const cookWork = page.getByRole("article", { name: "ข้าวขยำเนื้อแดดเดียว", exact: true });

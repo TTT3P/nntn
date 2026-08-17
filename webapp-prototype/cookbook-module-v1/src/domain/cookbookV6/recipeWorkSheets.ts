@@ -1,4 +1,4 @@
-import type { CookbookV6Recipe, CookbookV6Stage } from "./types";
+import type { CookbookV6Recipe, CookbookV6Stage } from "./types.ts";
 
 const STAGES: CookbookV6Stage[] = ["prep", "cook", "service"];
 

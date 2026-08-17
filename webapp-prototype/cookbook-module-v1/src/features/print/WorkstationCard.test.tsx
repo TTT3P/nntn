@@ -36,6 +36,7 @@ describe("WorkstationCard", () => {
         media={media}
         previewMode="draft"
         readiness="ready"
+        missingFields={[]}
         componentLabelFor={(componentRecipeId) => (
           componentRecipeId === "RCP-RICE" ? "ข้าวญี่ปุ่นหุงสุก · RCP-RICE" : null
         )}
@@ -96,6 +97,7 @@ describe("WorkstationCard", () => {
         media={media}
         previewMode="approved"
         readiness="ready"
+        missingFields={[]}
       />,
     ).container.innerHTML;
     cleanup();
@@ -121,6 +123,7 @@ describe("WorkstationCard", () => {
         media={media}
         previewMode="approved"
         readiness="ready"
+        missingFields={[]}
       />,
     ).container.innerHTML;
 
@@ -136,6 +139,8 @@ describe("WorkstationCard", () => {
       observationId: "cost-oyster-sauce-2026-08-later",
     });
     expect(after).toContain("ซอสหอยนางรม แม่ครัว");
-    expect(after).not.toMatch(/supplier|sku|pack|ราคา|65 บาท|70 บาท|แกลลอน|cost basis/iu);
+    expect(after).not.toMatch(
+      /supplier|sku|pack|ราคา|65 บาท|70 บาท|แกลลอน|cost basis|known cost subtotal|ยอดต้นทุนที่รู้|stale_cost_observation|missing_conversion|gross margin/iu,
+    );
   });
 });

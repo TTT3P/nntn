@@ -74,7 +74,25 @@
 .cookbook-ingredients td { padding: 2mm 0; border-bottom: .2mm solid #dce4dd; text-align: left; vertical-align: top; }
 .cookbook-ingredients td { text-align: right; font-weight: 800; }
 .cookbook-method { margin: 0; white-space: pre-line; font-size: 8pt; line-height: 1.5; }
+.cookbook-page .method-tables, .workstation-card .method-tables { margin-top: 3mm; }
+.cookbook-page .method-table h3, .workstation-card .method-table h3 { margin: 0 0 1.5mm; font-size: 8pt; }
+.cookbook-page .method-table table, .workstation-card .method-table table { width: 100%; border-collapse: collapse; font-size: 7pt; }
+.cookbook-page .method-table th, .cookbook-page .method-table td,
+.workstation-card .method-table th, .workstation-card .method-table td { padding: 1.2mm; border: .2mm solid #c9d2c8; text-align: left; }
+.cookbook-page .method-table ul, .workstation-card .method-table ul { margin: 1.5mm 0 0; padding-left: 4mm; font-size: 6.5pt; }
 .cookbook-fill-later { padding: 3mm; border: .3mm dashed #c7a45b; border-radius: 2mm; color: #765923; background: #fbf5e6; font-size: 8pt; }
+.cookbook-fill-later--lines {
+  min-height: 35mm;
+  background-color: #fbf5e6;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 7mm,
+    #d9c9a2 7.2mm,
+    transparent 7.4mm
+  );
+}
+.cookbook-missing-fields { margin: 0 0 4mm; padding: 2mm 3mm; border-left: 1mm solid #c9962c; color: #6f5422; background: #fff8e8; font-size: 8pt; }
 .cookbook-components,
 .cookbook-operational-notes { margin-top: 4mm; padding: 3mm; border-radius: 2mm; background: #f3f2ed; font-size: 7.5pt; }
 .cookbook-components ul,
@@ -443,6 +461,9 @@
 
 .print-collection label:hover { background: #eef4ef; }
 .print-collection input { width: 1rem; height: 1rem; margin-top: .05rem; flex: none; accent-color: var(--cb-green); }
+.print-collection label > span { min-width: 0; display: grid; gap: .12rem; }
+.print-collection label strong { overflow-wrap: anywhere; font-size: .8rem; }
+.print-collection label small { color: var(--cb-muted); font-size: .7rem; }
 .print-empty-search { margin: .75rem 0 0; color: var(--cb-muted); font-size: .82rem; }
 
 .print-selected {
@@ -599,6 +620,18 @@
   padding: 0.25rem 0 1rem;
 }
 
+@media screen and (min-width: 68.001rem) {
+  .print-preview {
+    container-type: inline-size;
+    overflow-x: hidden;
+  }
+
+  .print-preview > .workstation-sheet,
+  .print-preview > .two-up-sheet {
+    zoom: min(1, calc(100cqw / 210mm));
+  }
+}
+
 .workstation-sheet {
   page: workstation;
   width: 210mm;
@@ -751,6 +784,32 @@
   min-width: 0;
   margin: 0;
   padding-left: 6mm;
+}
+
+.workstation-fillback {
+  grid-column: 1 / -1;
+  min-height: 24mm;
+  padding: 2mm;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  gap: 1mm 3mm;
+  border: .3mm dashed #b8944e;
+  color: #6f5422;
+  background: #fffaf0;
+  font-size: 8pt;
+}
+
+.workstation-fillback > div {
+  grid-column: 1 / -1;
+  min-height: 15mm;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 4.5mm,
+    #d8cbb9 4.7mm,
+    transparent 4.9mm
+  );
 }
 
 .workstation-step {

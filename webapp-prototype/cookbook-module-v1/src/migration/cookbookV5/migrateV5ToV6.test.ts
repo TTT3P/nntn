@@ -3,8 +3,8 @@ import catalogJson from "../../data/catalog/recipe-catalog-85.json";
 import crosswalkJson from "../../data/catalog/v5-recipe-crosswalk.json";
 import fixture from "../../data/fixtures/first-set.json";
 import { withOwnerConfirmedEggRecipe } from "../../test/ownerConfirmedEggRecipe";
-import { parseRecipeCatalog } from "../catalog/recipeCatalog";
-import { parseKitchenSotDocument } from "../sot/kitchenSotDocument";
+import { parseRecipeCatalog } from "../../domain/catalog/recipeCatalog";
+import { parseKitchenSotDocument } from "../../domain/sot/kitchenSotDocument";
 import { formatV6Quantity, migrateV5ToV6 } from "./migrateV5ToV6";
 
 describe("V5 to V6 migration", () => {

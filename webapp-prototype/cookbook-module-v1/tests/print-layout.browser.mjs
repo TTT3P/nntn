@@ -5,6 +5,7 @@ import { createServer } from "vite";
 const host = "127.0.0.1";
 const port = 4175;
 const origin = `http://${host}:${port}`;
+const usePlaywrightBrowser = (process.env.PLAYWRIGHT_BROWSERS_PATH?.length ?? 0) > 0;
 const systemBrowsers = [
   process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -23,7 +24,8 @@ async function connectOrLaunchBrowser() {
   }
   return chromium.launch({
     headless: true,
-    ...(systemBrowsers[0] ? { executablePath: systemBrowsers[0] } : {}),
+    ...(!usePlaywrightBrowser && systemBrowsers[0] ? { executablePath: systemBrowsers[0] } : {}),
+    ...(process.env.PLAYWRIGHT_SINGLE_PROCESS === "1" ? { args: ["--single-process"] } : {}),
   });
 }
 

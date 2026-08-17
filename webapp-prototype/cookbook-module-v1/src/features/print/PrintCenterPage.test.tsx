@@ -58,6 +58,7 @@ function serviceRecipe(overrides: Parameters<typeof makeRecipe>[0] = {}) {
       }),
     ],
     methodText: "จัดเสิร์ฟตามขั้นตอน",
+    yieldText: "1 เสิร์ฟ",
     workDocuments: {
       service: {
         stage: "service",
@@ -182,7 +183,7 @@ function v6PrintDocument(): CookbookV6Document {
     recipes: [{
       recipeId: "RCP-001", code: "RCP-001", name: "เมนูทดสอบ", kind: "sellable_menu",
       category: "เมนู", active: true, reviewState: "confirmed_by_owner", sourceLocators: [],
-      yieldText: "", operationalNotes: [], methodDecisionNote: "",
+      yieldText: "1 เสิร์ฟ", operationalNotes: [], methodDecisionNote: "",
       ingredients: [{
         lineId: "rice", name: "ข้าวสุก", kind: "ingredient", amountText: "199", unitText: "กรัม",
         sourceDisplayText: "199 กรัม", ingredientId: null, ingredientSpecificationId: null, componentRecipeId: null, servingNote: "ตัก 199 กรัม",
@@ -214,6 +215,20 @@ function renderWithCookbookDocument(document: CookbookV6Document) {
 }
 
 describe("PrintCenterPage", () => {
+  test("restores a complete print workspace from its URL", async () => {
+    renderWithPrototype(<PrintCenterPage />, {
+      snapshot: makeSnapshot({ recipes: [serviceRecipe()] }),
+      route: "/print?recipe=165&output=master&stage=service&template=two-up&status=approved&dependencies=reference",
+    });
+
+    expect(screen.getByRole("checkbox", { name: "ข้าวหน้าเนื้อตุ๋น" })).toBeChecked();
+    expect(screen.getByRole("button", { name: /A4 สูตรเต็ม/u })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByLabelText("เลือกใบงานที่จะพิมพ์")).toHaveValue("service");
+    expect(screen.getByLabelText("รูปแบบกระดาษ")).toHaveValue("two-up");
+    expect(screen.getByLabelText("แสดงสูตรสถานะ")).toHaveValue("approved");
+    expect(screen.getByLabelText("สูตรประกอบ")).toHaveValue("reference");
+  });
+
   test("presents the three output intents and controlled print collections", () => {
     renderWithPrototype(<PrintCenterPage />, {
       snapshot: makeSnapshot({
@@ -434,7 +449,7 @@ describe("PrintCenterPage", () => {
     await screen.findByRole("heading", { name: "ศูนย์การพิมพ์" });
 
     expect(view.container.textContent).not.toMatch(/\b(?:AI|Prototype|Mock|V4|V5|V6|schema|source|review|blocker|provenance|candidate|Supabase|gateway|snapshot|local[- ]session|session)\b/iu);
-    expect(view.container).toHaveTextContent("สถานะสูตร: พร้อมใช้");
+    expect(view.container).toHaveTextContent("สถานะสูตร: ข้อมูลครบ");
   });
 
   test("uses the loaded V5 raw document instead of the stale read projection", async () => {
@@ -495,7 +510,7 @@ describe("PrintCenterPage", () => {
     expect(cards.length).toBeGreaterThan(0);
     for (const card of cards) {
       expect(within(card).getByText("สถานะสูตร: ข้อมูลยังไม่ครบ")).toBeVisible();
-      expect(within(card).queryByText("สถานะสูตร: พร้อมใช้"))
+      expect(within(card).queryByText("สถานะสูตร: ข้อมูลครบ"))
         .not.toBeInTheDocument();
     }
   });
@@ -557,6 +572,8 @@ describe("PrintCenterPage", () => {
       });
       expect(cards).toHaveLength(recipeId === 2 ? 2 : 1);
       expect(within(cards[0]!).getByText("สถานะสูตร: ข้อมูลยังไม่ครบ")).toBeVisible();
+      expect(within(cards[0]!).getByRole("region", { name: "พื้นที่ให้ครัวเติมข้อมูล" }))
+        .toHaveTextContent("วิธีทำ");
     },
   );
 
@@ -587,7 +604,7 @@ describe("PrintCenterPage", () => {
     );
     expect(screen.getByRole("combobox", { name: "แสดงสูตรสถานะ" })).toBeVisible();
     expect(screen.getByRole("option", { name: "ทุกสถานะ (รวมรอข้อมูล)" })).toBeVisible();
-    expect(screen.getByRole("option", { name: "เฉพาะพร้อมใช้" })).toBeVisible();
+    expect(screen.getByRole("option", { name: "เฉพาะข้อมูลครบ" })).toBeVisible();
 
     const advancedControls = within(advancedSettings!);
     expect(advancedControls.queryByRole("combobox", { name: "จุดงาน" })).not.toBeInTheDocument();
@@ -608,7 +625,7 @@ describe("PrintCenterPage", () => {
     });
 
     const choices = screen.getAllByRole("checkbox");
-    expect(choices.map((choice) => choice.parentElement?.textContent)).toEqual([
+    expect(choices.map((choice) => choice.getAttribute("aria-label"))).toEqual([
       "สูตร ก",
       "สูตร ข",
     ]);
@@ -994,7 +1011,7 @@ describe("PrintCenterPage", () => {
     if (page.kind !== "station") throw new Error("expected station page");
     const pageBefore = structuredClone(page);
     renderWithPrototype(
-      <WorkstationCard page={page} media={media} previewMode="draft" readiness="ready" />,
+      <WorkstationCard page={page} media={media} previewMode="draft" readiness="ready" missingFields={[]} />,
       { snapshot },
     );
     expect(screen.getAllByText("จัดข้าวลงจานตามต้นฉบับ").length).toBeGreaterThan(0);

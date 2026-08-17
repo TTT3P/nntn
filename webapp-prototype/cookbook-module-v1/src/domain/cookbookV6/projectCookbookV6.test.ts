@@ -8,7 +8,7 @@ import { makeSnapshot } from "../../test/builders";
 import { buildRecipeGraph } from "../graph/recipeGraph";
 import { parseRecipeCatalog } from "../catalog/recipeCatalog";
 import { parseKitchenSotDocument } from "../sot/kitchenSotDocument";
-import { migrateV5ToV6 } from "./migrateV5ToV6";
+import { migrateV5ToV6 } from "../../migration/cookbookV5/migrateV5ToV6";
 import { projectCookbookV6 } from "./projectCookbookV6";
 
 function v6Document() {

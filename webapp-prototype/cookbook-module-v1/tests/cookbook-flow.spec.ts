@@ -20,7 +20,9 @@ test("finds the Thai menu, opens its related recipes, and previews the 180 gram 
 
   await expect(page.getByRole("row", { name: /ข้าวหอมมะลิหุงสุก\s+180 กรัม/u })).toBeVisible();
   await expect(page.getByRole("row", { name: /72 กรัม/u })).toHaveCount(0);
-  await expect(page.getByText("จัดเสิร์ฟ").first()).toBeVisible();
+  await expect(page.getByRole("article", {
+    name: "ข้าวหน้าเนื้อตุ๋น · จัดเสิร์ฟ · ส่วน 1 จาก 1",
+  })).toBeVisible();
 });
 
 test("downloads the current Cookbook JSON before revoking its object URL", async ({ page }) => {

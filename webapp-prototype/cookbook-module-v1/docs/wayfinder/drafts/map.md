@@ -27,18 +27,34 @@ Deliver an implemented, production-deployable NNTN Cookbook codebase that owns r
 
 - Ingredient identity and migration policy: `docs/superpowers/specs/2026-08-11-cookbook-ingredient-master-identity-migration-design.md`.
 - [NNTN Stock Connector and Purchase Pack contract](https://github.com/TTT3P/nntn/issues/34): `docs/superpowers/specs/2026-08-12-nntn-stock-connector-purchase-pack-design.md`.
+- CP8 Sales Catalog, pricing, Menu R&D and publishing direction: `docs/superpowers/specs/2026-08-16-sales-catalog-pricing-menu-rd-design.md`.
 - Protected rail: evidence -> ingredient identity -> connector/pack -> measurement/cost contract -> human workflow -> persistence -> migration/release -> Sales Catalog/Menu Publishing.
+
+### CP8 downstream branches
+
+CP8 is one downstream destination with bounded branches, not a second independent framework:
+
+1. **Recipe/Menu R&D** — Menu Development Project, Experiment Revision, tasting feedback and approved promotion into a Recipe Revision.
+2. **Sales identity** — Sales Item, Recipe Configuration, portion/size choices and channel-safe Modifier Groups without copying recipe identity.
+3. **Cost policy** — editable Food Cost knowledge rules, configurable overhead scenarios and explicit estimated-versus-actual facts.
+4. **Pricing** — branch/channel Price Sets, owner-selectable rounding, minimum-profit warnings and Campaigns kept separate from base price.
+5. **Pilot and settlement** — Pilot Sale evidence plus later read-only settlement observations from each sales channel.
+6. **Menu publication** — immutable Menu Versions, customer-facing templates and branch/channel rollout verification.
+7. **Provider automation** — optional API publication only after the manual workflow and read-back verification are proven.
+
+The R&D model may be prototyped locally before CP7, but production authority and persistence remain gated by CP6. Real catalog publication remains gated by CP7 migration/release evidence. No CP8 branch may invent or rewrite culinary source facts merely to satisfy a cost or price target.
 
 ## Not yet specified
 
 - Final production persistence shape for the approved Ingredient Master and mappings.
-- Food Cost observation selection, yield/waste, rounding, staleness and recursive missing-data behavior after the approved Connector boundary.
+- Food Cost observation selection, yield/waste, staleness and recursive missing-data behavior after the approved Connector boundary.
 - Recursive component costing, cycle handling, effective price selection and how revisions freeze or refresh derived cost.
 - Which convenience capabilities earn space in V1, their interaction hierarchy, and motion/accessibility limits.
 - JSON versus CSV export contracts, import/restore safety, and which formats preserve recipe graphs and provenance.
 - Production document/schema boundary, revision history, auth/session behavior, conflict handling, backup and recovery.
 - Migration and reconciliation of the current 87-recipe catalog plus existing ingredient/cost data.
 - Vertical implementation waves, full verification gates, release evidence and rollback.
+- Factual CP8 inputs that still require evidence: channel Food Cost benchmarks, fee contracts/effective dates, settlement export mappings, initial overhead presets/forecast volumes, customer menu templates/copy and future provider/API permissions.
 
 ## Out of scope
 
