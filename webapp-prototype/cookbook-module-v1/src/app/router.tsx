@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
 import { HashRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { resolveCookbookRuntime, type CookbookRuntime } from "../config/cookbookRuntime";
+import {
+  isCookbookCapabilityAvailable,
+  resolveCookbookCapabilities,
+} from "../config/cookbookCapabilities.ts";
 import { RecipeLibraryPage } from "../features/library/RecipeLibraryPage";
 import { RecipeDetailPage } from "../features/recipe/RecipeDetailPage";
 import { RecipeEditor } from "../features/recipe/RecipeEditor";
@@ -81,26 +85,27 @@ function KitchenRoutes() {
 }
 
 function OwnerRoutes({ runtime }: { runtime: CookbookRuntime }) {
-  const writeRoute = (element: ReactNode) => runtime.writable
+  const capabilities = resolveCookbookCapabilities(runtime);
+  const writeRoute = (element: ReactNode) => isCookbookCapabilityAvailable(capabilities, "recipe-management")
     ? element
     : <Navigate to="/recipes" replace />;
-  const managedDataRoute = (element: ReactNode) => runtime.source === "fixture"
-    ? <Navigate to="/recipes" replace />
-    : element;
+  const foodCostRoute = (element: ReactNode) => isCookbookCapabilityAvailable(capabilities, "food-cost")
+    ? element
+    : <Navigate to="/recipes" replace />;
 
-  const menuProductionRoute = runtime.source === "local-filesystem"
+  const menuProductionRoute = isCookbookCapabilityAvailable(capabilities, "menu-production")
     ? <MenuProductionPage />
     : <MenuProductionUnavailablePage />;
-  const menuPrintRoute = runtime.source === "local-filesystem"
+  const menuPrintRoute = isCookbookCapabilityAvailable(capabilities, "menu-production")
     ? <MenuProductionPage print />
     : <MenuProductionUnavailablePage />;
-  const pricingRoute = runtime.source === "local-filesystem"
+  const pricingRoute = isCookbookCapabilityAvailable(capabilities, "pricing")
     ? <PricingPage />
     : <PricingUnavailablePage />;
-  const menuDevelopmentRoute = runtime.source === "local-filesystem"
+  const menuDevelopmentRoute = isCookbookCapabilityAvailable(capabilities, "menu-development")
     ? <MenuDevelopmentPage />
     : <MenuDevelopmentUnavailablePage />;
-  const branchCommercialRoute = runtime.source === "local-filesystem"
+  const branchCommercialRoute = isCookbookCapabilityAvailable(capabilities, "branch-commercial")
     ? <LocalBranchCommercialProvider><BranchCommercialPage /></LocalBranchCommercialProvider>
     : <BranchCommercialUnavailablePage />;
 
@@ -108,8 +113,8 @@ function OwnerRoutes({ runtime }: { runtime: CookbookRuntime }) {
     <Route path="/" element={<Navigate to="/home" replace />} />
     <Route path="/home" element={(
       <CookbookHomePage
-        writable={runtime.writable}
-        foodCostAvailable={runtime.source !== "fixture"}
+        writable={isCookbookCapabilityAvailable(capabilities, "recipe-management")}
+        foodCostAvailable={isCookbookCapabilityAvailable(capabilities, "food-cost")}
       />
     )} />
     <Route path="/recipes" element={<OwnerRecipeLibraryRoute writable={runtime.writable} />} />
@@ -119,15 +124,15 @@ function OwnerRoutes({ runtime }: { runtime: CookbookRuntime }) {
     <Route path="/print" element={<PrintCenterPage />} />
     <Route path="/ingredients/new" element={writeRoute(<IngredientCreateUnavailablePage />)} />
     <Route path="/ingredients/replace" element={writeRoute(<IngredientReplacementPage />)} />
-    <Route path="/food-cost" element={managedDataRoute(<FoodCostPage />)} />
-    <Route path="/food-cost/:recipeId" element={managedDataRoute(<FoodCostPage />)} />
+    <Route path="/food-cost" element={foodCostRoute(<FoodCostPage />)} />
+    <Route path="/food-cost/:recipeId" element={foodCostRoute(<FoodCostPage />)} />
     <Route path="/pricing/:priceSetId" element={pricingRoute} />
     <Route path="/menu-development/:projectId" element={menuDevelopmentRoute} />
     <Route path="/menus/:menuVersionId" element={menuProductionRoute} />
     <Route path="/menus/:menuVersionId/print" element={menuPrintRoute} />
     <Route path="/branches" element={branchCommercialRoute} />
     <Route path="/knowledge" element={<MeasurementKnowledgePage />} />
-    <Route path="/settings" element={<CookbookSettingsPage />} />
+    <Route path="/settings" element={<CookbookSettingsPage runtime={runtime} />} />
     <Route path="*" element={<RoutePlaceholder title="ไม่พบหน้าที่ต้องการ" />} />
   </Routes></LocalMenuVersionProvider></LocalPricingProvider></LocalMenuDevelopmentProvider>;
 }

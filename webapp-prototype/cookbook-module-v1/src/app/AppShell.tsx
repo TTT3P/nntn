@@ -1,6 +1,10 @@
 import { Link, useLocation } from "react-router-dom";
 import { useState, type ReactNode } from "react";
 import { resolveCookbookRuntime, type CookbookRuntime } from "../config/cookbookRuntime";
+import {
+  isCookbookCapabilityAvailable,
+  resolveCookbookCapabilities,
+} from "../config/cookbookCapabilities.ts";
 import { useOptionalCookbookDocument } from "../features/cookbook/CookbookDocumentProvider";
 import "./product.css";
 
@@ -106,14 +110,15 @@ export function AppShell({
   const [menuOpen, setMenuOpen] = useState(false);
   const active = currentSection(location.pathname, location.search);
   const kitchenSurface = runtime.surface === "kitchen";
-  const localMenuDevelopmentAvailable = runtime.source === "local-filesystem";
-  const localBranchCommercialAvailable = runtime.source === "local-filesystem";
+  const capabilities = resolveCookbookCapabilities(runtime);
   const primaryItems = kitchenSurface ? PRIMARY_ITEMS.filter(({ section }) => section !== "home") : PRIMARY_ITEMS;
   const managementItems = MANAGEMENT_ITEMS.filter(({ section }) => (
-    (runtime.writable || (section !== "manage" && section !== "replacement")) &&
-    (runtime.source !== "fixture" || (section !== "food-cost" && section !== "pricing")) &&
-    (localMenuDevelopmentAvailable || section !== "development") &&
-    (localBranchCommercialAvailable || section !== "branches")
+    (isCookbookCapabilityAvailable(capabilities, "recipe-management") || (section !== "manage" && section !== "replacement")) &&
+    (isCookbookCapabilityAvailable(capabilities, "food-cost") || section !== "food-cost") &&
+    (isCookbookCapabilityAvailable(capabilities, "menu-development") || section !== "development") &&
+    (isCookbookCapabilityAvailable(capabilities, "pricing") || section !== "pricing") &&
+    (isCookbookCapabilityAvailable(capabilities, "menu-production") || section !== "menus") &&
+    (isCookbookCapabilityAvailable(capabilities, "branch-commercial") || section !== "branches")
   ));
   const navigationItems = kitchenSurface ? primaryItems : [...primaryItems, ...managementItems];
   const activeLabel = navigationItems.find(({ section }) => section === active)?.label ?? "Cookbook";

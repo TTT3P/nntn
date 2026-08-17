@@ -234,4 +234,22 @@ describe("AppRoutes", () => {
       expect(screen.queryByRole("link", { name: "สาขาและเมนู" })).not.toBeInTheDocument();
     },
   );
+
+  test.each([
+    ["/pricing/price-set-local-evaluation", "ยังไม่เชื่อมข้อมูลตั้งราคา"],
+    ["/menus/local-evaluation-menu", "ยังไม่เชื่อมข้อมูลผลิตเมนู"],
+  ] as const)("keeps the managed-owner route %s unavailable until its provider is bound", async (path, heading) => {
+    renderProductRoute(path, resolveCookbookRuntime("managed-owner"));
+    expect(await screen.findByRole("heading", { name: heading })).toBeVisible();
+  });
+
+  test("shows the managed-owner integration queue without claiming production readiness", async () => {
+    renderProductRoute("/settings", resolveCookbookRuntime("managed-owner"));
+
+    expect(await screen.findByRole("heading", { name: "ตั้งค่า Cookbook" })).toBeVisible();
+    expect(screen.getByText("Managed Owner")).toBeVisible();
+    expect(screen.getAllByText("พร้อมในโหมดนี้")).toHaveLength(2);
+    expect(screen.getAllByText("รอเชื่อมระบบจริง")).toHaveLength(4);
+    expect(document.body).not.toHaveTextContent("พร้อมขึ้น production");
+  });
 });

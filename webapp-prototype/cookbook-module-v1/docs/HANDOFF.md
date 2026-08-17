@@ -687,3 +687,18 @@ Next milestone: owner reconciliation plus managed Ingredient Master/Recipe Revis
   `git diff --check` pass. Ports `4173` and `5173` are clear. Real V6 remains
   `182093` bytes with SHA-256
   `96775abb92580182e4c9b4bb324d199a8bf4bb043b572170e379276119031695`.
+
+## Production Integration capability checkpoint — 2026-08-18
+
+- Added one fail-closed runtime capability contract shared by route guards,
+  management navigation and the Settings status view. Managed Owner no longer
+  exposes Pricing or Menu Production links while those routes still require
+  unbound providers.
+- The Settings page now shows the active runtime and six workflow capabilities as
+  `พร้อมในโหมดนี้`, `รอเชื่อมระบบจริง` or `ไม่เปิดในโหมดนี้`, with explicit copy
+  that this status is not production approval.
+- Local Tracer remains the only runtime that opens Menu R&D, Pricing, Menu
+  Production and Branch Commercial. Managed Owner keeps current recipe management
+  and Food Cost available while the four product providers remain fail-closed.
+- No identity provider, database, branch/channel record, secret, external API,
+  managed write, deployment or production resource was created or changed.

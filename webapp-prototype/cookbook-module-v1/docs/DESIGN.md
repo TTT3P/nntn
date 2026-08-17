@@ -389,6 +389,24 @@ manual แยกตามคู่ `สาขา × ช่องทาง` แ�
 - recipe ID ที่ไม่มีจริงต้องแสดง not-found ที่คนเข้าใจ ห้ามแอบเปิดสูตรอื่น;
 - route เป็น presentation state เท่านั้น ไม่สร้างข้อมูลต้นทุนหรือ persistence ชุดใหม่.
 
+### Runtime capability and Production Integration status
+
+เมนูนำทาง route guard และหน้า `ตั้งค่า` ต้องอ่าน capability จาก contract เดียวกัน
+เพื่อไม่ให้ผู้ใช้เห็นลิงก์ที่เปิดแล้วพบ dead end และไม่ให้ UI อ้างว่าระบบจริงพร้อมเพียง
+เพราะ domain/local tracer ทำงานแล้ว
+
+- capability ขั้น owner แยกเป็น `จัดการสูตร`, `ต้นทุนสูตร`, `พัฒนาเมนู`, `ตั้งราคา`,
+  `ผลิตเมนู` และ `สาขา/ช่องทาง`;
+- `local-filesystem` เปิด workflow เหล่านี้เพื่อทดสอบ framework โดยต้องติดป้ายว่าเป็น
+  Local Tracer และไม่ใช่ข้อมูลจริง;
+- `managed-owner` เปิดเฉพาะ workflow ที่มี transport ปัจจุบัน ส่วน Menu R&D, Pricing,
+  Menu Production และ Branch Commercial อยู่สถานะ `รอเชื่อมระบบจริง` จนมี provider;
+- `fixture-demo` และ `managed-kitchen` ไม่เปิด owner-only capability;
+- หน้า `ตั้งค่า` แสดง runtime ปัจจุบัน รายการ capability และเหตุผล แต่ห้ามใช้คำว่า
+  พร้อมขึ้น production;
+- identity, provider resources/secrets, branch/channel records, backup/restore,
+  staging evidence, actual-device print และ deploy/cutover เป็น release gate แยกเสมอ.
+
 กติกา URL ทั้งระบบอยู่ใน [`2026-08-13-app-wide-routing-deep-link-contract.md`](./superpowers/specs/2026-08-13-app-wide-routing-deep-link-contract.md). ทุก resource หรือมุมมองที่ควรกลับมาเปิดซ้ำ ส่งต่อ คั่นหน้า รีเฟรช หรือใช้ Back/Forward ต้องเป็น Addressable UI; modal, toast, hover และ input ที่ยังไม่บันทึกไม่ต้องมี deep link.
 
 ### Recipe Editor — active product workflow
