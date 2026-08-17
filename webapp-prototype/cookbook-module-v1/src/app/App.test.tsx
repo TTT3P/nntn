@@ -12,6 +12,7 @@ import { parseKitchenSotDocument } from "../domain/sot/kitchenSotDocument";
 import { makeSnapshot } from "../test/builders";
 import { withOwnerConfirmedEggRecipe } from "../test/ownerConfirmedEggRecipe";
 import { App } from "./App";
+import type { CookbookProductIntegration } from "./router";
 
 declare const process: {
   getBuiltinModule(name: "node:fs"): { readFileSync(path: string, encoding: "utf8"): string };
@@ -96,6 +97,36 @@ test("applies the managed kitchen surface at the App boundary", async () => {
   expect(screen.queryByRole("link", { name: "จัดการสูตร" })).not.toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "แก้ไขสูตร" })).not.toBeInTheDocument();
   expect(client.save).not.toHaveBeenCalled();
+});
+
+test("forwards a concrete managed product integration from the App composition root", async () => {
+  window.location.hash = "#/pricing/price-set-live";
+  const productIntegration: CookbookProductIntegration = {
+    Provider({ children }) {
+      return <>{children}</>;
+    },
+    routes: {
+      pricing: {
+        entryPath: "/pricing/price-set-live",
+        element: <section><h1>Managed Pricing</h1></section>,
+      },
+    },
+  };
+
+  render(
+    <App
+      repository={repository()}
+      documentClient={productClient()}
+      runtime={resolveCookbookRuntime("managed-owner")}
+      productIntegration={productIntegration}
+    />,
+  );
+
+  expect(await screen.findByRole("heading", { name: "Managed Pricing" })).toBeVisible();
+  expect(screen.getByRole("link", { name: "ตั้งราคาขาย" })).toHaveAttribute(
+    "href",
+    "#/pricing/price-set-live",
+  );
 });
 
 test("renders the fixture demo without network access or write navigation", async () => {

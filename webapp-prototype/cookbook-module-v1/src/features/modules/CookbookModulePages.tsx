@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import {
   resolveCookbookCapabilities,
+  type CookbookCapability,
   type CookbookCapabilityStatus,
 } from "../../config/cookbookCapabilities.ts";
 import { resolveCookbookRuntime, type CookbookRuntime } from "../../config/cookbookRuntime.ts";
@@ -45,10 +46,12 @@ const STATUS_LABELS: Record<CookbookCapabilityStatus, string> = {
 
 export function CookbookSettingsPage({
   runtime = resolveCookbookRuntime("local-filesystem"),
+  capabilities: suppliedCapabilities,
 }: {
   runtime?: CookbookRuntime;
+  capabilities?: readonly CookbookCapability[];
 }) {
-  const capabilities = resolveCookbookCapabilities(runtime);
+  const capabilities = suppliedCapabilities ?? resolveCookbookCapabilities(runtime);
   return <section className="module-page" aria-labelledby="settings-title">
     <header className="page-heading"><div><h1 id="settings-title">ตั้งค่า Cookbook</h1><p>ดูโหมดข้อมูลและขอบเขต workflow ที่เปิดใช้อยู่</p></div></header>
     <section className="module-page__workspace settings-readiness" aria-labelledby="settings-runtime-title">

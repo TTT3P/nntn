@@ -11,7 +11,7 @@ import { InMemoryRecipeRevisionStore } from "../data/revisions/InMemoryRecipeRev
 import { PrototypeProvider } from "../prototype/PrototypeProvider";
 import { makeRecipe, makeSnapshot } from "../test/builders";
 import { makeIngredientMasterSnapshot } from "../test/ingredientBuilders";
-import { AppRoutes } from "./router";
+import { AppRoutes, type CookbookProductIntegration } from "./router";
 
 afterEach(cleanup);
 
@@ -28,7 +28,11 @@ function productDocument(): CookbookV6Document {
   };
 }
 
-function renderProductRoute(path: string, runtime?: CookbookRuntime) {
+function renderProductRoute(
+  path: string,
+  runtime?: CookbookRuntime,
+  productIntegration?: CookbookProductIntegration,
+) {
   const document = productDocument();
   const client: CookbookDocumentClient = {
     load: vi.fn(async () => ({ document, baseSha256: "c".repeat(64), origin: "synthesized" as const, path: "draft.json" })),
@@ -39,7 +43,9 @@ function renderProductRoute(path: string, runtime?: CookbookRuntime) {
       <IngredientMasterProvider client={{ load: vi.fn(async () => ({ snapshot: makeIngredientMasterSnapshot(), revision: "d".repeat(64) })) }}>
         <CookbookDocumentProvider client={client} mediaSnapshot={makeSnapshot({ recipes: [], media: [], stepMedia: [] })}>
           <RecipeRevisionProvider store={new InMemoryRecipeRevisionStore()}>
-            <MemoryRouter initialEntries={[path]}><AppRoutes runtime={runtime} /></MemoryRouter>
+            <MemoryRouter initialEntries={[path]}>
+              <AppRoutes runtime={runtime} productIntegration={productIntegration} />
+            </MemoryRouter>
           </RecipeRevisionProvider>
         </CookbookDocumentProvider>
       </IngredientMasterProvider>
@@ -241,6 +247,59 @@ describe("AppRoutes", () => {
   ] as const)("keeps the managed-owner route %s unavailable until its provider is bound", async (path, heading) => {
     renderProductRoute(path, resolveCookbookRuntime("managed-owner"));
     expect(await screen.findByRole("heading", { name: heading })).toBeVisible();
+  });
+
+  test("opens only an injected managed workflow and derives navigation from the same binding", async () => {
+    const productIntegration: CookbookProductIntegration = {
+      Provider({ children }) {
+        return <section data-testid="managed-product-provider">{children}</section>;
+      },
+      routes: {
+        pricing: {
+          entryPath: "/pricing/price-set-live",
+          element: <section><h1>ตั้งราคาจาก provider จริง</h1></section>,
+        },
+      },
+    };
+
+    renderProductRoute(
+      "/pricing/price-set-live",
+      resolveCookbookRuntime("managed-owner"),
+      productIntegration,
+    );
+
+    expect(await screen.findByRole("heading", { name: "ตั้งราคาจาก provider จริง" })).toBeVisible();
+    expect(screen.getByTestId("managed-product-provider")).toBeVisible();
+    expect(screen.getByRole("link", { name: "ตั้งราคาขาย" })).toHaveAttribute(
+      "href",
+      "/pricing/price-set-live",
+    );
+    expect(screen.queryByRole("link", { name: "ผลิตเมนูขาย" })).not.toBeInTheDocument();
+    expect(screen.queryByText("ข้อมูลประเมิน local เท่านั้น")).not.toBeInTheDocument();
+  });
+
+  test("rejects a managed route binding with an invalid entry path", async () => {
+    const productIntegration: CookbookProductIntegration = {
+      Provider({ children }) {
+        return <section data-testid="invalid-product-provider">{children}</section>;
+      },
+      routes: {
+        pricing: {
+          entryPath: "",
+          element: <section><h1>ไม่ควรเปิด</h1></section>,
+        },
+      },
+    };
+
+    renderProductRoute(
+      "/pricing/price-set-live",
+      resolveCookbookRuntime("managed-owner"),
+      productIntegration,
+    );
+
+    expect(await screen.findByRole("heading", { name: "ยังไม่เชื่อมข้อมูลตั้งราคา" })).toBeVisible();
+    expect(screen.queryByTestId("invalid-product-provider")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "ตั้งราคาขาย" })).not.toBeInTheDocument();
   });
 
   test("shows the managed-owner integration queue without claiming production readiness", async () => {

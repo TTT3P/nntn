@@ -14,7 +14,7 @@ import { HttpRecipeRevisionStore } from "../data/revisions/HttpRecipeRevisionSto
 import type { RecipeRevisionStore } from "../data/revisions/RecipeRevisionStore";
 import { RecipeRevisionProvider } from "../features/revisions/RecipeRevisionProvider";
 import { PrototypeProvider, usePrototype } from "../prototype/PrototypeProvider";
-import { AppRouter } from "./router";
+import { AppRouter, type CookbookProductIntegration } from "./router";
 import "./styles.css";
 
 const fixtureRepository = new FixtureCookbookRepository();
@@ -60,12 +60,14 @@ export function App({
   documentClient,
   ingredientMasterClient,
   recipeRevisionStore,
+  productIntegration,
   runtime = resolveCookbookRuntime("local-filesystem"),
 }: {
   repository?: CookbookRepository;
   documentClient?: CookbookDocumentClient | null;
   ingredientMasterClient?: IngredientMasterClient;
   recipeRevisionStore?: RecipeRevisionStore;
+  productIntegration?: CookbookProductIntegration;
   runtime?: CookbookRuntime;
 }) {
   const activeDocumentClient = documentClient === undefined
@@ -77,7 +79,7 @@ export function App({
   const activeRecipeRevisionStore = recipeRevisionStore ?? (
     runtime.source === "fixture" ? fixtureRecipeRevisionStore : defaultRecipeRevisionStore
   );
-  const routes = <AppRouter runtime={runtime} />;
+  const routes = <AppRouter runtime={runtime} productIntegration={productIntegration} />;
 
   return (
     <PrototypeProvider repository={repository}>

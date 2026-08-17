@@ -1,9 +1,10 @@
-import type { ReactNode } from "react";
+import type { ComponentType, ReactElement, ReactNode } from "react";
 import { HashRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { resolveCookbookRuntime, type CookbookRuntime } from "../config/cookbookRuntime";
 import {
   isCookbookCapabilityAvailable,
   resolveCookbookCapabilities,
+  type CookbookCapabilityId,
 } from "../config/cookbookCapabilities.ts";
 import { RecipeLibraryPage } from "../features/library/RecipeLibraryPage";
 import { RecipeDetailPage } from "../features/recipe/RecipeDetailPage";
@@ -33,6 +34,130 @@ import {
   BranchCommercialUnavailablePage,
 } from "../features/branches/BranchCommercialPage.tsx";
 import { AppShell } from "./AppShell";
+
+interface ProductRouteBinding {
+  readonly entryPath: string;
+  readonly element: ReactElement;
+}
+
+interface MenuProductionRouteBinding extends ProductRouteBinding {
+  readonly printElement: ReactElement;
+}
+
+export interface CookbookProductIntegration {
+  readonly Provider: ComponentType<{ children: ReactNode }>;
+  readonly routes: {
+    readonly menuDevelopment?: ProductRouteBinding;
+    readonly pricing?: ProductRouteBinding;
+    readonly menuProduction?: MenuProductionRouteBinding;
+    readonly branchCommercial?: ProductRouteBinding;
+  };
+}
+
+function LocalProductProvider({ children }: { children: ReactNode }) {
+  return <LocalMenuDevelopmentProvider><LocalPricingProvider><LocalMenuVersionProvider>
+    <LocalBranchCommercialProvider>{children}</LocalBranchCommercialProvider>
+  </LocalMenuVersionProvider></LocalPricingProvider></LocalMenuDevelopmentProvider>;
+}
+
+const LOCAL_PRODUCT_INTEGRATION: CookbookProductIntegration = {
+  Provider: LocalProductProvider,
+  routes: {
+    menuDevelopment: {
+      entryPath: "/menu-development/menu-development-local-evaluation",
+      element: <MenuDevelopmentPage />,
+    },
+    pricing: {
+      entryPath: "/pricing/price-set-local-evaluation",
+      element: <PricingPage />,
+    },
+    menuProduction: {
+      entryPath: "/menus/local-evaluation-menu",
+      element: <MenuProductionPage />,
+      printElement: <MenuProductionPage print />,
+    },
+    branchCommercial: {
+      entryPath: "/branches",
+      element: <BranchCommercialPage />,
+    },
+  },
+};
+
+function validEntryPath(capabilityId: CookbookCapabilityId, entryPath: string): boolean {
+  const patterns: Partial<Record<CookbookCapabilityId, RegExp>> = {
+    "menu-development": /^\/menu-development\/[^/?#]+$/u,
+    pricing: /^\/pricing\/[^/?#]+$/u,
+    "menu-production": /^\/menus\/[^/?#]+$/u,
+    "branch-commercial": /^\/branches$/u,
+  };
+  return patterns[capabilityId]?.test(entryPath) ?? false;
+}
+
+function normalizeProductIntegration(
+  integration: CookbookProductIntegration | null,
+): CookbookProductIntegration | null {
+  if (integration === null) return null;
+  const routes: CookbookProductIntegration["routes"] = {
+    ...(integration.routes.menuDevelopment !== undefined && validEntryPath(
+      "menu-development",
+      integration.routes.menuDevelopment.entryPath,
+    ) ? { menuDevelopment: integration.routes.menuDevelopment } : {}),
+    ...(integration.routes.pricing !== undefined && validEntryPath(
+      "pricing",
+      integration.routes.pricing.entryPath,
+    ) ? { pricing: integration.routes.pricing } : {}),
+    ...(integration.routes.menuProduction !== undefined && validEntryPath(
+      "menu-production",
+      integration.routes.menuProduction.entryPath,
+    ) ? { menuProduction: integration.routes.menuProduction } : {}),
+    ...(integration.routes.branchCommercial !== undefined && validEntryPath(
+      "branch-commercial",
+      integration.routes.branchCommercial.entryPath,
+    ) ? { branchCommercial: integration.routes.branchCommercial } : {}),
+  };
+  return Object.keys(routes).length === 0 ? null : { Provider: integration.Provider, routes };
+}
+
+function activeProductIntegration(
+  runtime: CookbookRuntime,
+  managedIntegration: CookbookProductIntegration | undefined,
+): CookbookProductIntegration | null {
+  if (runtime.mode === "local-filesystem") return normalizeProductIntegration(LOCAL_PRODUCT_INTEGRATION);
+  if (runtime.mode === "managed-owner") return normalizeProductIntegration(managedIntegration ?? null);
+  return null;
+}
+
+function integrationCapabilities(
+  integration: CookbookProductIntegration | null,
+): readonly CookbookCapabilityId[] {
+  if (integration === null) return [];
+  const capabilities: CookbookCapabilityId[] = [];
+  if (integration.routes.menuDevelopment !== undefined) capabilities.push("menu-development");
+  if (integration.routes.pricing !== undefined) capabilities.push("pricing");
+  if (integration.routes.menuProduction !== undefined) capabilities.push("menu-production");
+  if (integration.routes.branchCommercial !== undefined) capabilities.push("branch-commercial");
+  return capabilities;
+}
+
+function integrationEntryPaths(
+  integration: CookbookProductIntegration | null,
+): Partial<Record<CookbookCapabilityId, string>> {
+  if (integration === null) return {};
+  return {
+    ...(integration.routes.menuDevelopment === undefined ? {} : {
+      "menu-development": integration.routes.menuDevelopment.entryPath,
+    }),
+    ...(integration.routes.pricing === undefined ? {} : {
+      pricing: integration.routes.pricing.entryPath,
+    }),
+    ...(integration.routes.menuProduction === undefined ? {} : {
+      "menu-production": integration.routes.menuProduction.entryPath,
+    }),
+    ...(integration.routes.branchCommercial === undefined ? {} : {
+      "branch-commercial": integration.routes.branchCommercial.entryPath,
+    }),
+  };
+}
 
 function RoutePlaceholder({ title }: { title: string }) {
   return (
@@ -84,8 +209,15 @@ function KitchenRoutes() {
   </Routes>;
 }
 
-function OwnerRoutes({ runtime }: { runtime: CookbookRuntime }) {
-  const capabilities = resolveCookbookCapabilities(runtime);
+function OwnerRoutes({
+  runtime,
+  productIntegration,
+  capabilities,
+}: {
+  runtime: CookbookRuntime;
+  productIntegration: CookbookProductIntegration | null;
+  capabilities: ReturnType<typeof resolveCookbookCapabilities>;
+}) {
   const writeRoute = (element: ReactNode) => isCookbookCapabilityAvailable(capabilities, "recipe-management")
     ? element
     : <Navigate to="/recipes" replace />;
@@ -93,23 +225,17 @@ function OwnerRoutes({ runtime }: { runtime: CookbookRuntime }) {
     ? element
     : <Navigate to="/recipes" replace />;
 
-  const menuProductionRoute = isCookbookCapabilityAvailable(capabilities, "menu-production")
-    ? <MenuProductionPage />
-    : <MenuProductionUnavailablePage />;
-  const menuPrintRoute = isCookbookCapabilityAvailable(capabilities, "menu-production")
-    ? <MenuProductionPage print />
-    : <MenuProductionUnavailablePage />;
-  const pricingRoute = isCookbookCapabilityAvailable(capabilities, "pricing")
-    ? <PricingPage />
-    : <PricingUnavailablePage />;
-  const menuDevelopmentRoute = isCookbookCapabilityAvailable(capabilities, "menu-development")
-    ? <MenuDevelopmentPage />
-    : <MenuDevelopmentUnavailablePage />;
-  const branchCommercialRoute = isCookbookCapabilityAvailable(capabilities, "branch-commercial")
-    ? <LocalBranchCommercialProvider><BranchCommercialPage /></LocalBranchCommercialProvider>
-    : <BranchCommercialUnavailablePage />;
+  const menuProductionRoute = productIntegration?.routes.menuProduction?.element
+    ?? <MenuProductionUnavailablePage />;
+  const menuPrintRoute = productIntegration?.routes.menuProduction?.printElement
+    ?? <MenuProductionUnavailablePage />;
+  const pricingRoute = productIntegration?.routes.pricing?.element ?? <PricingUnavailablePage />;
+  const menuDevelopmentRoute = productIntegration?.routes.menuDevelopment?.element
+    ?? <MenuDevelopmentUnavailablePage />;
+  const branchCommercialRoute = productIntegration?.routes.branchCommercial?.element
+    ?? <BranchCommercialUnavailablePage />;
 
-  return <LocalMenuDevelopmentProvider><LocalPricingProvider><LocalMenuVersionProvider><Routes>
+  const routes = <Routes>
     <Route path="/" element={<Navigate to="/home" replace />} />
     <Route path="/home" element={(
       <CookbookHomePage
@@ -132,31 +258,53 @@ function OwnerRoutes({ runtime }: { runtime: CookbookRuntime }) {
     <Route path="/menus/:menuVersionId/print" element={menuPrintRoute} />
     <Route path="/branches" element={branchCommercialRoute} />
     <Route path="/knowledge" element={<MeasurementKnowledgePage />} />
-    <Route path="/settings" element={<CookbookSettingsPage runtime={runtime} />} />
+    <Route path="/settings" element={<CookbookSettingsPage runtime={runtime} capabilities={capabilities} />} />
     <Route path="*" element={<RoutePlaceholder title="ไม่พบหน้าที่ต้องการ" />} />
-  </Routes></LocalMenuVersionProvider></LocalPricingProvider></LocalMenuDevelopmentProvider>;
+  </Routes>;
+  if (productIntegration === null) return routes;
+  const ProductProvider = productIntegration.Provider;
+  return <ProductProvider>{routes}</ProductProvider>;
 }
 
 export function AppRoutes({
   runtime = resolveCookbookRuntime("local-filesystem"),
+  productIntegration: managedProductIntegration,
 }: {
   runtime?: CookbookRuntime;
+  productIntegration?: CookbookProductIntegration;
 }) {
+  const productIntegration = activeProductIntegration(runtime, managedProductIntegration);
+  const capabilities = resolveCookbookCapabilities(
+    runtime,
+    integrationCapabilities(productIntegration),
+  );
   return (
-    <AppShell runtime={runtime}>
-      {runtime.surface === "kitchen" ? <KitchenRoutes /> : <OwnerRoutes runtime={runtime} />}
+    <AppShell
+      runtime={runtime}
+      capabilities={capabilities}
+      productEntryPaths={integrationEntryPaths(productIntegration)}
+    >
+      {runtime.surface === "kitchen" ? <KitchenRoutes /> : (
+        <OwnerRoutes
+          runtime={runtime}
+          productIntegration={productIntegration}
+          capabilities={capabilities}
+        />
+      )}
     </AppShell>
   );
 }
 
 export function AppRouter({
   runtime = resolveCookbookRuntime("local-filesystem"),
+  productIntegration,
 }: {
   runtime?: CookbookRuntime;
+  productIntegration?: CookbookProductIntegration;
 }) {
   return (
     <HashRouter>
-      <AppRoutes runtime={runtime} />
+      <AppRoutes runtime={runtime} productIntegration={productIntegration} />
     </HashRouter>
   );
 }

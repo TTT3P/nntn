@@ -702,3 +702,23 @@ Next milestone: owner reconciliation plus managed Ingredient Master/Recipe Revis
   and Food Cost available while the four product providers remain fail-closed.
 - No identity provider, database, branch/channel record, secret, external API,
   managed write, deployment or production resource was created or changed.
+
+## Product provider composition checkpoint — 2026-08-18
+
+- Added a typed composition-root seam for Menu R&D, Pricing, Menu Production and Branch
+  Commercial. A managed workflow becomes available only when its integration supplies a
+  Provider boundary, a real route element and a valid workflow entry path.
+- Navigation, route rendering and Settings derive from those concrete bindings. A blank or
+  wrong-namespace entry path is discarded fail-closed; it cannot create a visible dead link.
+- Local evaluation providers now mount only in `local-filesystem`. `managed-owner` no longer
+  mounts local Pricing/Menu/R&D/Branch state behind hidden routes, and an injected managed
+  route never receives local evaluation data as fallback.
+- This seam does not implement or authorize a database adapter. ADR-0002 keeps Product
+  workflow persistence behind a dedicated-schema decision plus canonical Branch/Channel and
+  trusted owner-identity hard blockers.
+- Fresh focused evidence passes `4 files / 75 tests`; targeted ESLint, forced TypeScript,
+  production build (`129` modules) and `git diff --check` pass. The existing non-blocking
+  large-chunk warning remains.
+- Independent read-only review by `1:nntn` approved all five composition checks with no
+  findings: concrete binding, navigation/route/Settings parity, invalid-path fail-closed,
+  local/managed isolation and partial-workflow enablement.

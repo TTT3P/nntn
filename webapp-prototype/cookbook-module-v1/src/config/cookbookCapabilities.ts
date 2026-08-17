@@ -39,11 +39,13 @@ const PRODUCT_PROVIDER_CAPABILITIES = new Set<CookbookCapabilityId>([
 
 export function resolveCookbookCapabilities(
   runtime: CookbookRuntime,
+  boundProductCapabilities: readonly CookbookCapabilityId[] = [],
 ): readonly CookbookCapability[] {
+  const bound = new Set(boundProductCapabilities);
   return CAPABILITY_IDS.map((capabilityId) => ({
     capabilityId,
     label: CAPABILITY_LABELS[capabilityId],
-    ...resolveCapabilityStatus(runtime, capabilityId),
+    ...resolveCapabilityStatus(runtime, capabilityId, bound),
   }));
 }
 
@@ -59,6 +61,7 @@ export function isCookbookCapabilityAvailable(
 function resolveCapabilityStatus(
   runtime: CookbookRuntime,
   capabilityId: CookbookCapabilityId,
+  boundProductCapabilities: ReadonlySet<CookbookCapabilityId>,
 ): Pick<CookbookCapability, "status" | "detail"> {
   if (runtime.surface !== "owner") {
     return {
@@ -73,6 +76,12 @@ function resolveCapabilityStatus(
     };
   }
   if (runtime.source === "managed" && PRODUCT_PROVIDER_CAPABILITIES.has(capabilityId)) {
+    if (boundProductCapabilities.has(capabilityId)) {
+      return {
+        status: "available",
+        detail: "ผูก provider ของ workflow นี้แล้วใน composition root",
+      };
+    }
     return {
       status: "requires-integration",
       detail: "Domain และหน้าจอพร้อมแล้ว แต่ยังไม่ผูก provider และข้อมูลจริงของ workflow นี้",

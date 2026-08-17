@@ -401,6 +401,13 @@ manual แยกตามคู่ `สาขา × ช่องทาง` แ�
   Local Tracer และไม่ใช่ข้อมูลจริง;
 - `managed-owner` เปิดเฉพาะ workflow ที่มี transport ปัจจุบัน ส่วน Menu R&D, Pricing,
   Menu Production และ Branch Commercial อยู่สถานะ `รอเชื่อมระบบจริง` จนมี provider;
+- การเปิด product workflow ใน `managed-owner` ต้องมาจาก integration object ที่มีทั้ง
+  Provider boundary, route element จริง และ entry path ที่อยู่ใต้ namespace ของ workflow;
+  ห้ามเปิดด้วย boolean readiness แยกจาก route;
+- navigation target ต้องอ่านจาก integration object เดียวกับ route element; entry path ว่าง
+  หรืออยู่นอก namespace ต้องถูกปฏิเสธและคงสถานะ `รอเชื่อมระบบจริง`;
+- Local Tracer providers ต้อง mount เฉพาะ `local-filesystem` และห้ามถูก mount เป็น fallback
+  ใน `managed-owner`;
 - `fixture-demo` และ `managed-kitchen` ไม่เปิด owner-only capability;
 - หน้า `ตั้งค่า` แสดง runtime ปัจจุบัน รายการ capability และเหตุผล แต่ห้ามใช้คำว่า
   พร้อมขึ้น production;

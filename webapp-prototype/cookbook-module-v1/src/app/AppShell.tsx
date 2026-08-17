@@ -4,6 +4,8 @@ import { resolveCookbookRuntime, type CookbookRuntime } from "../config/cookbook
 import {
   isCookbookCapabilityAvailable,
   resolveCookbookCapabilities,
+  type CookbookCapability,
+  type CookbookCapabilityId,
 } from "../config/cookbookCapabilities.ts";
 import { useOptionalCookbookDocument } from "../features/cookbook/CookbookDocumentProvider";
 import "./product.css";
@@ -102,17 +104,32 @@ function NavigationGroup({ label, items, active, close }: { label: string; items
 export function AppShell({
   children,
   runtime = resolveCookbookRuntime("local-filesystem"),
+  capabilities: suppliedCapabilities,
+  productEntryPaths = {},
 }: {
   children: ReactNode;
   runtime?: CookbookRuntime;
+  capabilities?: readonly CookbookCapability[];
+  productEntryPaths?: Partial<Record<CookbookCapabilityId, string>>;
 }) {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const active = currentSection(location.pathname, location.search);
   const kitchenSurface = runtime.surface === "kitchen";
-  const capabilities = resolveCookbookCapabilities(runtime);
+  const capabilities = suppliedCapabilities ?? resolveCookbookCapabilities(runtime);
   const primaryItems = kitchenSurface ? PRIMARY_ITEMS.filter(({ section }) => section !== "home") : PRIMARY_ITEMS;
-  const managementItems = MANAGEMENT_ITEMS.filter(({ section }) => (
+  const productSections: Partial<Record<Section, CookbookCapabilityId>> = {
+    development: "menu-development",
+    pricing: "pricing",
+    menus: "menu-production",
+    branches: "branch-commercial",
+  };
+  const managementItems = MANAGEMENT_ITEMS.map((item) => {
+    const capabilityId = productSections[item.section];
+    return capabilityId === undefined || productEntryPaths[capabilityId] === undefined
+      ? item
+      : { ...item, to: productEntryPaths[capabilityId] };
+  }).filter(({ section }) => (
     (isCookbookCapabilityAvailable(capabilities, "recipe-management") || (section !== "manage" && section !== "replacement")) &&
     (isCookbookCapabilityAvailable(capabilities, "food-cost") || section !== "food-cost") &&
     (isCookbookCapabilityAvailable(capabilities, "menu-development") || section !== "development") &&

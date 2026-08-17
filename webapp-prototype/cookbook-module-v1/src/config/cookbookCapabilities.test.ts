@@ -37,6 +37,18 @@ describe("resolveCookbookCapabilities", () => {
     ]);
   });
 
+  test("enables only the managed product capabilities backed by injected integrations", () => {
+    const capabilities = resolveCookbookCapabilities(
+      resolveCookbookRuntime("managed-owner"),
+      ["pricing", "menu-production"],
+    );
+
+    expect(isCookbookCapabilityAvailable(capabilities, "pricing")).toBe(true);
+    expect(isCookbookCapabilityAvailable(capabilities, "menu-production")).toBe(true);
+    expect(isCookbookCapabilityAvailable(capabilities, "menu-development")).toBe(false);
+    expect(isCookbookCapabilityAvailable(capabilities, "branch-commercial")).toBe(false);
+  });
+
   test("keeps fixture and kitchen surfaces free of owner-only workflows", () => {
     for (const mode of ["fixture-demo", "managed-kitchen"] as const) {
       const capabilities = resolveCookbookCapabilities(resolveCookbookRuntime(mode));
