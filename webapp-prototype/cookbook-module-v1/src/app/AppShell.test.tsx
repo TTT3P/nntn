@@ -112,4 +112,5 @@ test("hides local Menu R&D from the managed-owner navigation", () => {
   expect(screen.queryByRole("link", { name: "ตั้งราคาขาย" })).not.toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "ผลิตเมนูขาย" })).not.toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "สาขาและเมนู" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "รายการขายกลาง" })).not.toBeInTheDocument();
 });

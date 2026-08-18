@@ -278,6 +278,27 @@ describe("AppRoutes", () => {
     expect(screen.queryByText("ข้อมูลประเมิน local เท่านั้น")).not.toBeInTheDocument();
   });
 
+  test("opens the managed Sales Catalog only when its real page binding is present", async () => {
+    const productIntegration: CookbookProductIntegration = {
+      Provider({ children }) {
+        return <section data-testid="managed-catalog-provider">{children}</section>;
+      },
+      routes: {
+        salesCatalog: {
+          entryPath: "/sales-items",
+          element: <section><h1>Sales Catalog จริง</h1></section>,
+        },
+      },
+    };
+
+    renderProductRoute("/sales-items", resolveCookbookRuntime("managed-owner"), productIntegration);
+
+    expect(await screen.findByRole("heading", { name: "Sales Catalog จริง" })).toBeVisible();
+    expect(screen.getByTestId("managed-catalog-provider")).toBeVisible();
+    expect(screen.getByRole("link", { name: "รายการขายกลาง" })).toHaveAttribute("href", "/sales-items");
+    expect(screen.queryByRole("link", { name: "ตั้งราคาขาย" })).not.toBeInTheDocument();
+  });
+
   test("rejects a managed route binding with an invalid entry path", async () => {
     const productIntegration: CookbookProductIntegration = {
       Provider({ children }) {
@@ -308,7 +329,7 @@ describe("AppRoutes", () => {
     expect(await screen.findByRole("heading", { name: "ตั้งค่า Cookbook" })).toBeVisible();
     expect(screen.getByText("Managed Owner")).toBeVisible();
     expect(screen.getAllByText("พร้อมในโหมดนี้")).toHaveLength(2);
-    expect(screen.getAllByText("รอเชื่อมระบบจริง")).toHaveLength(4);
+    expect(screen.getAllByText("รอเชื่อมระบบจริง")).toHaveLength(5);
     expect(document.body).not.toHaveTextContent("พร้อมขึ้น production");
   });
 });

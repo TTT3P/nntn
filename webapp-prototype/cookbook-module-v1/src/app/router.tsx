@@ -47,6 +47,7 @@ interface MenuProductionRouteBinding extends ProductRouteBinding {
 export interface CookbookProductIntegration {
   readonly Provider: ComponentType<{ children: ReactNode }>;
   readonly routes: {
+    readonly salesCatalog?: ProductRouteBinding;
     readonly menuDevelopment?: ProductRouteBinding;
     readonly pricing?: ProductRouteBinding;
     readonly menuProduction?: MenuProductionRouteBinding;
@@ -85,6 +86,7 @@ const LOCAL_PRODUCT_INTEGRATION: CookbookProductIntegration = {
 
 function validEntryPath(capabilityId: CookbookCapabilityId, entryPath: string): boolean {
   const patterns: Partial<Record<CookbookCapabilityId, RegExp>> = {
+    "sales-catalog": /^\/sales-items$/u,
     "menu-development": /^\/menu-development\/[^/?#]+$/u,
     pricing: /^\/pricing\/[^/?#]+$/u,
     "menu-production": /^\/menus\/[^/?#]+$/u,
@@ -98,6 +100,10 @@ function normalizeProductIntegration(
 ): CookbookProductIntegration | null {
   if (integration === null) return null;
   const routes: CookbookProductIntegration["routes"] = {
+    ...(integration.routes.salesCatalog !== undefined && validEntryPath(
+      "sales-catalog",
+      integration.routes.salesCatalog.entryPath,
+    ) ? { salesCatalog: integration.routes.salesCatalog } : {}),
     ...(integration.routes.menuDevelopment !== undefined && validEntryPath(
       "menu-development",
       integration.routes.menuDevelopment.entryPath,
@@ -132,6 +138,7 @@ function integrationCapabilities(
 ): readonly CookbookCapabilityId[] {
   if (integration === null) return [];
   const capabilities: CookbookCapabilityId[] = [];
+  if (integration.routes.salesCatalog !== undefined) capabilities.push("sales-catalog");
   if (integration.routes.menuDevelopment !== undefined) capabilities.push("menu-development");
   if (integration.routes.pricing !== undefined) capabilities.push("pricing");
   if (integration.routes.menuProduction !== undefined) capabilities.push("menu-production");
@@ -144,6 +151,9 @@ function integrationEntryPaths(
 ): Partial<Record<CookbookCapabilityId, string>> {
   if (integration === null) return {};
   return {
+    ...(integration.routes.salesCatalog === undefined ? {} : {
+      "sales-catalog": integration.routes.salesCatalog.entryPath,
+    }),
     ...(integration.routes.menuDevelopment === undefined ? {} : {
       "menu-development": integration.routes.menuDevelopment.entryPath,
     }),
@@ -234,6 +244,8 @@ function OwnerRoutes({
     ?? <MenuDevelopmentUnavailablePage />;
   const branchCommercialRoute = productIntegration?.routes.branchCommercial?.element
     ?? <BranchCommercialUnavailablePage />;
+  const salesCatalogRoute = productIntegration?.routes.salesCatalog?.element
+    ?? <RoutePlaceholder title="ยังไม่เชื่อมรายการขายกลาง" />;
 
   const routes = <Routes>
     <Route path="/" element={<Navigate to="/home" replace />} />
@@ -252,6 +264,7 @@ function OwnerRoutes({
     <Route path="/ingredients/replace" element={writeRoute(<IngredientReplacementPage />)} />
     <Route path="/food-cost" element={foodCostRoute(<FoodCostPage />)} />
     <Route path="/food-cost/:recipeId" element={foodCostRoute(<FoodCostPage />)} />
+    <Route path="/sales-items" element={salesCatalogRoute} />
     <Route path="/pricing/:priceSetId" element={pricingRoute} />
     <Route path="/menu-development/:projectId" element={menuDevelopmentRoute} />
     <Route path="/menus/:menuVersionId" element={menuProductionRoute} />

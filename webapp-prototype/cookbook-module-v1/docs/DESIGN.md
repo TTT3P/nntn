@@ -360,14 +360,15 @@ Sales Item เป็นตัวตนของสิ่งที่ขายจ
 - Recipe ที่หายหรือ reference เก่าไม่ทำลาย frozen Menu Version เดิม แต่ห้ามนำ
   Sales Item นั้นไปตั้งราคาใหม่หรือสร้าง Menu Version ใหม่จนกว่าจะ reconcile;
 - managed route จะเปิดได้ต่อเมื่อมี Sales Catalog provider จริงและผ่าน release
-  gate; managed adapter/provider และ M4 migration ผ่านการ rehearsal บน disposable
-  Supabase branch แล้ว แต่ production main ยังไม่ได้ apply, expose schema หรือ cut over;
+  gate; M4–M7 ถูก apply และตรวจ read-back บน production main แล้ว แต่ web route/deploy
+  ยังเป็น release step แยก;
 - managed provider อาจแสดงจำนวนรายการกลางในหน้าตั้งค่าได้โดยไม่เปิด Pricing,
   Menu Production หรือ Branch Commercial; การมี dependency ภายในไม่เท่ากับ
   workflow พร้อมใช้งาน.
-- production cutover ต้องใช้ SECURITY DEFINER owner แบบ non-login/least-privilege,
-  expose `cookbook_commercial` ผ่าน PostgREST อย่างตั้งใจ และ seed membership จริง;
-  ทั้งสามอย่างเป็น release step ที่ต้องอนุมัติแยกจาก branch rehearsal.
+- production ใช้ SECURITY DEFINER RPC ที่ owner เป็น Supabase `postgres` แบบ
+  non-superuser ซึ่งมีสิทธิ์ resolve `auth.uid()`; table เปิด RLS, browser ไม่มี DML grant
+  และเขียนได้ผ่าน fixed RPC เท่านั้น. `cookbook_commercial` ถูก expose ผ่าน PostgREST
+  แล้วและเก็บเฉพาะ membership จริง ไม่มี synthetic user บน production.
 
 ### Price Set and Sales Item Price — corrected local contract
 
@@ -403,9 +404,9 @@ branch/channel metadata ถูกทำซ้ำและเพื่อให�
 - managed provider เก็บ last-good snapshot เมื่อโหลดหรือ mutation ล้มเหลว, กัน command
   ซ้อน และ reload จาก server หลัง mutation; provider ถูก mount ได้เฉพาะ
   `managed-owner` ที่ composition root ส่ง gateway จริงเข้ามา;
-- การมี adapter/provider ภายในยังไม่เปิด Pricing navigation หรือ route. Managed Pricing
-  capability, migration, PostgREST exposure และ production cutover ยังปิดจนกว่า SQL
-  contract จะผ่าน review, disposable-branch verification และ release gate แยก.
+- M5 production persistence และ PostgREST ผ่าน release gate แล้ว แต่การมี
+  adapter/provider ภายในยังไม่เปิด Pricing navigation หรือ route จนกว่าจะมี managed
+  Pricing page ที่ไม่ใช้ Local Tracer data.
 
 ### Menu Version — managed persistence contract
 
@@ -429,8 +430,8 @@ Branch Assignment และ Campaign. หนึ่ง version อาจถูก
   Revision และ asset/category reference ที่ยังอยู่ภายนอก schema เป็น validated text;
 - managed adapter ต้อง replay lifecycle/audit, ตรวจ current-row/item/snapshot coherence
   และ fail-closed ต่อ response ที่ไม่ canonical. การมี provider ภายในยังไม่เปิด route;
-- migration และ route cutover เป็น R1 แยก: review, disposable-branch verification,
-  PostgREST exposure และ owner authorization ก่อนแตะ production main.
+- M7 production persistence และ PostgREST ผ่าน release gate แล้ว; route ยังปิดจนกว่า
+  managed Menu Version page จะผูก context จริงและผ่าน web release gate.
 
 ### Customer Menu Layout Template — active local print tracer workflow
 
@@ -536,6 +537,13 @@ manual แยกตามคู่ `สาขา × ช่องทาง` แ�
   44px; แสดงส่วนนี้เฉพาะเมื่อ composition root ผูก managed provider จริง.
 - การผูก foundation ไม่เปิด Menu R&D, Pricing, Menu Production หรือ Branch Commercial.
   แต่ละ workflow ต้องมี persistence contract และ provider route ของตนเองก่อน.
+- `managed-owner` ต้องตรวจ Supabase Auth session ก่อน mount managed data provider;
+  anonymous/error state แสดงหน้าเข้าสู่ระบบแบบ fail-closed และห้ามยิง workflow query ล่วงหน้า;
+- composition root ต้องสร้าง commercial session/foundation/catalog/pricing/branch/menu gateways
+  จาก Supabase client เดียว เพื่อให้ทุก workflow ใช้ session เดียวกันและไม่เกิด auth state แยก;
+- การ bind managed gateway เพื่ออ่านสถานะใน Settings ยังไม่เปิด navigation ของ workflow;
+  route เปิดเมื่อมี managed page ที่ใช้ managed context จริงเท่านั้น ห้ามนำ Local Tracer page
+  ซึ่งมี fixture/actor/time จำลองมาใช้กับ production data.
 - surface นี้เป็นสถานะอ่านเพื่อตรวจความพร้อม ไม่ใช่หน้าแก้สาขา/ช่องทางหรือคำยืนยันว่า
   production พร้อมใช้งาน; layout ต้องไม่เลื่อนแนวนอนที่ 393px, 1280px และ 1440px.
 

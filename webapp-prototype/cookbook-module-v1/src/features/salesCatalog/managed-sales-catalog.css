@@ -1,0 +1,23 @@
+.managed-sales-catalog { display: grid; gap: var(--space-6); }
+.managed-sales-catalog__create,
+.managed-sales-catalog__list { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-large); padding: var(--space-6); }
+.managed-sales-catalog__create form { display: grid; gap: var(--space-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.managed-sales-catalog__create label { display: grid; gap: var(--space-2); min-width: 0; }
+.managed-sales-catalog__create input,
+.managed-sales-catalog__create textarea,
+.managed-sales-catalog__create button { min-height: 2.75rem; width: 100%; }
+.managed-sales-catalog__description { grid-column: 1 / -1; }
+.managed-sales-catalog__list > div { display: grid; gap: var(--space-4); }
+.managed-sales-catalog__item { border: 1px solid var(--color-border); border-radius: var(--radius-medium); display: grid; gap: var(--space-3); padding: var(--space-4); }
+.managed-sales-catalog__item header,
+.managed-sales-catalog__item footer { align-items: center; display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: space-between; }
+.managed-sales-catalog__item header div { display: grid; }
+.managed-sales-catalog__item dl { display: grid; gap: var(--space-2); grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
+.managed-sales-catalog__item dl div { min-width: 0; }
+.managed-sales-catalog__item dd { margin: 0; overflow-wrap: anywhere; }
+.managed-sales-catalog__warning,
+.managed-sales-catalog__error { color: var(--color-danger-text); font-weight: 700; }
+@media (max-width: 48rem) {
+  .managed-sales-catalog__create form,
+  .managed-sales-catalog__item dl { grid-template-columns: 1fr; }
+}

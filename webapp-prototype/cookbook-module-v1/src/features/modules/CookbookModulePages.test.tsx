@@ -53,7 +53,7 @@ describe("Cookbook Settings", () => {
 
     expect(await screen.findByText("1 สาขา · 0 ช่องทาง")).toBeVisible();
     expect(screen.getByText("ต้องเพิ่มช่องทาง")).toBeVisible();
-    expect(screen.getAllByText("รอเชื่อมระบบจริง")).toHaveLength(4);
+    expect(screen.getAllByText("รอเชื่อมระบบจริง")).toHaveLength(5);
     expect(screen.queryByText(/Supabase|schema|RPC|adapter/iu)).not.toBeInTheDocument();
   });
 

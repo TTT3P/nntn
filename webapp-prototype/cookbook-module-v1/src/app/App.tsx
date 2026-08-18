@@ -25,6 +25,9 @@ import type { BranchCommercialGateway } from "../data/commercial/SupabaseBranchC
 import { ManagedBranchCommercialProvider } from "../features/branches/ManagedBranchCommercialProvider.tsx";
 import type { MenuVersionGateway } from "../data/commercial/SupabaseMenuVersionClient.ts";
 import { ManagedMenuVersionProvider } from "../features/menuProduction/ManagedMenuVersionProvider.tsx";
+import type { CommercialSessionGateway } from "../data/commercial/SupabaseCommercialSessionClient.ts";
+import { ManagedOwnerSessionProvider } from "../features/auth/ManagedOwnerSessionProvider.tsx";
+import { ManagedOwnerAuthBoundary } from "../features/auth/ManagedOwnerAuthBoundary.tsx";
 import "./styles.css";
 
 const fixtureRepository = new FixtureCookbookRepository();
@@ -76,6 +79,7 @@ export function App({
   pricingGateway,
   branchCommercialGateway,
   menuVersionGateway,
+  commercialSessionGateway,
   runtime = resolveCookbookRuntime("local-filesystem"),
 }: {
   repository?: CookbookRepository;
@@ -88,6 +92,7 @@ export function App({
   pricingGateway?: PricingGateway;
   branchCommercialGateway?: BranchCommercialGateway;
   menuVersionGateway?: MenuVersionGateway;
+  commercialSessionGateway?: CommercialSessionGateway;
   runtime?: CookbookRuntime;
 }) {
   const activeDocumentClient = documentClient === undefined
@@ -127,18 +132,23 @@ export function App({
       {routesWithSalesCatalog}
     </ManagedCommercialFoundationProvider>
     : routesWithSalesCatalog;
-
-  return (
+  const documentRoutes = activeDocumentClient === undefined ? routesWithManagedCommercialData : (
+    <CookbookDocumentBoundary client={activeDocumentClient}>
+      {routesWithManagedCommercialData}
+    </CookbookDocumentBoundary>
+  );
+  const appContent = (
     <PrototypeProvider repository={repository}>
       <IngredientMasterProvider client={activeIngredientMasterClient}>
         <RecipeRevisionProvider store={activeRecipeRevisionStore}>
-          {activeDocumentClient === undefined ? routesWithManagedCommercialData : (
-            <CookbookDocumentBoundary client={activeDocumentClient}>
-              {routesWithManagedCommercialData}
-            </CookbookDocumentBoundary>
-          )}
+          {documentRoutes}
         </RecipeRevisionProvider>
       </IngredientMasterProvider>
     </PrototypeProvider>
   );
+  return runtime.mode === "managed-owner" && commercialSessionGateway !== undefined
+    ? <ManagedOwnerSessionProvider gateway={commercialSessionGateway}>
+      <ManagedOwnerAuthBoundary>{appContent}</ManagedOwnerAuthBoundary>
+    </ManagedOwnerSessionProvider>
+    : appContent;
 }

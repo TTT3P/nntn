@@ -3,6 +3,7 @@ import type { CookbookRuntime } from "./cookbookRuntime.ts";
 export type CookbookCapabilityId =
   | "recipe-management"
   | "food-cost"
+  | "sales-catalog"
   | "menu-development"
   | "pricing"
   | "menu-production"
@@ -23,6 +24,7 @@ export interface CookbookCapability {
 const CAPABILITY_LABELS: Record<CookbookCapabilityId, string> = {
   "recipe-management": "จัดการสูตรและข้อมูลครัว",
   "food-cost": "ต้นทุนสูตร",
+  "sales-catalog": "รายการขายกลาง",
   "menu-development": "พัฒนาเมนูและ Pilot",
   pricing: "ตั้งราคาขาย",
   "menu-production": "ผลิตเมนูขาย",
@@ -31,6 +33,7 @@ const CAPABILITY_LABELS: Record<CookbookCapabilityId, string> = {
 
 const CAPABILITY_IDS = Object.keys(CAPABILITY_LABELS) as CookbookCapabilityId[];
 const PRODUCT_PROVIDER_CAPABILITIES = new Set<CookbookCapabilityId>([
+  "sales-catalog",
   "menu-development",
   "pricing",
   "menu-production",

@@ -16,6 +16,7 @@ describe("resolveCookbookCapabilities", () => {
       "available",
       "available",
       "available",
+      "available",
     ]);
   });
 
@@ -25,11 +26,13 @@ describe("resolveCookbookCapabilities", () => {
 
     expect(isCookbookCapabilityAvailable(capabilities, "recipe-management")).toBe(true);
     expect(isCookbookCapabilityAvailable(capabilities, "food-cost")).toBe(true);
+    expect(isCookbookCapabilityAvailable(capabilities, "sales-catalog")).toBe(false);
     expect(isCookbookCapabilityAvailable(capabilities, "menu-development")).toBe(false);
     expect(isCookbookCapabilityAvailable(capabilities, "pricing")).toBe(false);
     expect(isCookbookCapabilityAvailable(capabilities, "menu-production")).toBe(false);
     expect(isCookbookCapabilityAvailable(capabilities, "branch-commercial")).toBe(false);
     expect(capabilities.filter(({ status }) => status === "requires-integration").map(({ capabilityId }) => capabilityId)).toEqual([
+      "sales-catalog",
       "menu-development",
       "pricing",
       "menu-production",

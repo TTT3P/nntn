@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { SupabaseCommercialSessionClient, type CommercialSessionGateway } from "./SupabaseCommercialSessionClient.ts";
 import {
   SupabaseCommercialFoundationClient,
   type CommercialFoundationGateway,
@@ -112,6 +113,7 @@ export function createSupabaseCommercialFoundationGateway(
 }
 
 export interface SupabaseCommercialGateways {
+  readonly session: CommercialSessionGateway;
   readonly foundation: CommercialFoundationGateway;
   readonly salesCatalog: SalesCatalogGateway;
   readonly pricing: PricingGateway;
@@ -133,6 +135,7 @@ export function createSupabaseCommercialGateways(
   const schemaApi = supabase.schema("cookbook_commercial") as unknown as SupabaseCommercialSchemaApi;
   const transport = createSupabaseCommercialTransport(schemaApi);
   return {
+    session: new SupabaseCommercialSessionClient(supabase),
     foundation: new SupabaseCommercialFoundationClient(transport),
     salesCatalog: new SupabaseSalesCatalogClient(transport),
     pricing: new SupabasePricingClient(transport),

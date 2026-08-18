@@ -18,6 +18,7 @@ import type { SalesCatalogGateway } from "../data/commercial/SupabaseSalesCatalo
 import type { PricingGateway } from "../data/commercial/SupabasePricingClient.ts";
 import type { BranchCommercialGateway } from "../data/commercial/SupabaseBranchCommercialClient.ts";
 import type { MenuVersionGateway } from "../data/commercial/SupabaseMenuVersionClient.ts";
+import type { CommercialSessionGateway } from "../data/commercial/SupabaseCommercialSessionClient.ts";
 import { PreviewCookbookDocumentClient } from "../data/PreviewCookbookDocumentClient.ts";
 import type { CookbookV6Document } from "../domain/cookbookV6/types.ts";
 import { encodeRecipeIdentity } from "../features/recipe/recipeRoute";
@@ -224,6 +225,36 @@ test("binds the managed Sales Catalog only as an internal dependency without ope
   expect(salesCatalogGateway.load).toHaveBeenCalledOnce();
   expect(screen.queryByRole("link", { name: "ตั้งราคาขาย" })).not.toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "ผลิตเมนูขาย" })).not.toBeInTheDocument();
+});
+
+test("does not mount document or commercial data providers before managed-owner authentication", async () => {
+  const documentClient = productClient();
+  const salesCatalogGateway: SalesCatalogGateway = {
+    load: vi.fn(async () => []),
+    create: vi.fn(),
+    replaceDraft: vi.fn(),
+    approve: vi.fn(),
+    reopen: vi.fn(),
+    retire: vi.fn(),
+  };
+  const sessionGateway: CommercialSessionGateway = {
+    read: vi.fn(async () => null),
+    subscribe: vi.fn(() => () => undefined),
+    signIn: vi.fn(),
+    signOut: vi.fn(),
+  };
+
+  render(<App
+    repository={repository()}
+    documentClient={documentClient}
+    runtime={resolveCookbookRuntime("managed-owner")}
+    commercialSessionGateway={sessionGateway}
+    salesCatalogGateway={salesCatalogGateway}
+  />);
+
+  expect(await screen.findByRole("heading", { name: "เข้าสู่ระบบเจ้าของ" })).toBeVisible();
+  expect(documentClient.load).not.toHaveBeenCalled();
+  expect(salesCatalogGateway.load).not.toHaveBeenCalled();
 });
 
 test("does not mount the managed Sales Catalog gateway in local runtime", async () => {

@@ -10,7 +10,7 @@ import {
 import { useOptionalCookbookDocument } from "../features/cookbook/CookbookDocumentProvider";
 import "./product.css";
 
-type Section = "home" | "recipes" | "prepared" | "work" | "print" | "manage" | "replacement" | "food-cost" | "development" | "pricing" | "menus" | "branches" | "knowledge" | "settings";
+type Section = "home" | "recipes" | "prepared" | "work" | "print" | "manage" | "replacement" | "food-cost" | "sales-catalog" | "development" | "pricing" | "menus" | "branches" | "knowledge" | "settings";
 
 type NavItem = {
   label: string;
@@ -31,6 +31,7 @@ const MANAGEMENT_ITEMS: NavItem[] = [
   { label: "จัดการสูตร", to: "/recipes?mode=manage", section: "manage", icon: "edit" },
   { label: "เปลี่ยนวัตถุดิบในสูตร", to: "/ingredients/replace", section: "replacement", icon: "edit" },
   { label: "ต้นทุนสูตร", to: "/food-cost", section: "food-cost", icon: "cost" },
+  { label: "รายการขายกลาง", to: "/sales-items", section: "sales-catalog", icon: "book" },
   { label: "พัฒนาเมนู", to: "/menu-development/menu-development-local-evaluation", section: "development", icon: "prep" },
   { label: "ตั้งราคาขาย", to: "/pricing/price-set-local-evaluation", section: "pricing", icon: "cost" },
   { label: "ผลิตเมนูขาย", to: "/menus/local-evaluation-menu", section: "menus", icon: "branch" },
@@ -65,6 +66,7 @@ function currentSection(pathname: string, search: string): Section {
   if (pathname.startsWith("/menus/")) return "menus";
   if (pathname.startsWith("/menu-development/")) return "development";
   if (pathname.startsWith("/pricing/")) return "pricing";
+  if (pathname === "/sales-items") return "sales-catalog";
   if (pathname === "/ingredients/replace") return "replacement";
   if (pathname === "/food-cost" || pathname.startsWith("/food-cost/")) return "food-cost";
   if (pathname === "/recipes" && params.get("mode") === "manage") return "manage";
@@ -119,6 +121,7 @@ export function AppShell({
   const capabilities = suppliedCapabilities ?? resolveCookbookCapabilities(runtime);
   const primaryItems = kitchenSurface ? PRIMARY_ITEMS.filter(({ section }) => section !== "home") : PRIMARY_ITEMS;
   const productSections: Partial<Record<Section, CookbookCapabilityId>> = {
+    "sales-catalog": "sales-catalog",
     development: "menu-development",
     pricing: "pricing",
     menus: "menu-production",
@@ -132,6 +135,8 @@ export function AppShell({
   }).filter(({ section }) => (
     (isCookbookCapabilityAvailable(capabilities, "recipe-management") || (section !== "manage" && section !== "replacement")) &&
     (isCookbookCapabilityAvailable(capabilities, "food-cost") || section !== "food-cost") &&
+    (isCookbookCapabilityAvailable(capabilities, "sales-catalog") || section !== "sales-catalog") &&
+    (productEntryPaths["sales-catalog"] !== undefined || section !== "sales-catalog") &&
     (isCookbookCapabilityAvailable(capabilities, "menu-development") || section !== "development") &&
     (isCookbookCapabilityAvailable(capabilities, "pricing") || section !== "pricing") &&
     (isCookbookCapabilityAvailable(capabilities, "menu-production") || section !== "menus") &&

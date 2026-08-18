@@ -1,11 +1,13 @@
-import { StrictMode } from "react";
+import { Fragment, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import { App } from "./app/App";
 import { resolveCookbookRuntime } from "./config/cookbookRuntime";
-import { createSupabaseCommercialFoundationGateway } from "./data/commercial/SupabaseCommercialTransport.ts";
+import { createSupabaseCommercialGateways } from "./data/commercial/SupabaseCommercialTransport.ts";
 import { createManagedKitchenClientsFromOrigin } from "./data/managedKitchen/ManagedKitchenClients.ts";
 import { PreviewCookbookDocumentClient } from "./data/PreviewCookbookDocumentClient.ts";
+import type { CookbookProductIntegration } from "./app/router.tsx";
+import { ManagedSalesCatalogPage } from "./features/salesCatalog/ManagedSalesCatalogPage.tsx";
 
 const runtime = resolveCookbookRuntime(import.meta.env.VITE_COOKBOOK_RUNTIME);
 const managedKitchenClients = runtime.mode === "managed-kitchen"
@@ -15,20 +17,39 @@ const previewDocumentClient = runtime.mode === "fixture-demo"
   && import.meta.env.VITE_COOKBOOK_PREVIEW_DOCUMENT_URL !== undefined
   ? new PreviewCookbookDocumentClient(import.meta.env.VITE_COOKBOOK_PREVIEW_DOCUMENT_URL)
   : undefined;
-const commercialFoundationGateway = runtime.mode === "managed-owner"
+const commercialGateways = runtime.mode === "managed-owner"
   && import.meta.env.VITE_SUPABASE_URL !== undefined
   && import.meta.env.VITE_SUPABASE_ANON_KEY !== undefined
-  ? createSupabaseCommercialFoundationGateway({
+  ? createSupabaseCommercialGateways({
     url: import.meta.env.VITE_SUPABASE_URL,
     publishableKey: import.meta.env.VITE_SUPABASE_ANON_KEY,
   })
-  : undefined;
+  : null;
+const managedProductIntegration: CookbookProductIntegration | undefined = commercialGateways === null
+  ? undefined
+  : {
+    Provider: Fragment,
+    routes: {
+      salesCatalog: {
+        entryPath: "/sales-items",
+        element: <ManagedSalesCatalogPage />,
+      },
+    },
+  };
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App
       runtime={runtime}
-      commercialFoundationGateway={commercialFoundationGateway}
+      productIntegration={managedProductIntegration}
+      {...(commercialGateways === null ? {} : {
+        commercialSessionGateway: commercialGateways.session,
+        commercialFoundationGateway: commercialGateways.foundation,
+        salesCatalogGateway: commercialGateways.salesCatalog,
+        pricingGateway: commercialGateways.pricing,
+        branchCommercialGateway: commercialGateways.branchCommercial,
+        menuVersionGateway: commercialGateways.menuVersion,
+      })}
       {...(previewDocumentClient === undefined ? {} : { documentClient: previewDocumentClient })}
       {...(managedKitchenClients === null ? {} : {
         documentClient: managedKitchenClients.documentClient,

@@ -939,3 +939,23 @@ Next milestone: owner reconciliation plus managed Ingredient Master/Recipe Revis
   created, PostgREST was not changed, no route was enabled, no deployment occurred and production
   main remains untouched. SQL execution proof still requires a separately authorized disposable-
   branch rehearsal.
+
+## Production commercial cutover and managed web entry — 2026-08-18
+
+- TINE authorized the production R1 cutover. The schema owner applied the exact committed M4–M7
+  bytes to COOKBOOK MASTER `hvrwwlhgwzueuglyjoxz`; independent read-back reports 19 RLS tables,
+  31 authenticated fixed RPCs, zero authenticated DML grants and no synthetic production member.
+  `cookbook_commercial` is exposed through production PostgREST.
+- The final disposable branch passed Auth/PostgREST/live-client lifecycle verification and
+  independent persisted-row read-back for Sales Catalog, Pricing, Branch Commercial and Menu
+  Version, then was deleted. Production retains the two pre-existing real owner memberships; no
+  automation member was invented.
+- Managed web composition now creates Auth, Foundation, Sales Catalog, Pricing, Branch Commercial
+  and Menu Version gateways from one Supabase client. A fail-closed owner login boundary wraps all
+  document and commercial data providers, so anonymous startup does not issue data requests.
+- The first real managed route is `/sales-items`. It creates branch-agnostic Sales Item drafts and
+  resolves approval evidence from the currently loaded Recipe Master/Configuration graph. Missing
+  or required configuration blocks approval instead of inventing readiness.
+- Pricing, Branch Commercial and Menu Version gateways are mounted after login but their navigation
+  remains closed until each has a managed page. Local Tracer pages are deliberately not reused with
+  production data. No web deployment was performed in this slice.
