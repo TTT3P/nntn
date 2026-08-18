@@ -778,3 +778,24 @@ Next milestone: owner reconciliation plus managed Ingredient Master/Recipe Revis
   `npm audit` (`0` vulnerabilities) and `git diff --check` pass.
 - Repository verification used fakes and build-time dummy configuration only. It did not send a
   network request, mutate production main, apply SQL, create a Supabase branch, deploy or cut over.
+
+## Commercial foundation live Supabase verification checkpoint — 2026-08-18
+
+- Verified the committed Commercial Foundation adapter against an authorized disposable Supabase
+  branch. A hostname guard rejected the production-main project reference before any authenticated
+  operation could run.
+- The synthetic owner session loaded its owner membership, created one Branch and one Channel
+  through the allowlisted RPCs, observed revision `1`, updated both to revision `2`, and received the
+  named revision-conflict error when retrying with stale revision `1`. The persisted revision `2`
+  state remained intact after the rejected write.
+- The synthetic non-owner session authenticated successfully but read an empty RLS projection and
+  received the named forbidden error from the write RPC. The anonymous client could read only the
+  published Branch/Channel view; a direct Branch-table read was denied.
+- The live verification passed `1 test / 1 file`. Its temporary test file was deleted immediately,
+  no credential or publishable key was written to the repository, and a repository scan found none
+  of the temporary verification values.
+- The disposable branch was deleted by the Platform owner after the pass and its billing stopped.
+  Production main was not used or mutated by this verification.
+- This proves the Commercial Foundation adapter and RLS/RPC boundary against real Supabase. It does
+  not open the four Product workflows: Menu R&D, Pricing, Menu Production and Branch Commercial
+  still require their own tables, RPCs and managed providers before their routes may be enabled.
