@@ -10,8 +10,8 @@
 .managed-foundation__create label + label { margin-top: .75rem; }
 .managed-foundation input,
 .managed-foundation button { min-height: 2.75rem; border-radius: .7rem; font: inherit; }
-.managed-foundation input { min-width: 0; width: 100%; padding: .65rem .75rem; border: 1px solid var(--cb-line); color: var(--cb-ink); background: #fff; }
-.managed-foundation button { margin-top: .85rem; padding: .55rem .9rem; border: 1px solid var(--cb-green); color: #fff; background: var(--cb-green); font-weight: 800; cursor: pointer; }
+.managed-foundation input { min-width: 0; width: 100%; padding: .65rem .75rem; border: 1px solid var(--cb-line); color: var(--cb-ink); background: var(--cb-surface); }
+.managed-foundation button { margin-top: .85rem; padding: .55rem .9rem; border: 1px solid var(--cb-green); color: var(--cb-surface); background: var(--cb-green); font-weight: 800; cursor: pointer; }
 .managed-foundation button:disabled { border-color: var(--cb-line); color: var(--cb-muted); background: var(--cb-green-soft); cursor: not-allowed; }
 .managed-foundation__collections { margin-top: 1rem; }
 .managed-foundation__collections > section { min-width: 0; }

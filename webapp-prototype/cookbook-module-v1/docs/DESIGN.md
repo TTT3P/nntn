@@ -373,6 +373,9 @@ Sales Item เป็นตัวตนของสิ่งที่ขายจ
 - managed provider อาจแสดงจำนวนรายการกลางในหน้าตั้งค่าได้โดยไม่เปิด Pricing,
   Menu Production หรือ Branch Commercial; การมี dependency ภายในไม่เท่ากับ
   workflow พร้อมใช้งาน.
+- เมื่อ refresh Sales Catalog ล้มเหลวหลังมี last-good list หน้าอาจคงรายการเดิมไว้เพื่อ
+  วินิจฉัย แต่ต้องแสดง stale warning, ปิด create/approve/reopen/retire ทุกคำสั่ง และให้
+  ผู้ใช้โหลดใหม่เอง. ห้าม retry write หรือใช้รายการเก่าต่อเหมือนเป็นข้อมูลปัจจุบัน.
 - production ใช้ SECURITY DEFINER RPC ที่ owner เป็น Supabase `postgres` แบบ
   non-superuser ซึ่งมีสิทธิ์ resolve `auth.uid()`; table เปิด RLS, browser ไม่มี DML grant
   และเขียนได้ผ่าน fixed RPC เท่านั้น. `cookbook_commercial` ถูก expose ผ่าน PostgREST

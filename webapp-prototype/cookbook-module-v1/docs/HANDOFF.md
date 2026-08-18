@@ -1088,3 +1088,32 @@ Next milestone: owner reconciliation plus managed Ingredient Master/Recipe Revis
   `142 files / 1,847 tests`, full ESLint, TypeScript, production build, managed-token static scan and
   `git diff --check`. Existing Vite extensionless-import and large-chunk warnings remain
   non-blocking. This slice does not deploy the web application or mutate production rows.
+
+## Managed owner UI design audit — 2026-08-19
+
+- Audited Auth, Commercial Foundation, Sales Catalog, Pricing, Branch Commercial and Menu
+  Production against the repository `docs/DESIGN.md`, the owner-facing design rule and
+  `$dev-standard`. All six managed stylesheets now consume only `--cb-*` tokens, preserve 44px
+  controls and collapse their working layouts at 48rem. A static regression rejects raw color
+  literals and legacy token namespaces in these managed stylesheets.
+- Closed a fail-open Sales Catalog state: a retained last-good list after refresh or mutation
+  failure now shows a stale warning, disables create/approve/reopen/retire and offers one explicit
+  read refresh. Failed draft creation is announced as an alert rather than a success status, while
+  private transport details remain hidden.
+- Four cohesive functions exceed the 20-line review threshold. `ManagedOwnerAuthBoundary` keeps
+  the checking/authenticated/unauthenticated trust boundary together so managed children cannot be
+  mounted from a presentation-only branch. `recipeEvidence` performs one exact Recipe Master /
+  Configuration evidence projection. `CatalogItemCard` keeps one Sales Item lifecycle and its
+  authorized commands together. `SalesItemCreationSection` keeps one semantic creation form,
+  browser validation and the exact managed create projection together. Splitting those units
+  further would separate the fact being displayed or validated from the command it authorizes;
+  the independent reviewer returned `APPROVED` with no remaining findings.
+- Rendered the six managed pages with realistic or worst-case labels at desktop `1440x900` and
+  mobile `390x844`. Every page had zero horizontal overflow, every visible form/action control
+  measured at least 44px high, and the Sales Catalog stale state remained readable in a single
+  mobile column with write actions disabled. The temporary Windows preview and tunnel were removed
+  after inspection.
+- Fresh verification passes `143 files / 1,861 tests`, full ESLint, TypeScript, production build,
+  the managed design-system regression and `git diff --check`. Existing Vite extensionless-import,
+  GoTrue multi-client test and large-chunk warnings remain non-blocking. This audit does not deploy
+  the web application or mutate production data.
