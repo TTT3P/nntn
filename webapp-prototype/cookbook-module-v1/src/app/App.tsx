@@ -23,6 +23,8 @@ import type { PricingGateway } from "../data/commercial/SupabasePricingClient.ts
 import { ManagedPricingProvider } from "../features/pricing/ManagedPricingProvider.tsx";
 import type { BranchCommercialGateway } from "../data/commercial/SupabaseBranchCommercialClient.ts";
 import { ManagedBranchCommercialProvider } from "../features/branches/ManagedBranchCommercialProvider.tsx";
+import type { MenuVersionGateway } from "../data/commercial/SupabaseMenuVersionClient.ts";
+import { ManagedMenuVersionProvider } from "../features/menuProduction/ManagedMenuVersionProvider.tsx";
 import "./styles.css";
 
 const fixtureRepository = new FixtureCookbookRepository();
@@ -73,6 +75,7 @@ export function App({
   salesCatalogGateway,
   pricingGateway,
   branchCommercialGateway,
+  menuVersionGateway,
   runtime = resolveCookbookRuntime("local-filesystem"),
 }: {
   repository?: CookbookRepository;
@@ -84,6 +87,7 @@ export function App({
   salesCatalogGateway?: SalesCatalogGateway;
   pricingGateway?: PricingGateway;
   branchCommercialGateway?: BranchCommercialGateway;
+  menuVersionGateway?: MenuVersionGateway;
   runtime?: CookbookRuntime;
 }) {
   const activeDocumentClient = documentClient === undefined
@@ -96,12 +100,17 @@ export function App({
     runtime.source === "fixture" ? fixtureRecipeRevisionStore : defaultRecipeRevisionStore
   );
   const routes = <AppRouter runtime={runtime} productIntegration={productIntegration} />;
+  const routesWithMenuVersion = runtime.mode === "managed-owner" && menuVersionGateway !== undefined
+    ? <ManagedMenuVersionProvider gateway={menuVersionGateway}>
+      {routes}
+    </ManagedMenuVersionProvider>
+    : routes;
   const routesWithBranchCommercial = runtime.mode === "managed-owner"
     && branchCommercialGateway !== undefined
     ? <ManagedBranchCommercialProvider gateway={branchCommercialGateway}>
-      {routes}
+      {routesWithMenuVersion}
     </ManagedBranchCommercialProvider>
-    : routes;
+    : routesWithMenuVersion;
   const routesWithPricing = runtime.mode === "managed-owner" && pricingGateway !== undefined
     ? <ManagedPricingProvider gateway={pricingGateway}>
       {routesWithBranchCommercial}

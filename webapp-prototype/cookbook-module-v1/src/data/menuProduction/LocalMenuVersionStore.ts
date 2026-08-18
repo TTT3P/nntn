@@ -139,7 +139,7 @@ function validateAuditTrail(state: MenuVersionState, events: readonly MenuVersio
   for (let index = 1; index < events.length; index += 1) {
     const previous = events[index - 1]!;
     const current = events[index]!;
-    if (!nextActions[previous.action].includes(current.action) || current.occurredAt < previous.occurredAt) invalid();
+    if (!nextActions[previous.action].includes(current.action) || current.occurredAt <= previous.occurredAt) invalid();
   }
   const expectedLast: Readonly<Record<MenuVersionState, readonly MenuVersionAuditAction[]>> = {
     draft: ["created", "draft_content_replaced"],

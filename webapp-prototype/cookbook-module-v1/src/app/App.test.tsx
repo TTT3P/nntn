@@ -17,6 +17,7 @@ import type { CommercialFoundationGateway } from "../data/commercial/SupabaseCom
 import type { SalesCatalogGateway } from "../data/commercial/SupabaseSalesCatalogClient.ts";
 import type { PricingGateway } from "../data/commercial/SupabasePricingClient.ts";
 import type { BranchCommercialGateway } from "../data/commercial/SupabaseBranchCommercialClient.ts";
+import type { MenuVersionGateway } from "../data/commercial/SupabaseMenuVersionClient.ts";
 import { PreviewCookbookDocumentClient } from "../data/PreviewCookbookDocumentClient.ts";
 import type { CookbookV6Document } from "../domain/cookbookV6/types.ts";
 import { encodeRecipeIdentity } from "../features/recipe/recipeRoute";
@@ -290,6 +291,47 @@ test("binds managed branch commercial data without opening its product route", a
   expect(await screen.findByRole("heading", { name: "ตั้งค่า Cookbook" })).toBeVisible();
   await waitFor(() => expect(branchCommercialGateway.load).toHaveBeenCalledOnce());
   expect(screen.queryByRole("link", { name: "สาขาและเมนู" })).not.toBeInTheDocument();
+});
+
+test("binds managed Menu Version data without opening its product route", async () => {
+  window.location.hash = "#/settings";
+  const menuVersionGateway: MenuVersionGateway = {
+    load: vi.fn(async () => ({ versions: [], publications: [] })),
+    execute: vi.fn(),
+  };
+
+  render(
+    <App
+      repository={repository()}
+      documentClient={productClient()}
+      runtime={resolveCookbookRuntime("managed-owner")}
+      menuVersionGateway={menuVersionGateway}
+    />,
+  );
+
+  expect(await screen.findByRole("heading", { name: "ตั้งค่า Cookbook" })).toBeVisible();
+  await waitFor(() => expect(menuVersionGateway.load).toHaveBeenCalledOnce());
+  expect(screen.queryByRole("link", { name: "ผลิตเมนูขาย" })).not.toBeInTheDocument();
+});
+
+test("does not mount the managed Menu Version gateway in local runtime", async () => {
+  window.location.hash = "#/settings";
+  const menuVersionGateway: MenuVersionGateway = {
+    load: vi.fn(async () => ({ versions: [], publications: [] })),
+    execute: vi.fn(),
+  };
+
+  render(
+    <App
+      repository={repository()}
+      documentClient={productClient()}
+      runtime={resolveCookbookRuntime("local-filesystem")}
+      menuVersionGateway={menuVersionGateway}
+    />,
+  );
+
+  expect(await screen.findByRole("heading", { name: "ตั้งค่า Cookbook" })).toBeVisible();
+  expect(menuVersionGateway.load).not.toHaveBeenCalled();
 });
 
 test("does not mount the managed Pricing gateway in local runtime", async () => {

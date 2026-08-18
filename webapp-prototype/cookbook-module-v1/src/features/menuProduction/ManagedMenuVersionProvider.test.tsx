@@ -1,0 +1,98 @@
+import { act, renderHook, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { describe, expect, test, vi } from "vitest";
+import {
+  SupabaseMenuVersionError,
+  type ManagedMenuVersionSnapshot,
+  type MenuVersionGateway,
+} from "../../data/commercial/SupabaseMenuVersionClient.ts";
+import { useManagedMenuVersion } from "./ManagedMenuVersionContext.ts";
+import { ManagedMenuVersionProvider } from "./ManagedMenuVersionProvider.tsx";
+
+const initial: ManagedMenuVersionSnapshot = { versions: [], publications: [] };
+const refreshed: ManagedMenuVersionSnapshot = { versions: [], publications: [] };
+
+function gateway(): MenuVersionGateway {
+  return {
+    load: vi.fn().mockResolvedValueOnce(initial).mockResolvedValue(refreshed),
+    execute: vi.fn(async () => "018f3f98-1111-7222-8333-123456789abc"),
+  };
+}
+
+function wrapper(value: MenuVersionGateway) {
+  return function Provider({ children }: { readonly children: ReactNode }) {
+    return <ManagedMenuVersionProvider gateway={value}>{children}</ManagedMenuVersionProvider>;
+  };
+}
+
+describe("ManagedMenuVersionProvider", () => {
+  test("loads without opening a managed product route", async () => {
+    const value = gateway();
+    const { result } = renderHook(useManagedMenuVersion, { wrapper: wrapper(value) });
+    await waitFor(() => expect(result.current.phase).toBe("ready"));
+    expect(result.current.snapshot).toBe(initial);
+  });
+
+  test("runs one transition then refreshes", async () => {
+    const value = gateway();
+    const { result } = renderHook(useManagedMenuVersion, { wrapper: wrapper(value) });
+    await waitFor(() => expect(result.current.phase).toBe("ready"));
+    await act(async () => result.current.execute({
+      kind: "approve",
+      menuVersionId: "018f3f98-1111-7222-8333-123456789abc",
+      expectedRevision: 3,
+    }));
+    expect(value.execute).toHaveBeenCalledOnce();
+    expect(value.load).toHaveBeenCalledTimes(2);
+    expect(result.current.snapshot).toBe(refreshed);
+  });
+
+  test("retains last good data and sanitizes a conflict", async () => {
+    const value = gateway();
+    vi.mocked(value.execute).mockRejectedValue(
+      new SupabaseMenuVersionError("MENU_VERSION_REVISION_CONFLICT"),
+    );
+    const { result } = renderHook(useManagedMenuVersion, { wrapper: wrapper(value) });
+    await waitFor(() => expect(result.current.phase).toBe("ready"));
+    await act(async () => {
+      await expect(result.current.execute({
+        kind: "approve",
+        menuVersionId: "018f3f98-1111-7222-8333-123456789abc",
+        expectedRevision: 3,
+      })).rejects.toMatchObject({ code: "MENU_VERSION_REVISION_CONFLICT" });
+    });
+    expect(result.current.snapshot).toBe(initial);
+    expect(result.current.errorCode).toBe("MENU_VERSION_REVISION_CONFLICT");
+  });
+
+  test("rejects overlapping commands before a second RPC starts", async () => {
+    const value = gateway();
+    let finish: ((id: string) => void) | undefined;
+    vi.mocked(value.execute).mockImplementation(async () => new Promise<string>((resolve) => {
+      finish = resolve;
+    }));
+    const { result } = renderHook(useManagedMenuVersion, { wrapper: wrapper(value) });
+    await waitFor(() => expect(result.current.phase).toBe("ready"));
+
+    let pending: Promise<void> | undefined;
+    await act(async () => {
+      pending = result.current.execute({
+        kind: "approve",
+        menuVersionId: "018f3f98-1111-7222-8333-123456789abc",
+        expectedRevision: 3,
+      });
+      await Promise.resolve();
+    });
+    await expect(result.current.execute({
+      kind: "approve",
+      menuVersionId: "018f3f98-1111-7222-8333-123456789abc",
+      expectedRevision: 3,
+    })).rejects.toMatchObject({ code: "MENU_VERSION_OPERATION_IN_PROGRESS" });
+    expect(value.execute).toHaveBeenCalledOnce();
+
+    await act(async () => {
+      finish?.("018f3f98-1111-7222-8333-123456789abc");
+      await pending;
+    });
+  });
+});

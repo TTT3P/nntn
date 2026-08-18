@@ -36,7 +36,11 @@ export type CommercialTable =
   | "branch_menu_assignment_item"
   | "branch_menu_assignment_audit"
   | "branch_commercial_configuration"
-  | "branch_commercial_configuration_audit";
+  | "branch_commercial_configuration_audit"
+  | "menu_version"
+  | "menu_version_item"
+  | "menu_version_audit"
+  | "menu_publication";
 
 export type CommercialRpc =
   | "rpc_branch_upsert"
@@ -61,7 +65,14 @@ export type CommercialRpc =
   | "rpc_branch_menu_assignment_approve"
   | "rpc_branch_commercial_configuration_create"
   | "rpc_branch_commercial_configuration_replace_draft"
-  | "rpc_branch_commercial_configuration_approve";
+  | "rpc_branch_commercial_configuration_approve"
+  | "rpc_menu_version_create"
+  | "rpc_menu_version_replace_draft"
+  | "rpc_menu_version_submit_review"
+  | "rpc_menu_version_approve"
+  | "rpc_menu_version_schedule"
+  | "rpc_menu_version_publish"
+  | "rpc_menu_version_retire";
 
 export interface SupabaseCommercialResult {
   readonly data: unknown;

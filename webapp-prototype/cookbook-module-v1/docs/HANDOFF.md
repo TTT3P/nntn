@@ -910,3 +910,32 @@ Next milestone: owner reconciliation plus managed Ingredient Master/Recipe Revis
   own ESLint, TypeScript and diff checks.
 - Static migration contract checks are local-only. No Supabase branch was created, no SQL was
   applied, PostgREST was not changed, managed routes remain closed and production main is untouched.
+
+## Menu Version M7 managed persistence candidate — 2026-08-18
+
+- Added the managed Menu Version adapter/provider behind the existing composition seam. It reads
+  exact allowlisted Menu Version, item, audit and publication facts; replays the complete lifecycle;
+  retains the last good snapshot after failure; rejects overlapping commands; and sends business
+  input plus expected revision only. The managed Menu Production route remains closed.
+- Authored two ordered local migration candidates in the separate `nntn-cookbook` repository:
+  `20260822_01_menu_version_foundation.sql` and `20260822_02_menu_version_rpcs.sql`. They define four
+  normalized tables, seven fixed RPCs, member/owner authority separation, optimistic row locking,
+  millisecond server timestamps, append-only audit/publication and RPC-only browser writes.
+- Drafts may be empty, but any referenced item must already resolve to an approved Sales Item,
+  approved Sales Item Price, active matching Price Set and exact stored customer price. Approval and
+  publication additionally require complete readiness and an approved assignment for the same
+  Price Set branch.
+- Publication freezes only customer-facing copy, category/order, image and price plus provenance
+  identity pins. Recipe Cost, Cost Snapshot, fees, overhead, margin, readiness and override evidence
+  are excluded. Retirement never rewrites the frozen snapshot.
+- Independent Codex review found and closed fail-open boundaries before approval: nullable expected
+  revisions, cross-branch assignment reuse, incomplete item invariants, unapproved draft references,
+  SQL JSON-null readiness, impossible wire timestamps, non-price response text and duplicate Sales
+  Items. The final current-delta verdict is `APPROVED`.
+- Full application verification passes `135 files / 1,783 tests`; full ESLint, TypeScript,
+  production build and `git diff --check` pass. The migration repository passes `24 files / 582
+  tests`, full ESLint, TypeScript, build and `git diff --check`.
+- This is a local candidate only. No migration was applied, no disposable Supabase branch was
+  created, PostgREST was not changed, no route was enabled, no deployment occurred and production
+  main remains untouched. SQL execution proof still requires a separately authorized disposable-
+  branch rehearsal.

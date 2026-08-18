@@ -86,6 +86,14 @@ describe("LocalMenuVersionStore", () => {
         items: [{ ...item(), readiness: { ...item().readiness, price: "missing" } }],
       },
     },
+    {
+      ...publishedDocument(),
+      menuVersion: {
+        ...publishedDocument().menuVersion,
+        auditTrail: publishedDocument().menuVersion.auditTrail.map((event, index, events) =>
+          index === 1 ? { ...event, occurredAt: events[0]!.occurredAt } : event),
+      },
+    },
   ])("rejects invalid or internally inconsistent persisted data", (candidate) => {
     expect(() => parseLocalMenuVersionDocument(candidate)).toThrow(LocalMenuVersionDocumentError);
   });

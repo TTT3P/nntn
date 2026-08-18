@@ -50,5 +50,6 @@ describe("Supabase Commercial transport", () => {
     expect(gateways.salesCatalog).toBeDefined();
     expect(gateways.pricing).toBeDefined();
     expect(gateways.branchCommercial).toBeDefined();
+    expect(gateways.menuVersion).toBeDefined();
   });
 });

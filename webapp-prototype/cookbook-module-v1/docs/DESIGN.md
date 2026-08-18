@@ -416,6 +416,8 @@ Branch Assignment และ Campaign. หนึ่ง version อาจถูก
 - item ทุกตัว pin `salesItemId`, `recipeRevisionId`, `priceSetId` และ
   `salesItemPriceId` ที่อนุมัติแล้ว พร้อมคัดลอกเฉพาะชื่อ คำอธิบาย รูป หมวด ลำดับ
   และราคาที่ลูกค้าเห็นเข้าสู่ snapshot;
+- Price Set และ branch assignment ที่ใช้ยืนยัน item ต้องอยู่สาขาเดียวกัน; assignment
+  ของสาขาอื่นห้ามทำให้ item ผ่าน readiness แม้มี Sales Item เดียวกัน;
 - Menu Version ใช้ lifecycle `draft → review → approved → scheduled → published → retired`;
   draft write ทำได้โดย member แต่ approve/schedule/publish/retire เป็น owner-only;
 - browser ส่ง business input กับ expected revision เท่านั้น; actor, authority และเวลา

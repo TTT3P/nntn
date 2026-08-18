@@ -64,8 +64,8 @@ publication snapshot in the same transaction.
 ## Readiness boundary
 
 PostgreSQL can prove exact JSON shape, positive stored price, FK coherence, approved
-Sales Item/price entry, active Price Set, and an approved branch assignment containing
-the Sales Item. It cannot resolve Blob Recipe/SOP/safety evidence; those readiness
+Sales Item/price entry, active Price Set, and an approved branch assignment for the
+same Price Set branch containing the Sales Item. It cannot resolve Blob Recipe/SOP/safety evidence; those readiness
 fields are an owner attestation computed by the application and retained in audit.
 Approval requires every attested state to be accepted and every relational dependency
 to still be ready at the time of the RPC.
