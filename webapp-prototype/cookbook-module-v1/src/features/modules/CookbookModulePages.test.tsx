@@ -4,6 +4,8 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { resolveCookbookRuntime } from "../../config/cookbookRuntime.ts";
 import type { CommercialFoundationGateway } from "../../data/commercial/SupabaseCommercialFoundationClient.ts";
 import { ManagedCommercialFoundationProvider } from "../branches/ManagedCommercialFoundationProvider.tsx";
+import type { SalesCatalogGateway } from "../../data/commercial/SupabaseSalesCatalogClient.ts";
+import { ManagedSalesCatalogProvider } from "../salesCatalog/ManagedSalesCatalogProvider.tsx";
 import { CookbookSettingsPage } from "./CookbookModulePages.tsx";
 
 const gateway: CommercialFoundationGateway = {
@@ -26,6 +28,15 @@ const gateway: CommercialFoundationGateway = {
   })),
   upsertBranch: vi.fn(),
   upsertChannel: vi.fn(),
+};
+
+const salesCatalogGateway: SalesCatalogGateway = {
+  load: vi.fn(async () => []),
+  create: vi.fn(),
+  replaceDraft: vi.fn(),
+  approve: vi.fn(),
+  reopen: vi.fn(),
+  retire: vi.fn(),
 };
 
 afterEach(cleanup);
@@ -54,6 +65,20 @@ describe("Cookbook Settings", () => {
     );
 
     expect(screen.queryByText("ข้อมูลสาขาและช่องทาง")).not.toBeInTheDocument();
+  });
+
+  test("shows an honest empty Sales Catalog status only when its managed provider is bound", async () => {
+    render(
+      <MemoryRouter>
+        <ManagedSalesCatalogProvider gateway={salesCatalogGateway}>
+          <CookbookSettingsPage runtime={resolveCookbookRuntime("managed-owner")} />
+        </ManagedSalesCatalogProvider>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText("0 รายการขายกลาง · อนุมัติแล้ว 0")).toBeVisible();
+    expect(screen.getByText("ยังไม่มีรายการขายกลาง")).toBeVisible();
+    expect(screen.queryByText(/schema|RPC|Supabase/iu)).not.toBeInTheDocument();
   });
 
   test("shows a retryable sanitized error when the managed foundation cannot load", async () => {

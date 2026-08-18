@@ -17,6 +17,8 @@ import { PrototypeProvider, usePrototype } from "../prototype/PrototypeProvider"
 import { AppRouter, type CookbookProductIntegration } from "./router";
 import type { CommercialFoundationGateway } from "../data/commercial/SupabaseCommercialFoundationClient.ts";
 import { ManagedCommercialFoundationProvider } from "../features/branches/ManagedCommercialFoundationProvider.tsx";
+import type { SalesCatalogGateway } from "../data/commercial/SupabaseSalesCatalogClient.ts";
+import { ManagedSalesCatalogProvider } from "../features/salesCatalog/ManagedSalesCatalogProvider.tsx";
 import "./styles.css";
 
 const fixtureRepository = new FixtureCookbookRepository();
@@ -64,6 +66,7 @@ export function App({
   recipeRevisionStore,
   productIntegration,
   commercialFoundationGateway,
+  salesCatalogGateway,
   runtime = resolveCookbookRuntime("local-filesystem"),
 }: {
   repository?: CookbookRepository;
@@ -72,6 +75,7 @@ export function App({
   recipeRevisionStore?: RecipeRevisionStore;
   productIntegration?: CookbookProductIntegration;
   commercialFoundationGateway?: CommercialFoundationGateway;
+  salesCatalogGateway?: SalesCatalogGateway;
   runtime?: CookbookRuntime;
 }) {
   const activeDocumentClient = documentClient === undefined
@@ -84,20 +88,23 @@ export function App({
     runtime.source === "fixture" ? fixtureRecipeRevisionStore : defaultRecipeRevisionStore
   );
   const routes = <AppRouter runtime={runtime} productIntegration={productIntegration} />;
-  const routesWithCommercialFoundation = runtime.mode === "managed-owner"
+  const routesWithSalesCatalog = runtime.mode === "managed-owner" && salesCatalogGateway !== undefined
+    ? <ManagedSalesCatalogProvider gateway={salesCatalogGateway}>{routes}</ManagedSalesCatalogProvider>
+    : routes;
+  const routesWithManagedCommercialData = runtime.mode === "managed-owner"
     && commercialFoundationGateway !== undefined
     ? <ManagedCommercialFoundationProvider gateway={commercialFoundationGateway}>
-      {routes}
+      {routesWithSalesCatalog}
     </ManagedCommercialFoundationProvider>
-    : routes;
+    : routesWithSalesCatalog;
 
   return (
     <PrototypeProvider repository={repository}>
       <IngredientMasterProvider client={activeIngredientMasterClient}>
         <RecipeRevisionProvider store={activeRecipeRevisionStore}>
-          {activeDocumentClient === undefined ? routesWithCommercialFoundation : (
+          {activeDocumentClient === undefined ? routesWithManagedCommercialData : (
             <CookbookDocumentBoundary client={activeDocumentClient}>
-              {routesWithCommercialFoundation}
+              {routesWithManagedCommercialData}
             </CookbookDocumentBoundary>
           )}
         </RecipeRevisionProvider>

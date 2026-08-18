@@ -6,6 +6,7 @@ import {
 } from "../../config/cookbookCapabilities.ts";
 import { resolveCookbookRuntime, type CookbookRuntime } from "../../config/cookbookRuntime.ts";
 import { useOptionalManagedCommercialFoundation } from "../branches/ManagedCommercialFoundationContext.ts";
+import { useOptionalManagedSalesCatalog } from "../salesCatalog/ManagedSalesCatalogContext.ts";
 
 type ModulePageProps = {
   id: string;
@@ -102,6 +103,60 @@ function ManagedCommercialFoundationStatus() {
   </section>;
 }
 
+function SalesCatalogRetryButton({
+  disabled,
+  onRetry,
+}: {
+  readonly disabled: boolean;
+  readonly onRetry: () => void;
+}) {
+  return <button className="button-link" disabled={disabled} onClick={onRetry} type="button">
+    ลองใหม่
+  </button>;
+}
+
+function ManagedSalesCatalogStatus() {
+  const catalog = useOptionalManagedSalesCatalog();
+  if (catalog === null) return null;
+  const retryButton = catalog.errorCode === null ? null : (
+    <SalesCatalogRetryButton
+      disabled={catalog.phase === "loading"}
+      onRetry={() => void catalog.refresh()}
+    />
+  );
+  if (catalog.items === null) {
+    return <section className="settings-foundation" aria-labelledby="settings-sales-catalog-title">
+      <div>
+        <h2 id="settings-sales-catalog-title">รายการขายกลาง</h2>
+        {catalog.phase === "loading" ? (
+          <p role="status">กำลังตรวจรายการขายกลาง…</p>
+        ) : (
+          <p role="alert">เปิดรายการขายกลางไม่ได้ ตรวจการเข้าสู่ระบบแล้วลองใหม่</p>
+        )}
+      </div>
+      {retryButton}
+    </section>;
+  }
+  const approvedCount = catalog.items.filter(({ state }) => state === "approved").length;
+  return <section className="settings-foundation" aria-labelledby="settings-sales-catalog-title">
+    <div>
+      <h2 id="settings-sales-catalog-title">รายการขายกลาง</h2>
+      <p className="settings-foundation__facts">
+        {catalog.items.length} รายการขายกลาง · อนุมัติแล้ว {approvedCount}
+      </p>
+      <p className="settings-foundation__state">
+        {catalog.items.length === 0 ? "ยังไม่มีรายการขายกลาง" : "เชื่อมรายการขายกลางแล้ว"}
+      </p>
+      {catalog.errorCode === null ? null : (
+        <p className="settings-foundation__warning" role="alert">
+          แสดงรายการล่าสุดที่เปิดได้อยู่ การตรวจข้อมูลใหม่ยังไม่สำเร็จ
+        </p>
+      )}
+    </div>
+    {retryButton}
+  </section>;
+}
+
 export function CookbookSettingsPage({
   runtime = resolveCookbookRuntime("local-filesystem"),
   capabilities: suppliedCapabilities,
@@ -114,6 +169,7 @@ export function CookbookSettingsPage({
     <header className="page-heading"><div><h1 id="settings-title">ตั้งค่า Cookbook</h1><p>ดูโหมดข้อมูลและขอบเขต workflow ที่เปิดใช้อยู่</p></div></header>
     <section className="module-page__workspace settings-readiness" aria-labelledby="settings-runtime-title">
       <ManagedCommercialFoundationStatus />
+      <ManagedSalesCatalogStatus />
       <div className="section-heading"><div><h2 id="settings-runtime-title">ความพร้อมของระบบ</h2><p>สถานะนี้บอกเฉพาะ capability ที่เปิดใน runtime ปัจจุบัน ไม่ใช่การอนุมัติขึ้น production</p></div><span className="settings-readiness__runtime">{RUNTIME_LABELS[runtime.mode]}</span></div>
       <ul className="settings-readiness__list">
         {capabilities.map((capability) => <li key={capability.capabilityId}>

@@ -14,6 +14,7 @@ import { withOwnerConfirmedEggRecipe } from "../test/ownerConfirmedEggRecipe";
 import { App } from "./App";
 import type { CookbookProductIntegration } from "./router";
 import type { CommercialFoundationGateway } from "../data/commercial/SupabaseCommercialFoundationClient.ts";
+import type { SalesCatalogGateway } from "../data/commercial/SupabaseSalesCatalogClient.ts";
 
 declare const process: {
   getBuiltinModule(name: "node:fs"): { readFileSync(path: string, encoding: "utf8"): string };
@@ -169,6 +170,79 @@ test("binds the managed commercial foundation without opening blocked product wo
   expect(screen.queryByRole("link", { name: "ตั้งราคาขาย" })).not.toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "ผลิตเมนูขาย" })).not.toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "สาขาและเมนู" })).not.toBeInTheDocument();
+});
+
+test("binds the managed Sales Catalog only as an internal dependency without opening product routes", async () => {
+  window.location.hash = "#/settings";
+  const salesCatalogGateway: SalesCatalogGateway = {
+    load: vi.fn(async () => [{
+      salesItemId: "018f3f98-4444-7555-8666-123456789abc",
+      code: "STEW-RICE",
+      customerName: "ข้าวหน้าเนื้อตุ๋น",
+      description: null,
+      recipeMasterRef: "RCP-001",
+      recipeConfigurationRef: null,
+      state: "approved" as const,
+      revision: 2,
+      createdAt: "2026-08-18T01:00:00.000Z",
+      updatedAt: "2026-08-18T01:00:00.001Z",
+      auditTrail: [{
+        action: "created" as const,
+        actorId: "018f3f98-1111-7222-8333-123456789abc",
+        occurredAt: "2026-08-18T01:00:00.000Z",
+        revision: 1,
+      }, {
+        action: "approved" as const,
+        actorId: "018f3f98-1111-7222-8333-123456789abc",
+        occurredAt: "2026-08-18T01:00:00.001Z",
+        revision: 2,
+      }],
+    }]),
+    create: vi.fn(),
+    replaceDraft: vi.fn(),
+    approve: vi.fn(),
+    reopen: vi.fn(),
+    retire: vi.fn(),
+  };
+
+  render(
+    <App
+      repository={repository()}
+      documentClient={productClient()}
+      runtime={resolveCookbookRuntime("managed-owner")}
+      salesCatalogGateway={salesCatalogGateway}
+    />,
+  );
+
+  expect(await screen.findByText("1 รายการขายกลาง · อนุมัติแล้ว 1")).toBeVisible();
+  expect(salesCatalogGateway.load).toHaveBeenCalledOnce();
+  expect(screen.queryByRole("link", { name: "ตั้งราคาขาย" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "ผลิตเมนูขาย" })).not.toBeInTheDocument();
+});
+
+test("does not mount the managed Sales Catalog gateway in local runtime", async () => {
+  window.location.hash = "#/settings";
+  const salesCatalogGateway: SalesCatalogGateway = {
+    load: vi.fn(async () => []),
+    create: vi.fn(),
+    replaceDraft: vi.fn(),
+    approve: vi.fn(),
+    reopen: vi.fn(),
+    retire: vi.fn(),
+  };
+
+  render(
+    <App
+      repository={repository()}
+      documentClient={productClient()}
+      runtime={resolveCookbookRuntime("local-filesystem")}
+      salesCatalogGateway={salesCatalogGateway}
+    />,
+  );
+
+  expect(await screen.findByRole("heading", { name: "ตั้งค่า Cookbook" })).toBeVisible();
+  expect(salesCatalogGateway.load).not.toHaveBeenCalled();
+  expect(screen.queryByRole("heading", { name: "รายการขายกลาง" })).not.toBeInTheDocument();
 });
 
 test("renders the fixture demo without network access or write navigation", async () => {

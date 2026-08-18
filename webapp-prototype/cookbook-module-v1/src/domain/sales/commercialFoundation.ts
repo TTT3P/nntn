@@ -1,4 +1,4 @@
-export type CommercialMemberRole = "owner";
+export type CommercialMemberRole = "owner" | "automation";
 
 export interface TrustedCommercialMember {
   readonly authUserId: string;
@@ -123,10 +123,10 @@ function canonicalTimestamp(value: unknown): string {
 function parseMember(value: unknown): TrustedCommercialMember {
   if (!isRecord(value)) invalid();
   exactKeys(value, ["authUserId", "role", "createdAt"]);
-  if (value.role !== "owner") invalid();
+  if (value.role !== "owner" && value.role !== "automation") invalid();
   return {
     authUserId: canonicalUuid(value.authUserId),
-    role: "owner",
+    role: value.role,
     createdAt: canonicalTimestamp(value.createdAt),
   };
 }

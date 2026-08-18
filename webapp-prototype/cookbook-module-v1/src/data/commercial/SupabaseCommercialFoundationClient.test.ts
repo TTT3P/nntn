@@ -72,6 +72,25 @@ describe("SupabaseCommercialFoundationClient", () => {
     expect(transport.select).toHaveBeenNthCalledWith(3, "channel", "id,code,name,revision,created_at,updated_at");
   });
 
+  test("loads the trusted automation role added by the Sales Catalog authority contract", async () => {
+    const transport = successfulTransport();
+    vi.mocked(transport.select).mockResolvedValueOnce({
+      data: [{
+        user_id: "018f3f98-5555-7666-8777-123456789abc",
+        role: "automation",
+        created_at: databaseCreatedAt,
+      }],
+      error: null,
+    });
+
+    await expect(new SupabaseCommercialFoundationClient(transport).load()).resolves.toMatchObject({
+      members: [{
+        authUserId: "018f3f98-5555-7666-8777-123456789abc",
+        role: "automation",
+      }],
+    });
+  });
+
   test("creates and updates only through the exact revision-aware RPC arguments", async () => {
     const transport = successfulTransport();
     const client = new SupabaseCommercialFoundationClient(transport);

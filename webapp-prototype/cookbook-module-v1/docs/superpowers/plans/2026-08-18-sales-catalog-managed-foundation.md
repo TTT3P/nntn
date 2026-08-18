@@ -1,8 +1,8 @@
 # Sales Catalog Managed Foundation
 
-**Status:** Local domain contract complete and independently approved. Database
-migration, managed binding and deployment remain separately authorized release
-steps.
+**Status:** Local domain contract and managed adapter/provider are complete.
+Database migration, managed composition-root binding and deployment remain
+separately authorized release steps.
 
 ## Outcome
 
@@ -107,11 +107,27 @@ The migration/RPC brief must be reviewed independently before any database apply
 Live verification must use a disposable Supabase branch and delete it immediately
 after the result.
 
+The managed adapter follows the amended M4 packet:
+
+- trusted membership roles are `owner | automation`; draft create/replace accepts
+  either member role, while approve/reopen/retire remains owner-only;
+- Commercial Foundation accepts both trusted roles but readiness still requires
+  at least one `owner`; an automation-only membership never makes the owner
+  surface ready;
+- client authority, actor and timestamps are never accepted as RPC arguments;
+- writable text is canonicalized before RPC and every response is parsed through
+  the exact Sales Catalog contract;
+- audit details, lifecycle, latest content and canonical millisecond timestamps
+  are verified fail-closed on read;
+- the App can mount the managed Sales Catalog provider only in `managed-owner`,
+  but no Pricing, Menu Production or Branch Commercial route becomes available
+  merely because this dependency is present.
+
 ## Stop condition
 
-The local domain contract, tests, DESIGN entry and independent review pass. Stop
-before SQL or managed-provider work until the schema owner returns a corrected
-migration packet and the database step receives its own authorization.
+The local domain contract, managed adapter/provider, tests, DESIGN entry and
+independent review pass. Stop before SQL or composition-root binding until the
+database step receives its own authorization.
 
 ## Verification checkpoint
 
@@ -121,3 +137,16 @@ migration packet and the database step receives its own authorization.
 - independent nntn contract review: APPROVED, 8/8 checks;
 - no SQL, Supabase mutation, managed route, credential, production record or
   deployment was added in this slice.
+
+Managed adapter/provider checkpoint:
+
+- exact SELECT/RPC allowlist, stable sanitized errors and no automatic retry;
+- last-good data retention with explicit retry after load or transition failure;
+- Settings reports only honest item counts and does not expose internal IDs,
+  recipe references, database terms or blocked workflow routes;
+- managed-slice review suite: 8 files, 76 tests passed;
+- full Vitest regression: 128 files, 1,716 tests passed;
+- ESLint, TypeScript build, production Vite build and `git diff --check` passed;
+- independent nntn managed-slice review: APPROVED, 8/8 checks;
+- M4 SQL remains unauthored and no database environment has been mutated at this
+  checkpoint.

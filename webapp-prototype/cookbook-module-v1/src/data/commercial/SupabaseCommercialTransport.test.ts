@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import {
   createSupabaseCommercialFoundationGateway,
+  createSupabaseCommercialGateways,
   createSupabaseCommercialTransport,
   type SupabaseCommercialSchemaApi,
 } from "./SupabaseCommercialTransport.ts";
@@ -40,5 +41,12 @@ describe("Supabase Commercial transport", () => {
       url: "https://example-project.supabase.co",
       publishableKey: "sb_publishable_12345678901234567890",
     })).toBeDefined();
+
+    const gateways = createSupabaseCommercialGateways({
+      url: "https://example-project.supabase.co",
+      publishableKey: "sb_publishable_12345678901234567890",
+    });
+    expect(gateways.foundation).toBeDefined();
+    expect(gateways.salesCatalog).toBeDefined();
   });
 });

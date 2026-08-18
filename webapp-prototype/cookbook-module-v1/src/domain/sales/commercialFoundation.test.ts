@@ -44,6 +44,23 @@ describe("commercial foundation contract", () => {
     expect(evaluateCommercialFoundationReadiness(parsed)).toEqual({ ready: true, issues: [] });
   });
 
+  test("accepts a trusted automation member without treating it as an owner", () => {
+    const automationOnly = parseCommercialFoundationSnapshot({
+      ...makeSnapshot(),
+      members: [{
+        authUserId: "018f3f98-5555-7666-8777-123456789abc",
+        role: "automation",
+        createdAt: "2026-08-18T01:00:00.001Z",
+      }],
+    });
+
+    expect(automationOnly.members[0]?.role).toBe("automation");
+    expect(evaluateCommercialFoundationReadiness(automationOnly)).toEqual({
+      ready: false,
+      issues: [{ code: "MISSING_ACTIVE_OWNER" }],
+    });
+  });
+
   test.each([
     ["unknown top-level key", { ...makeSnapshot(), extra: true }],
     ["unknown member key", {

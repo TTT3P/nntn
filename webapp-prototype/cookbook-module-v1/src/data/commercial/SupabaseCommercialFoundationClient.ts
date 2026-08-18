@@ -22,10 +22,23 @@ export class SupabaseCommercialFoundationError extends Error {
   }
 }
 
-type CommercialTable = "membership" | "branch" | "channel";
-type CommercialRpc = "rpc_branch_upsert" | "rpc_channel_upsert";
+export type CommercialTable =
+  | "membership"
+  | "branch"
+  | "channel"
+  | "sales_item"
+  | "sales_item_audit";
 
-interface SupabaseCommercialResult {
+export type CommercialRpc =
+  | "rpc_branch_upsert"
+  | "rpc_channel_upsert"
+  | "rpc_sales_item_create"
+  | "rpc_sales_item_replace_draft"
+  | "rpc_sales_item_approve"
+  | "rpc_sales_item_reopen"
+  | "rpc_sales_item_retire";
+
+export interface SupabaseCommercialResult {
   readonly data: unknown;
   readonly error: unknown;
 }

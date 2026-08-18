@@ -8,6 +8,10 @@ import {
   parseSupabaseCommercialConfig,
   type SupabaseCommercialConfig,
 } from "./SupabaseCommercialConfig.ts";
+import {
+  SupabaseSalesCatalogClient,
+  type SalesCatalogGateway,
+} from "./SupabaseSalesCatalogClient.ts";
 
 interface SupabaseSchemaResult {
   readonly data: unknown;
@@ -19,9 +23,18 @@ interface SupabaseSelectBuilder {
 }
 
 export interface SupabaseCommercialSchemaApi {
-  from(table: "membership" | "branch" | "channel"): SupabaseSelectBuilder;
+  from(
+    table: "membership" | "branch" | "channel" | "sales_item" | "sales_item_audit",
+  ): SupabaseSelectBuilder;
   rpc(
-    functionName: "rpc_branch_upsert" | "rpc_channel_upsert",
+    functionName:
+      | "rpc_branch_upsert"
+      | "rpc_channel_upsert"
+      | "rpc_sales_item_create"
+      | "rpc_sales_item_replace_draft"
+      | "rpc_sales_item_approve"
+      | "rpc_sales_item_reopen"
+      | "rpc_sales_item_retire",
     arguments_: Readonly<Record<string, unknown>>,
   ): PromiseLike<SupabaseSchemaResult>;
 }
@@ -42,6 +55,17 @@ export function createSupabaseCommercialTransport(
 export function createSupabaseCommercialFoundationGateway(
   input: SupabaseCommercialConfig,
 ): CommercialFoundationGateway {
+  return createSupabaseCommercialGateways(input).foundation;
+}
+
+export interface SupabaseCommercialGateways {
+  readonly foundation: CommercialFoundationGateway;
+  readonly salesCatalog: SalesCatalogGateway;
+}
+
+export function createSupabaseCommercialGateways(
+  input: SupabaseCommercialConfig,
+): SupabaseCommercialGateways {
   const config = parseSupabaseCommercialConfig(input);
   const supabase = createClient(config.url, config.publishableKey, {
     auth: {
@@ -51,5 +75,9 @@ export function createSupabaseCommercialFoundationGateway(
     },
   });
   const schemaApi = supabase.schema("cookbook_commercial") as unknown as SupabaseCommercialSchemaApi;
-  return new SupabaseCommercialFoundationClient(createSupabaseCommercialTransport(schemaApi));
+  const transport = createSupabaseCommercialTransport(schemaApi);
+  return {
+    foundation: new SupabaseCommercialFoundationClient(transport),
+    salesCatalog: new SupabaseSalesCatalogClient(transport),
+  };
 }
