@@ -353,10 +353,14 @@ Sales Item เป็นตัวตนของสิ่งที่ขายจ
 - Recipe ที่หายหรือ reference เก่าไม่ทำลาย frozen Menu Version เดิม แต่ห้ามนำ
   Sales Item นั้นไปตั้งราคาใหม่หรือสร้าง Menu Version ใหม่จนกว่าจะ reconcile;
 - managed route จะเปิดได้ต่อเมื่อมี Sales Catalog provider จริงและผ่าน release
-  gate; contract ปัจจุบันยังไม่ใช่คำยืนยันว่า database หรือ deployment พร้อม.
+  gate; managed adapter/provider และ M4 migration ผ่านการ rehearsal บน disposable
+  Supabase branch แล้ว แต่ production main ยังไม่ได้ apply, expose schema หรือ cut over;
 - managed provider อาจแสดงจำนวนรายการกลางในหน้าตั้งค่าได้โดยไม่เปิด Pricing,
   Menu Production หรือ Branch Commercial; การมี dependency ภายในไม่เท่ากับ
   workflow พร้อมใช้งาน.
+- production cutover ต้องใช้ SECURITY DEFINER owner แบบ non-login/least-privilege,
+  expose `cookbook_commercial` ผ่าน PostgREST อย่างตั้งใจ และ seed membership จริง;
+  ทั้งสามอย่างเป็น release step ที่ต้องอนุมัติแยกจาก branch rehearsal.
 
 ### Customer Menu Layout Template — active local print tracer workflow
 

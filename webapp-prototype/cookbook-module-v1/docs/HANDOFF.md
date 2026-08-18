@@ -799,3 +799,36 @@ Next milestone: owner reconciliation plus managed Ingredient Master/Recipe Revis
 - This proves the Commercial Foundation adapter and RLS/RPC boundary against real Supabase. It does
   not open the four Product workflows: Menu R&D, Pricing, Menu Production and Branch Commercial
   still require their own tables, RPCs and managed providers before their routes may be enabled.
+
+## Sales Catalog M4 disposable-branch verification checkpoint — 2026-08-18
+
+- The Sales Catalog domain contract and managed adapter/provider are committed in `e9d4e20` and
+  `513f660`. The adapter uses exact SELECT/RPC allowlists, sends no client authority/actor/time,
+  parses every response fail-closed and preserves the last good snapshot after a managed error.
+- Authored two ordered M4 migrations in the `nntn-cookbook` migration repository:
+  `20260819_01_membership_role_automation.sql` and
+  `20260819_02_sales_catalog_foundation.sql`. Their reviewed SHA-256 values are respectively
+  `292b0ff69804dc310e7483ac4d89b7cc4cd741e1d0df5992ce2bd654d66765ee` and
+  `c90148a5b22272809fbc31a821f20497682000b56dd79ba311813d76fb6a7fdf`.
+- The schema/authority owner independently reviewed the exact SQL, rechecked both hashes and applied
+  those exact bytes only to an authorized disposable Supabase branch. The SQL battery passed the
+  complete create/replace/approve/reopen/retire lifecycle, owner/automation/nonmember authority,
+  RLS, revision conflict, immutable identity, evidence coherence, append-only audit, deferred audit
+  invariants, ECMAScript trim parity, UTF-16 length parity and millisecond timestamps.
+- The first real client run reproduced `PGRST106` because the disposable branch exposed only
+  `public,graphql_public`. Branch PostgREST configuration was corrected to expose
+  `cookbook_commercial`; a raw authenticated GET and RPC proved the profile and exact P0001 error
+  shape before the unchanged client test was rerun.
+- The actual `SupabaseSalesCatalogClient` plus the production transport, Supabase Auth and
+  PostgREST passed `1/1`: automation created a draft but could not approve, the nonmember read no
+  rows and could not create, the owner completed the five-revision lifecycle, one of two concurrent
+  same-revision replacements won while the other returned the named conflict, and direct table
+  insert was denied. The temporary live test was deleted immediately and no credential entered Git.
+- Independent persisted-row read-back matched both live-test items exactly, including coherent
+  approval evidence, actor lineage, audit count and strictly increasing timestamps. The disposable
+  branch was then deleted and its billing stopped. Production main was never used or mutated.
+- Production-main cutover remains a separate R1 step. Its packet must (1) own SECURITY DEFINER
+  functions through a dedicated non-login least-privilege role, (2) deliberately expose
+  `cookbook_commercial` through production PostgREST and (3) seed the real owner and any trusted
+  automation membership. Managed workflow routes remain closed until their own persistence and
+  release gates pass.

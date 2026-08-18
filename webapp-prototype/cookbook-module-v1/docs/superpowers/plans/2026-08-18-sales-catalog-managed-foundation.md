@@ -1,8 +1,9 @@
 # Sales Catalog Managed Foundation
 
-**Status:** Local domain contract and managed adapter/provider are complete.
-Database migration, managed composition-root binding and deployment remain
-separately authorized release steps.
+**Status:** Local domain contract and managed adapter/provider are complete. M4
+migrations passed an authorized disposable-branch rehearsal. Production-main
+apply, managed workflow binding and deployment remain separately authorized
+release steps.
 
 ## Outcome
 
@@ -87,12 +88,12 @@ Add one pure Sales Catalog domain module with tests for:
 This slice adds no UI, Supabase SDK import, environment lookup, SQL, branch,
 credential, managed route, production record, deploy or cutover.
 
-## Planned database contract
+## Database contract and branch rehearsal
 
-The schema owner confirmed that `cookbook_commercial` currently contains only the
-Commercial Foundation and has no Sales Item table. A later migration should add a
-current Sales Item record plus audit facts with these corrections to the initial
-packet:
+The schema owner confirmed that production `cookbook_commercial` currently contains
+only the Commercial Foundation and has no Sales Item table. The authored M4 contract
+adds a current Sales Item record plus audit facts with these corrections to the
+initial packet:
 
 - state values are `draft | approved | retired`;
 - the code cannot change after create;
@@ -103,9 +104,9 @@ packet:
 - later commercial tables use real intra-schema foreign keys to `sales_item.id`;
 - Price Set owns Recipe Revision and Cost Snapshot pinning.
 
-The migration/RPC brief must be reviewed independently before any database apply.
-Live verification must use a disposable Supabase branch and delete it immediately
-after the result.
+The migration/RPC brief was reviewed independently before database apply. The
+authorized live verification used a disposable Supabase branch and deleted it
+immediately after the final independent read-back.
 
 The managed adapter follows the amended M4 packet:
 
@@ -126,8 +127,10 @@ The managed adapter follows the amended M4 packet:
 ## Stop condition
 
 The local domain contract, managed adapter/provider, tests, DESIGN entry and
-independent review pass. Stop before SQL or composition-root binding until the
-database step receives its own authorization.
+independent review pass. M4 SQL may be authored and rehearsed only on an authorized
+disposable branch. Stop before production-main apply, PostgREST exposure, real
+membership seed, managed-route release or deployment until each release step receives
+its own authorization.
 
 ## Verification checkpoint
 
@@ -148,5 +151,13 @@ Managed adapter/provider checkpoint:
 - full Vitest regression: 128 files, 1,716 tests passed;
 - ESLint, TypeScript build, production Vite build and `git diff --check` passed;
 - independent nntn managed-slice review: APPROVED, 8/8 checks;
-- M4 SQL remains unauthored and no database environment has been mutated at this
-  checkpoint.
+- M4 SQL was authored as two ordered migrations: trusted automation membership,
+  followed by Sales Item tables, RPCs, RLS, canonicalization and append-only audit
+  invariants;
+- exact migration bytes passed independent static review and applied only to an
+  authorized disposable Supabase branch;
+- SQL-level behavior, Auth/PostgREST through the actual managed adapter, optimistic
+  concurrency, authority, RLS, Unicode/UTF-16 canonicalization, millisecond timestamp
+  parity and audit reconstruction all passed;
+- the disposable branch was independently read back and deleted; production main was
+  not applied, exposed or mutated.
