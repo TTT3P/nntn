@@ -8,6 +8,7 @@ import { createManagedKitchenClientsFromOrigin } from "./data/managedKitchen/Man
 import { PreviewCookbookDocumentClient } from "./data/PreviewCookbookDocumentClient.ts";
 import type { CookbookProductIntegration } from "./app/router.tsx";
 import { ManagedSalesCatalogPage } from "./features/salesCatalog/ManagedSalesCatalogPage.tsx";
+import { ManagedPricingPage } from "./features/pricing/ManagedPricingPage.tsx";
 
 const runtime = resolveCookbookRuntime(import.meta.env.VITE_COOKBOOK_RUNTIME);
 const managedKitchenClients = runtime.mode === "managed-kitchen"
@@ -33,6 +34,10 @@ const managedProductIntegration: CookbookProductIntegration | undefined = commer
       salesCatalog: {
         entryPath: "/sales-items",
         element: <ManagedSalesCatalogPage />,
+      },
+      pricing: {
+        entryPath: "/pricing/managed",
+        element: <ManagedPricingPage />,
       },
     },
   };

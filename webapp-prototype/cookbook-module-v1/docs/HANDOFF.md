@@ -959,3 +959,38 @@ Next milestone: owner reconciliation plus managed Ingredient Master/Recipe Revis
 - Pricing, Branch Commercial and Menu Version gateways are mounted after login but their navigation
   remains closed until each has a managed page. Local Tracer pages are deliberately not reused with
   production data. No web deployment was performed in this slice.
+
+## Managed Pricing web workflow — 2026-08-18
+
+- Added the production-data Pricing page at `/pricing/managed` and bound it only through the
+  managed-owner product integration. Local/fixture runtimes do not receive this route or provider.
+- The page creates Price Sets from canonical Branch and Channel identities, supports exact,
+  round-up and chosen-ending policies, and creates Sales Item Prices only from approved Sales
+  Items. Recipe Cost is explicitly pinned to an approved Cost Snapshot; Pricing does not calculate
+  or mutate culinary cost. Channel fee and target Food Cost stay separate in the Pricing scenario.
+- Review and owner approval send deterministic `PricingCalculationEvidence`. Price Set activation
+  stays disabled until the set has at least one non-retired price and every non-retired linked price
+  is approved with the set's rounding policy; active sets can be retired through the revision-aware
+  managed command. Retired historical prices do not block activation, matching the RPC contract.
+- Loading is fail-closed across Commercial Foundation, Sales Catalog and Pricing. An incomplete
+  dependency never reveals a partially backed form; load failures show one retry that refreshes all
+  three sources. A retained last-good snapshot remains visible but disables mutations until all
+  required sources refresh cleanly. Errors are sanitized for the operator and optimistic conflicts
+  do not leak server response details.
+- `ManagedPricingPage` is now a short composition root. Four cohesive view components intentionally
+  exceed 20 source lines: `PriceSetCreationSection` and `ItemPriceCreationSection` keep each semantic
+  HTML form, browser validation and managed command projection together; `PriceSetCard` and
+  `ItemPriceCard` keep one lifecycle entity's facts, readiness gate and state-specific commands
+  together. Splitting those units further would separate the visible state from the command it
+  authorizes and make trust-boundary review less reliable. Loading, stale-data handling and the two
+  collections remain separate responsibilities.
+- Corrected the managed Auth, Sales Catalog and Pricing styles to use the repository `--cb-*` tokens.
+  The previous undefined `--color-*`, `--space-*` and `--radius-*` references silently dropped
+  spacing, borders and surfaces in browsers. Controls now retain 44px targets, explicit disabled
+  states, visible global focus treatment and single-column mobile layouts.
+- Fresh verification passes `139 files / 1,802 tests`, full ESLint, TypeScript, production build,
+  managed-token static scan
+  and `git diff --check`. The existing Vite extensionless-import and large-chunk warnings remain
+  non-blocking. M4-M7 persistence is live on COOKBOOK MASTER production and the disposable branch
+  was removed; this slice changes repository web code only and does not deploy the web application
+  or mutate production commercial rows.

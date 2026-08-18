@@ -1,0 +1,53 @@
+.managed-pricing { display: grid; gap: 1.5rem; }
+.managed-pricing__form,
+.managed-pricing__list { padding: 1.5rem; border: 1px solid var(--cb-line); border-radius: 1rem; background: var(--cb-surface); box-shadow: var(--cb-shadow-1); }
+.managed-pricing__form form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.managed-pricing__form label,
+.managed-pricing__field { min-width: 0; display: grid; gap: .5rem; color: var(--cb-ink-secondary); font-weight: 700; }
+.managed-pricing__field small { color: var(--cb-muted); font-weight: 400; line-height: 1.5; }
+.managed-pricing__form input,
+.managed-pricing__form select,
+.managed-pricing__form button,
+.managed-pricing__item button,
+.managed-pricing__set button,
+.managed-pricing__stale button { min-height: 2.75rem; padding: .6rem .8rem; border: 1px solid var(--cb-line-strong); border-radius: .5rem; color: var(--cb-ink); background: #fff; font: inherit; }
+.managed-pricing__form input,
+.managed-pricing__form select,
+.managed-pricing__form button { width: 100%; }
+.managed-pricing__form button,
+.managed-pricing__item button,
+.managed-pricing__set button,
+.managed-pricing__stale button { border-color: var(--cb-green); color: #fff; background: var(--cb-green); font-weight: 700; cursor: pointer; }
+.managed-pricing__form button:disabled,
+.managed-pricing__item button:disabled,
+.managed-pricing__set button:disabled,
+.managed-pricing__stale button:disabled { border-color: var(--cb-line); color: var(--cb-muted); background: #f2f3f0; cursor: not-allowed; }
+.managed-pricing__item .button-link--secondary,
+.managed-pricing__set .button-link--secondary,
+.managed-pricing__stale button { color: var(--cb-green); background: #fff; }
+.managed-pricing__list > div { display: grid; gap: 1rem; }
+.managed-pricing__item,
+.managed-pricing__set { padding: 1rem; display: grid; border: 1px solid var(--cb-line); border-radius: .75rem; }
+.managed-pricing__item { gap: 1rem; }
+.managed-pricing__set { gap: .75rem; }
+.managed-pricing__item header,
+.managed-pricing__item footer,
+.managed-pricing__set header,
+.managed-pricing__set footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.managed-pricing__item header div,
+.managed-pricing__set header div { display: grid; }
+.managed-pricing__item dl { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+.managed-pricing__item dd { margin: 0; overflow-wrap: anywhere; }
+.managed-pricing__message { font-weight: 700; }
+.managed-pricing__warning,
+.managed-pricing__error { color: var(--cb-danger); font-weight: 700; }
+.managed-pricing__stale { padding: 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; border: 1px solid #d8c283; border-radius: .75rem; color: #5f4611; background: var(--cb-brass-soft); }
+.managed-pricing__stale p { margin: 0; line-height: 1.55; }
+.managed-pricing__stale button { flex: 0 0 auto; }
+
+@media (max-width: 48rem) {
+  .managed-pricing__form form,
+  .managed-pricing__item dl { grid-template-columns: 1fr; }
+  .managed-pricing__stale { align-items: stretch; flex-direction: column; }
+  .managed-pricing__stale button { width: 100%; }
+}

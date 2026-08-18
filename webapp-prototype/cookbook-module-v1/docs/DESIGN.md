@@ -404,9 +404,21 @@ branch/channel metadata ถูกทำซ้ำและเพื่อให�
 - managed provider เก็บ last-good snapshot เมื่อโหลดหรือ mutation ล้มเหลว, กัน command
   ซ้อน และ reload จาก server หลัง mutation; provider ถูก mount ได้เฉพาะ
   `managed-owner` ที่ composition root ส่ง gateway จริงเข้ามา;
-- M5 production persistence และ PostgREST ผ่าน release gate แล้ว แต่การมี
-  adapter/provider ภายในยังไม่เปิด Pricing navigation หรือ route จนกว่าจะมี managed
-  Pricing page ที่ไม่ใช้ Local Tracer data.
+- M5 production persistence และ PostgREST ผ่าน release gate แล้ว; `managed-owner`
+  เปิด Pricing ที่ `/pricing/managed` เมื่อ Auth, Commercial Foundation, Sales Catalog
+  และ Pricing snapshot โหลดครบเท่านั้น. หน้านี้สร้าง Price Set ตามสาขาและช่องทาง,
+  สร้าง Sales Item Price จาก Recipe Cost ที่ผู้ใช้ pin กับ Cost Snapshot ที่อนุมัติ โดย Pricing
+  ไม่คำนวณหรือแก้ต้นทุนสูตร, แยก channel fee
+  และ Food Cost target ออกจากต้นทุนสูตร และส่ง calculation evidence เดิมผ่าน lifecycle
+  `draft → review → approved` ก่อนเจ้าของเปิดใช้ Price Set. การเปิดใช้พิจารณาเฉพาะราคา
+  ที่ยังไม่ retired: ต้องมีอย่างน้อยหนึ่งราคา, ทุกอัน approved และใช้ rounding policy เดียวกับ set;
+- managed Pricing ห้ามใช้ Local Tracer fixture และห้ามส่ง actor, authority หรือเวลา
+  จาก browser. เมื่อ dependency ใดโหลดล้ม หน้าต้อง fail-closed พร้อม retry ทุก source
+  ที่ต้องใช้, ห้ามแสดงฟอร์มจาก snapshot ที่ยังไม่ครบ และห้าม mutation เมื่อกำลังแสดง
+  last-good snapshot ที่ refresh ล่าสุดล้มเหลว;
+- managed commercial UI ต้องใช้ token `--cb-*` จาก `product.css` เท่านั้น, คง touch target
+  อย่างน้อย 44px, แสดง disabled/error/stale state ด้วยข้อความ และยุบฟอร์มเป็นหนึ่งคอลัมน์
+  ที่ viewport ไม่เกิน 48rem.
 
 ### Menu Version — managed persistence contract
 
