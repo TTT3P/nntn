@@ -1019,3 +1019,33 @@ Next milestone: owner reconciliation plus managed Ingredient Master/Recipe Revis
 - Fresh verification passes `140 files / 1,808 tests`, full ESLint, TypeScript, production build,
   managed-token static scan and `git diff --check`. Existing Vite extensionless-import and
   large-chunk warnings remain non-blocking.
+
+## Managed Branch Commercial web workflow — 2026-08-19
+
+- Added the production-data Branch Commercial page at `/branches` and bound it only through the
+  managed-owner integration. It keeps Recipe and Sales Item branch-agnostic: a branch selects
+  approved central Sales Items into a dated assignment, then a branch/channel pair receives its
+  own fee and overhead configuration.
+- Assignment approval is disabled when any selected Sales Item is missing or not approved. Draft
+  configuration creation is offered only from an approved assignment, and configuration approval
+  stays disabled until the assignment is approved, effective no later than the configuration, and
+  every edited field has been saved to the current revision.
+- The page sends only business input and expected revisions through the fixed RPC gateway. Actor,
+  authority and transition timestamps remain server-derived. It neither recalculates Recipe Cost
+  nor copies Recipe content, pricing facts or customer menu snapshots into the branch layer.
+- Loading is fail-closed across Commercial Foundation, Sales Catalog and Branch Commercial.
+  Retained last-good data remains visible with a stale warning but every mutation is disabled until
+  all three sources refresh successfully. Writes are never retried automatically.
+- Five cohesive view functions intentionally exceed 20 source lines: `SalesItemChecklist` keeps
+  missing/retired-reference reconciliation with the selectable item list; `AssignmentCreationSection`
+  and `ConfigurationCreationSection` keep browser validation beside their exact command projection;
+  `AssignmentCard` and `ConfigurationCard` keep one revisioned entity's visible readiness and
+  authorized transitions together. Splitting them further would separate the state shown to the
+  owner from the command being authorized. Independent reviewer approval is required before commit.
+- The layout follows `docs/DESIGN.md`: only `--cb-*` tokens, 44px controls, explicit stale/error/
+  disabled states, two-column desktop composition and one-column mobile behavior at 48rem or below.
+  Independent review findings on function size and fail-closed coverage were closed, and the final
+  verdict is `APPROVED`. Fresh verification passes `141 files / 1,824 tests`, full ESLint,
+  TypeScript, production build, managed-token static scan and `git diff --check`. Existing Vite
+  extensionless-import and large-chunk warnings remain non-blocking. This repository slice does not
+  deploy the web application and does not mutate production rows.

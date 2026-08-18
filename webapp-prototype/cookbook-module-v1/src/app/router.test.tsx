@@ -299,6 +299,27 @@ describe("AppRoutes", () => {
     expect(screen.queryByRole("link", { name: "ตั้งราคาขาย" })).not.toBeInTheDocument();
   });
 
+  test("opens managed Branch Commercial navigation only with its real route binding", async () => {
+    const productIntegration: CookbookProductIntegration = {
+      Provider({ children }) {
+        return <section data-testid="managed-branch-provider">{children}</section>;
+      },
+      routes: {
+        branchCommercial: {
+          entryPath: "/branches",
+          element: <section><h1>สาขาและเมนูจริง</h1></section>,
+        },
+      },
+    };
+
+    renderProductRoute("/branches", resolveCookbookRuntime("managed-owner"), productIntegration);
+
+    expect(await screen.findByRole("heading", { name: "สาขาและเมนูจริง" })).toBeVisible();
+    expect(screen.getByTestId("managed-branch-provider")).toBeVisible();
+    expect(screen.getByRole("link", { name: "สาขาและเมนู" })).toHaveAttribute("href", "/branches");
+    expect(screen.queryByText("ข้อมูลประเมิน local เท่านั้น")).not.toBeInTheDocument();
+  });
+
   test("rejects a managed route binding with an invalid entry path", async () => {
     const productIntegration: CookbookProductIntegration = {
       Provider({ children }) {

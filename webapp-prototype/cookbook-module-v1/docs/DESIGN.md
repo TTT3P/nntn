@@ -331,7 +331,15 @@ Cookbook เปิดที่ `ภาพรวม` ซึ่งเป็นศ�
   เวลานั้น และ effective date ซ้ำใน scope เดียวกันต้อง fail-closed แทนการเดา;
 - managed persistence เก็บ assignment item เป็น FK ไป Sales Item กลาง และเก็บ audit
   actor/authority/time/revision จาก server; browser ส่งเฉพาะ business input กับ expected
-  revision และยังไม่เปิด managed route จนมีหน้าจอที่ผูก managed provider จริง;
+  revision;
+- M6 production persistence และ PostgREST ผ่าน release gate แล้ว; `managed-owner` เปิด
+  `/branches` เมื่อ Auth, Commercial Foundation, Sales Catalog และ Branch Commercial
+  snapshot โหลดครบ. หน้านี้สร้าง assignment จาก Sales Item ที่อนุมัติแล้วก่อน แล้วจึงสร้าง
+  configuration จาก assignment ที่อนุมัติแล้ว พร้อมตรวจ effective date และ revision ก่อน
+  owner approval;
+- managed page เก็บ last-good snapshot ไว้เพื่อการวินิจฉัย แต่ปิดทุก mutation จนกว่า
+  Foundation, Catalog และ Branch Commercial จะ refresh สำเร็จครบ. ห้าม retry write อัตโนมัติ
+  และห้ามส่ง actor, authority หรือ timestamp จาก browser;
 - หน้า local แสดงข้อมูลตัวอย่างพร้อมป้ายชัด และ runtime อื่นซ่อน navigation พร้อม
   route unavailable เพื่อไม่สร้าง dead-end หรืออ้างว่าต่อข้อมูลสาขาจริงแล้ว;
 - desktop ใช้ branch cards สองคอลัมน์เมื่อพื้นที่พอ และ mobile เรียงหนึ่งคอลัมน์;
@@ -514,8 +522,9 @@ manual แยกตามคู่ `สาขา × ช่องทาง` แ�
   `ผลิตเมนู` และ `สาขา/ช่องทาง`;
 - `local-filesystem` เปิด workflow เหล่านี้เพื่อทดสอบ framework โดยต้องติดป้ายว่าเป็น
   Local Tracer และไม่ใช่ข้อมูลจริง;
-- `managed-owner` เปิดเฉพาะ workflow ที่มี transport ปัจจุบัน ส่วน Menu R&D, Pricing,
-  Menu Production และ Branch Commercial อยู่สถานะ `รอเชื่อมระบบจริง` จนมี provider;
+- `managed-owner` เปิดเฉพาะ workflow ที่มี transport และหน้าจอจริง ปัจจุบัน Sales Catalog,
+  Pricing และ Branch Commercial เปิดแล้ว ส่วน Menu R&D และ Menu Production ยังอยู่สถานะ
+  `รอเชื่อมระบบจริง` จนมี provider กับ route ที่ผ่าน release gate;
 - การเปิด product workflow ใน `managed-owner` ต้องมาจาก integration object ที่มีทั้ง
   Provider boundary, route element จริง และ entry path ที่อยู่ใต้ namespace ของ workflow;
   ห้ามเปิดด้วย boolean readiness แยกจาก route;

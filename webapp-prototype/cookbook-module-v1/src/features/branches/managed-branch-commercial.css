@@ -1,0 +1,63 @@
+.managed-branch-commercial { display: grid; gap: 1.5rem; }
+.managed-branch-commercial__creation-grid,
+.managed-branch-commercial__records { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+.managed-branch-commercial__panel,
+.managed-branch-commercial__record { min-width: 0; padding: 1.25rem; border: 1px solid var(--cb-line); border-radius: 1rem; background: var(--cb-surface); box-shadow: var(--cb-shadow-1); }
+.managed-branch-commercial__panel { display: grid; gap: 1rem; }
+.managed-branch-commercial__panel > h2,
+.managed-branch-commercial__panel > p { margin: 0; }
+.managed-branch-commercial__panel > p { color: var(--cb-muted); line-height: 1.55; }
+.managed-branch-commercial__panel form,
+.managed-branch-commercial__record,
+.managed-branch-commercial__record form { display: grid; gap: 1rem; }
+.managed-branch-commercial__panel label,
+.managed-branch-commercial__record label,
+.managed-branch-commercial__fields { min-width: 0; }
+.managed-branch-commercial__panel label,
+.managed-branch-commercial__record label { display: grid; gap: .4rem; color: var(--cb-ink-secondary); font-weight: 700; }
+.managed-branch-commercial__panel input,
+.managed-branch-commercial__panel select,
+.managed-branch-commercial__panel button,
+.managed-branch-commercial__record input,
+.managed-branch-commercial__record select,
+.managed-branch-commercial__record button,
+.managed-branch-commercial__stale button { min-height: 2.75rem; padding: .6rem .8rem; border: 1px solid var(--cb-line-strong); border-radius: .5rem; color: var(--cb-ink); background: var(--cb-surface); font: inherit; }
+.managed-branch-commercial__panel button,
+.managed-branch-commercial__record button,
+.managed-branch-commercial__stale button { border-color: var(--cb-green); color: var(--cb-surface); background: var(--cb-green); font-weight: 700; cursor: pointer; }
+.managed-branch-commercial__panel button:disabled,
+.managed-branch-commercial__record button:disabled,
+.managed-branch-commercial__stale button:disabled { border-color: var(--cb-line); color: var(--cb-muted); background: var(--cb-canvas); cursor: not-allowed; }
+.managed-branch-commercial__record .button-link--secondary,
+.managed-branch-commercial__stale button { color: var(--cb-green); background: var(--cb-surface); }
+.managed-branch-commercial__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+.managed-branch-commercial__checklist { margin: 0; padding: 1rem; display: grid; gap: .5rem; border: 1px solid var(--cb-line); border-radius: .75rem; }
+.managed-branch-commercial__checklist legend { padding: 0 .35rem; color: var(--cb-green); font-weight: 800; }
+.managed-branch-commercial__checklist > p { margin: 0; color: var(--cb-muted); }
+.managed-branch-commercial__checklist label { min-height: 2.75rem; display: flex; align-items: center; gap: .65rem; }
+.managed-branch-commercial__checklist input { width: 1.2rem; min-height: 1.2rem; padding: 0; accent-color: var(--cb-green); }
+.managed-branch-commercial__checklist label span { display: grid; gap: .15rem; }
+.managed-branch-commercial__checklist small { color: var(--cb-muted); font-weight: 400; }
+.managed-branch-commercial__record > header,
+.managed-branch-commercial__record footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.managed-branch-commercial__record > header div { display: grid; gap: .2rem; }
+.managed-branch-commercial__record > header small { color: var(--cb-muted); }
+.managed-branch-commercial__record > header > span { padding: .3rem .6rem; border-radius: 999px; color: var(--cb-green); background: var(--cb-green-soft); font-size: .85rem; font-weight: 800; }
+.managed-branch-commercial__message { color: var(--cb-green); font-weight: 700; }
+.managed-branch-commercial__warning,
+.managed-branch-commercial__error { color: var(--cb-danger); font-weight: 700; }
+.managed-branch-commercial__stale { padding: 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; border: 1px solid var(--cb-brass); border-radius: .75rem; color: var(--cb-ink-secondary); background: var(--cb-brass-soft); }
+.managed-branch-commercial__stale p { margin: 0; line-height: 1.55; }
+.managed-branch-commercial__stale button { flex: 0 0 auto; }
+
+@media (max-width: 64rem) {
+  .managed-branch-commercial__creation-grid,
+  .managed-branch-commercial__records { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 48rem) {
+  .managed-branch-commercial__fields { grid-template-columns: minmax(0, 1fr); }
+  .managed-branch-commercial__stale { align-items: stretch; flex-direction: column; }
+  .managed-branch-commercial__stale button,
+  .managed-branch-commercial__record footer button { width: 100%; }
+}
