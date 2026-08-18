@@ -330,6 +330,31 @@ Cookbook เปิดที่ `ภาพรวม` ซึ่งเป็นศ�
 - desktop ใช้ branch cards สองคอลัมน์เมื่อพื้นที่พอ และ mobile เรียงหนึ่งคอลัมน์;
   controls สูงอย่างน้อย 44px, label อยู่กับ field, error/status มองเห็นได้.
 
+### Sales Catalog — managed foundation contract
+
+Sales Item เป็นตัวตนของสิ่งที่ขายจริงซึ่งอยู่ระหว่าง Recipe กับ Pricing โดยเป็น
+ข้อมูลกลางของร้านและไม่ผูกกับสาขา สาขาเพียงเลือก Sales Item ไปขายภายหลัง ส่วนราคา
+ค่าธรรมเนียม overhead และ external SKU อยู่ใน workflow ของตนเอง.
+
+- Sales Item อ้าง Recipe Master และ Recipe Configuration ด้วย stable ID; ไม่คัดลอก
+  BOM, วิธีทำ หรือ Recipe Cost เข้ามาเก็บซ้ำ;
+- สถานะคือ `ฉบับร่าง`, `อนุมัติแล้ว` และ `เลิกใช้`; คำว่า `เผยแพร่` สงวนไว้ให้
+  Menu Version เท่านั้น;
+- แก้ชื่อ คำอธิบาย หรือ Recipe reference ได้เฉพาะฉบับร่าง; รายการอนุมัติแล้วหรือ
+  เลิกใช้ต้องเปิดกลับเป็นฉบับร่างและขออนุมัติใหม่;
+- internal code ไม่เปลี่ยนหลังสร้างและไม่ใช่รหัส Grab, FoodStory หรือ LINE MAN;
+- automation ช่วยสร้างหรือแก้ฉบับร่างได้ แต่การอนุมัติ เปิดกลับ หรือเลิกใช้เป็น
+  owner-only action พร้อม actor, timestamp และ revision;
+- ก่อนอนุมัติ ระบบต้อง resolve Recipe Master และ Configuration จากเอกสารสูตรจริง;
+  ถ้าสูตรต้องเลือก configuration แต่ยังไม่มีค่า หรือ reference หาไม่พบ ให้แสดง
+  blocker และ fail-closed;
+- Sales Item ไม่ pin Recipe Revision; Price Set ต้อง pin Recipe Revision และ Cost
+  Snapshot ที่ใช้คำนวณ ส่วน Menu Version freeze revision และราคาที่ลูกค้าเห็น;
+- Recipe ที่หายหรือ reference เก่าไม่ทำลาย frozen Menu Version เดิม แต่ห้ามนำ
+  Sales Item นั้นไปตั้งราคาใหม่หรือสร้าง Menu Version ใหม่จนกว่าจะ reconcile;
+- managed route จะเปิดได้ต่อเมื่อมี Sales Catalog provider จริงและผ่าน release
+  gate; contract ปัจจุบันยังไม่ใช่คำยืนยันว่า database หรือ deployment พร้อม.
+
 ### Customer Menu Layout Template — active local print tracer workflow
 
 หน้าพิมพ์เมนูลูกค้าใช้ `MenuLayoutTemplate` แยกจาก frozen Menu Version.
