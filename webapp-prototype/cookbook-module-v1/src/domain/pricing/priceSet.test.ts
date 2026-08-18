@@ -1,15 +1,19 @@
 import { describe, expect, test } from "vitest";
 import {
-  approvePriceSet,
+  activatePriceSet,
+  approveSalesItemPrice,
   calculatePriceProposal,
   createPriceSetDraft,
-  PriceSetError,
-  projectApprovedPrice,
-  replacePriceSetDraftPricing,
+  createSalesItemPriceDraft,
+  PricingError,
+  projectApprovedSalesItemPrice,
+  replaceSalesItemPriceDraftPricing,
   retirePriceSet,
+  retireSalesItemPrice,
   setManualPriceOverride,
-  submitPriceSetForReview,
+  submitSalesItemPriceForReview,
   type PricingScenarioInput,
+  type RoundingPolicy,
 } from "./priceSet.ts";
 
 const OWNER = { actorId: "owner-tine", authority: "owner" as const };
@@ -32,12 +36,29 @@ function scenario(overrides: Partial<PricingScenarioInput> = {}): PricingScenari
   };
 }
 
-function draft() {
+function priceSetDraft(roundingPolicy: RoundingPolicy = { kind: "currency_precision" }) {
   return createPriceSetDraft({
     priceSetId: "price-set-local-evaluation",
+    code: "FRONT-COUNTER-MAIN",
+    name: "หน้าร้าน สาขาหลัก",
+    branchId: "branch-main",
+    channelId: "front-counter",
+    currency: "THB",
+    roundingPolicy,
+    actor: AUTOMATION,
+    occurredAt: "2026-08-17T00:30:00.000Z",
+  });
+}
+
+function draft(roundingPolicy: RoundingPolicy = { kind: "round_up", incrementThb: "10" }) {
+  return createSalesItemPriceDraft({
+    salesItemPriceId: "sales-item-price-local-evaluation",
+    priceSetId: "price-set-local-evaluation",
     salesItemId: "sales-item-local-evaluation",
+    recipeRevisionRef: "recipe-revision-local-evaluation",
+    costSnapshotRef: "cost-snapshot-local-evaluation",
     scenario: scenario(),
-    roundingPolicy: { kind: "round_up", incrementThb: "10" },
+    roundingPolicy,
     actor: AUTOMATION,
     occurredAt: "2026-08-17T01:00:00.000Z",
   });
@@ -127,44 +148,56 @@ describe("calculatePriceProposal", () => {
   });
 });
 
-describe("Price Set lifecycle", () => {
+describe("Sales Item Price lifecycle", () => {
   test("separates proposal, owner approval and the customer-safe approved projection", () => {
-    const review = submitPriceSetForReview(draft(), AUTOMATION, "2026-08-17T02:00:00.000Z");
-    const approved = approvePriceSet(review, OWNER, "2026-08-17T03:00:00.000Z");
+    const review = submitSalesItemPriceForReview(draft(), AUTOMATION, "2026-08-17T02:00:00.000Z");
+    const approved = approveSalesItemPrice(review, OWNER, "2026-08-17T03:00:00.000Z");
 
     expect(approved.state).toBe("approved");
     expect(approved.approvedPriceText).toBe("240");
-    expect(projectApprovedPrice(approved)).toEqual({
+    expect(() => projectApprovedSalesItemPrice(priceSetDraft(), approved))
+      .toThrowError(new PricingError("PRICE_SET_NOT_READY"));
+    const activePriceSet = activatePriceSet(
+      priceSetDraft({ kind: "round_up", incrementThb: "10" }),
+      [approved],
+      OWNER,
+      "2026-08-17T04:00:00.000Z",
+    );
+
+    expect(projectApprovedSalesItemPrice(activePriceSet, approved)).toEqual({
       priceSetId: "price-set-local-evaluation",
+      salesItemPriceId: "sales-item-price-local-evaluation",
       salesItemId: "sales-item-local-evaluation",
+      recipeRevisionRef: "recipe-revision-local-evaluation",
       customerPriceText: "240",
     });
-    expect(JSON.stringify(projectApprovedPrice(approved))).not.toMatch(/recipeCost|adjustment|margin|fee|overhead/i);
+    expect(JSON.stringify(projectApprovedSalesItemPrice(activePriceSet, approved)))
+      .not.toMatch(/costSnapshot|recipeCost|adjustment|margin|fee|overhead/i);
   });
 
-  test("does not let automation approve or retire a Price Set", () => {
-    const review = submitPriceSetForReview(draft(), AUTOMATION, "2026-08-17T02:00:00.000Z");
-    expect(() => approvePriceSet(review, AUTOMATION, "2026-08-17T03:00:00.000Z"))
-      .toThrowError(new PriceSetError("OWNER_AUTHORITY_REQUIRED"));
-    const approved = approvePriceSet(review, OWNER, "2026-08-17T03:00:00.000Z");
-    expect(() => retirePriceSet(approved, AUTOMATION, "2026-08-17T04:00:00.000Z"))
-      .toThrowError(new PriceSetError("OWNER_AUTHORITY_REQUIRED"));
+  test("does not let automation approve or retire a Sales Item Price", () => {
+    const review = submitSalesItemPriceForReview(draft(), AUTOMATION, "2026-08-17T02:00:00.000Z");
+    expect(() => approveSalesItemPrice(review, AUTOMATION, "2026-08-17T03:00:00.000Z"))
+      .toThrowError(new PricingError("OWNER_AUTHORITY_REQUIRED"));
+    const approved = approveSalesItemPrice(review, OWNER, "2026-08-17T03:00:00.000Z");
+    expect(() => retireSalesItemPrice(approved, AUTOMATION, "2026-08-17T04:00:00.000Z"))
+      .toThrowError(new PricingError("OWNER_AUTHORITY_REQUIRED"));
   });
 
   test("requires every audit transition timestamp to increase strictly", () => {
-    expect(() => submitPriceSetForReview(
+    expect(() => submitSalesItemPriceForReview(
       draft(),
       AUTOMATION,
       "2026-08-17T01:00:00.000Z",
-    )).toThrowError(new PriceSetError("INVALID_PRICE_SET_TIMESTAMP"));
+    )).toThrowError(new PricingError("INVALID_PRICING_TIMESTAMP"));
   });
 
   test("allows an explicit below-minimum owner override but retains its reason and actor", () => {
     const overridden = setManualPriceOverride(
       draft(), "199", "ทดลองราคาเปิดตัวโดยเจ้าของ", OWNER, "2026-08-17T01:30:00.000Z",
     );
-    const review = submitPriceSetForReview(overridden, OWNER, "2026-08-17T02:00:00.000Z");
-    const approved = approvePriceSet(review, OWNER, "2026-08-17T03:00:00.000Z");
+    const review = submitSalesItemPriceForReview(overridden, OWNER, "2026-08-17T02:00:00.000Z");
+    const approved = approveSalesItemPrice(review, OWNER, "2026-08-17T03:00:00.000Z");
 
     expect(approved).toMatchObject({
       approvedPriceText: "199",
@@ -178,26 +211,107 @@ describe("Price Set lifecycle", () => {
 
   test("requires a reason for a manual override and full evidence before review", () => {
     expect(() => setManualPriceOverride(draft(), "199", " ", OWNER, "2026-08-17T01:30:00.000Z"))
-      .toThrowError(new PriceSetError("MANUAL_OVERRIDE_REASON_REQUIRED"));
+      .toThrowError(new PricingError("MANUAL_OVERRIDE_REASON_REQUIRED"));
     expect(() => setManualPriceOverride(draft(), "199.999", "มีเหตุผล", OWNER, "2026-08-17T01:30:00.000Z"))
-      .toThrowError(new PriceSetError("INVALID_PRICE_SET_INPUT"));
-    const incomplete = createPriceSetDraft({
-      priceSetId: "price-set-bad", salesItemId: "sales-bad",
+      .toThrowError(new PricingError("INVALID_PRICING_INPUT"));
+    const incomplete = createSalesItemPriceDraft({
+      salesItemPriceId: "price-bad", priceSetId: "price-set-bad", salesItemId: "sales-bad",
+      recipeRevisionRef: "", costSnapshotRef: "",
       scenario: scenario({ recipeCostThbText: "" }), roundingPolicy: { kind: "currency_precision" },
       actor: AUTOMATION, occurredAt: "2026-08-17T01:00:00.000Z",
     });
-    expect(() => submitPriceSetForReview(incomplete, AUTOMATION, "2026-08-17T02:00:00.000Z"))
-      .toThrowError(new PriceSetError("PRICE_SET_NOT_READY"));
+    expect(() => submitSalesItemPriceForReview(incomplete, AUTOMATION, "2026-08-17T02:00:00.000Z"))
+      .toThrowError(new PricingError("SALES_ITEM_PRICE_NOT_READY"));
   });
 
   test("recalculates a draft when the owner changes rounding without mutating the prior draft", () => {
     const original = draft();
-    const repriced = replacePriceSetDraftPricing(
+    const repriced = replaceSalesItemPriceDraftPricing(
       original, original.scenario, { kind: "chosen_ending", endingDigit: "9" }, OWNER, "2026-08-17T01:30:00.000Z",
     );
 
     expect(original.roundingPolicy).toEqual({ kind: "round_up", incrementThb: "10" });
     expect(repriced.roundingPolicy).toEqual({ kind: "chosen_ending", endingDigit: "9" });
     expect(repriced.auditTrail.at(-1)?.action).toBe("draft_repriced");
+  });
+});
+
+describe("Price Set lifecycle", () => {
+  function approvedPrice(
+    salesItemPriceId = "price-a",
+    salesItemId = "sales-a",
+    roundingPolicy: RoundingPolicy = { kind: "currency_precision" },
+  ) {
+    const review = submitSalesItemPriceForReview(createSalesItemPriceDraft({
+      salesItemPriceId,
+      priceSetId: "price-set-local-evaluation",
+      salesItemId,
+      recipeRevisionRef: `revision-${salesItemId}`,
+      costSnapshotRef: `cost-${salesItemId}`,
+      scenario: scenario(),
+      roundingPolicy,
+      actor: AUTOMATION,
+      occurredAt: "2026-08-17T01:00:00.000Z",
+    }), AUTOMATION, "2026-08-17T02:00:00.000Z");
+    return approveSalesItemPrice(review, OWNER, "2026-08-17T03:00:00.000Z");
+  }
+
+  test("activates a named branch/channel set without absorbing Sales Item pricing fields", () => {
+    const active = activatePriceSet(
+      priceSetDraft(),
+      [approvedPrice()],
+      OWNER,
+      "2026-08-17T04:00:00.000Z",
+    );
+
+    expect(active).toMatchObject({
+      priceSetId: "price-set-local-evaluation",
+      code: "FRONT-COUNTER-MAIN",
+      name: "หน้าร้าน สาขาหลัก",
+      branchId: "branch-main",
+      channelId: "front-counter",
+      currency: "THB",
+      state: "active",
+    });
+    expect(JSON.stringify(active)).not.toMatch(/salesItemId|recipeRevision|costSnapshot|approvedPrice|scenario/i);
+  });
+
+  test("fails closed for empty, mismatched, duplicate or unapproved entries", () => {
+    expect(() => activatePriceSet(priceSetDraft(), [], OWNER, "2026-08-17T04:00:00.000Z"))
+      .toThrowError(new PricingError("PRICE_SET_NOT_READY"));
+
+    const mismatched = { ...approvedPrice(), priceSetId: "another-set" };
+    expect(() => activatePriceSet(priceSetDraft(), [mismatched], OWNER, "2026-08-17T04:00:00.000Z"))
+      .toThrowError(new PricingError("PRICE_SET_ENTRY_MISMATCH"));
+
+    const first = approvedPrice("price-a", "sales-a");
+    const duplicate = approvedPrice("price-b", "sales-a");
+    expect(() => activatePriceSet(priceSetDraft(), [first, duplicate], OWNER, "2026-08-17T04:00:00.000Z"))
+      .toThrowError(new PricingError("DUPLICATE_SALES_ITEM_PRICE"));
+
+    expect(() => activatePriceSet(
+      priceSetDraft(),
+      [draft({ kind: "currency_precision" })],
+      OWNER,
+      "2026-08-17T04:00:00.000Z",
+    ))
+      .toThrowError(new PricingError("PRICE_SET_NOT_READY"));
+  });
+
+  test("requires owner authority to activate and retire the set", () => {
+    expect(() => activatePriceSet(priceSetDraft(), [approvedPrice()], AUTOMATION, "2026-08-17T04:00:00.000Z"))
+      .toThrowError(new PricingError("OWNER_AUTHORITY_REQUIRED"));
+    const active = activatePriceSet(priceSetDraft(), [approvedPrice()], OWNER, "2026-08-17T04:00:00.000Z");
+    expect(() => retirePriceSet(active, AUTOMATION, "2026-08-17T05:00:00.000Z"))
+      .toThrowError(new PricingError("OWNER_AUTHORITY_REQUIRED"));
+    expect(retirePriceSet(active, OWNER, "2026-08-17T05:00:00.000Z").state).toBe("retired");
+  });
+
+  test("matches equivalent rounding policies without depending on object key order", () => {
+    const priceSet = priceSetDraft({ incrementThb: "10", kind: "round_up" });
+    const price = approvedPrice("price-a", "sales-a", { kind: "round_up", incrementThb: "10" });
+
+    expect(activatePriceSet(priceSet, [price], OWNER, "2026-08-17T04:00:00.000Z").state)
+      .toBe("active");
   });
 });

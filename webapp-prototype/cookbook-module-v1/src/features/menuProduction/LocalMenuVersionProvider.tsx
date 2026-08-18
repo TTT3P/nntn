@@ -14,7 +14,7 @@ import {
   type KeyValueStorage,
   type LocalMenuVersionDocument,
 } from "../../data/menuProduction/LocalMenuVersionStore.ts";
-import type { ApprovedPriceProjection } from "../../domain/pricing/priceSet.ts";
+import type { ApprovedSalesItemPriceProjection } from "../../domain/pricing/priceSet.ts";
 
 const LOCAL_ACTOR_ID = "owner-local-evaluation";
 
@@ -44,6 +44,7 @@ function readyEvaluationItem(
     ...input,
     recipeRevisionId: `${input.salesItemId}-recipe-revision`,
     priceSetId: `${input.salesItemId}-price-set`,
+    salesItemPriceId: `${input.salesItemId}-sales-item-price`,
     imageAssetId: null,
     readiness: {
       recipeRevision: "approved",
@@ -60,12 +61,15 @@ function readyEvaluationItem(
   };
 }
 
-function localEvaluationItems(approvedPrice: ApprovedPriceProjection | null): readonly MenuVersionItem[] {
+function localEvaluationItems(
+  approvedPrice: ApprovedSalesItemPriceProjection | null,
+): readonly MenuVersionItem[] {
   return [
   {
     salesItemId: "sales-item-local-evaluation",
-    recipeRevisionId: "local-evaluation-revision-001",
+    recipeRevisionId: approvedPrice?.recipeRevisionRef ?? "local-evaluation-revision-001",
     priceSetId: approvedPrice?.priceSetId ?? "",
+    salesItemPriceId: approvedPrice?.salesItemPriceId ?? "",
     categoryId: "เมนูข้าว",
     displayOrder: 1,
     customerName: "ข้าวหน้าเนื้อตุ๋น",
@@ -104,7 +108,7 @@ function localEvaluationItems(approvedPrice: ApprovedPriceProjection | null): re
 
 function createLocalEvaluationDraft(
   occurredAt: string,
-  approvedPrice: ApprovedPriceProjection | null,
+  approvedPrice: ApprovedSalesItemPriceProjection | null,
 ): MenuVersion {
   return createMenuVersionDraft({
     menuVersionId: "local-evaluation-menu",
@@ -121,7 +125,7 @@ interface LocalMenuVersionContextValue {
   version: MenuVersion;
   snapshot: PublishedMenuSnapshot | null;
   persistenceStatus: "memory" | "new" | "restored" | "saved" | "rejected";
-  startFromApprovedPrice(price: ApprovedPriceProjection): void;
+  startFromApprovedPrice(price: ApprovedSalesItemPriceProjection): void;
   submitForReview(): void;
   approve(): void;
   schedule(): void;
@@ -140,7 +144,7 @@ export function LocalMenuVersionProvider({
   children: ReactNode;
   clock?: () => string;
   storage?: KeyValueStorage | null;
-  initialApprovedPrice?: ApprovedPriceProjection | null;
+  initialApprovedPrice?: ApprovedSalesItemPriceProjection | null;
 }) {
   const store = useMemo(() => {
     const target = storage === undefined
@@ -158,13 +162,13 @@ export function LocalMenuVersionProvider({
         if (restored !== null) return { document: restored, persistenceStatus: "restored" };
       } catch {
         return {
-          document: { schemaVersion: "1.0.0", menuVersion: createLocalEvaluationDraft(clock(), initialApprovedPrice), publishedSnapshot: null },
+          document: { schemaVersion: "2.0.0", menuVersion: createLocalEvaluationDraft(clock(), initialApprovedPrice), publishedSnapshot: null },
           persistenceStatus: "rejected",
         };
       }
     }
     return {
-      document: { schemaVersion: "1.0.0", menuVersion: createLocalEvaluationDraft(clock(), initialApprovedPrice), publishedSnapshot: null },
+      document: { schemaVersion: "2.0.0", menuVersion: createLocalEvaluationDraft(clock(), initialApprovedPrice), publishedSnapshot: null },
       persistenceStatus: store === null ? "memory" : "new",
     };
   });
@@ -172,7 +176,7 @@ export function LocalMenuVersionProvider({
   const snapshot = record.document.publishedSnapshot;
 
   const commit = useCallback((menuVersion: MenuVersion, publishedSnapshot: PublishedMenuSnapshot | null): void => {
-    const document: LocalMenuVersionDocument = { schemaVersion: "1.0.0", menuVersion, publishedSnapshot };
+    const document: LocalMenuVersionDocument = { schemaVersion: "2.0.0", menuVersion, publishedSnapshot };
     store?.save(document);
     setRecord({ document, persistenceStatus: store === null ? "memory" : "saved" });
   }, [store]);
@@ -204,7 +208,7 @@ export function LocalMenuVersionProvider({
     reset() {
       const occurredAt = clock();
       const document: LocalMenuVersionDocument = {
-        schemaVersion: "1.0.0",
+        schemaVersion: "2.0.0",
         menuVersion: createLocalEvaluationDraft(occurredAt, initialApprovedPrice),
         publishedSnapshot: null,
       };

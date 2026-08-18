@@ -349,8 +349,8 @@ Sales Item เป็นตัวตนของสิ่งที่ขายจ
 - ก่อนอนุมัติ ระบบต้อง resolve Recipe Master และ Configuration จากเอกสารสูตรจริง;
   ถ้าสูตรต้องเลือก configuration แต่ยังไม่มีค่า หรือ reference หาไม่พบ ให้แสดง
   blocker และ fail-closed;
-- Sales Item ไม่ pin Recipe Revision; Price Set ต้อง pin Recipe Revision และ Cost
-  Snapshot ที่ใช้คำนวณ ส่วน Menu Version freeze revision และราคาที่ลูกค้าเห็น;
+- Sales Item ไม่ pin Recipe Revision; Sales Item Price ต้อง pin Recipe Revision และ
+  Cost Snapshot ที่ใช้คำนวณ ส่วน Menu Version freeze revision และราคาที่ลูกค้าเห็น;
 - Recipe ที่หายหรือ reference เก่าไม่ทำลาย frozen Menu Version เดิม แต่ห้ามนำ
   Sales Item นั้นไปตั้งราคาใหม่หรือสร้าง Menu Version ใหม่จนกว่าจะ reconcile;
 - managed route จะเปิดได้ต่อเมื่อมี Sales Catalog provider จริงและผ่าน release
@@ -362,6 +362,29 @@ Sales Item เป็นตัวตนของสิ่งที่ขายจ
 - production cutover ต้องใช้ SECURITY DEFINER owner แบบ non-login/least-privilege,
   expose `cookbook_commercial` ผ่าน PostgREST อย่างตั้งใจ และ seed membership จริง;
   ทั้งสามอย่างเป็น release step ที่ต้องอนุมัติแยกจาก branch rehearsal.
+
+### Price Set and Sales Item Price — corrected local contract
+
+`Price Set` เป็นชุดบริบทของราคาในหนึ่งคู่สาขา/ช่องทาง ไม่ใช่ราคาเดี่ยวของหนึ่ง
+Sales Item. ราคาต่อรายการใช้ตัวตน `Sales Item Price` แยกต่างหาก เพื่อไม่ให้
+branch/channel metadata ถูกทำซ้ำและเพื่อให้ Menu Version อ้างราคาที่อนุมัติแล้วได้ตรงตัว.
+
+- Price Set ถือ code, name, branch, channel, currency, rounding policy และ lifecycle
+  `draft → active → retired`; activation เป็น owner-only และต้องมี Sales Item Price
+  ที่อนุมัติแล้วอย่างน้อยหนึ่งรายการ;
+- Sales Item Price อ้าง Price Set และ Sales Item อย่างละหนึ่งตัว พร้อม pin Recipe
+  Revision และ Cost Snapshot ก่อนส่งตรวจ; proposal, manual override และราคาที่เจ้าของ
+  อนุมัติเป็นคนละ fact;
+- rounding policy เป็นกติกาของ Price Set และ entry ทุกตัวที่ใช้ activate ชุดนั้นต้อง
+  ใช้ policy เดียวกัน; การเปลี่ยน policy ใน draft ต้อง reprice entry อย่าง explicit;
+- ราคาที่อนุมัติแล้วแก้ในที่เดิมไม่ได้; การเปลี่ยนราคาจริงต้องสร้าง revision/entry ใหม่
+  และเก็บ history เดิม;
+- Menu Version รับเฉพาะ approved-price projection ที่มี `priceSetId`,
+  `salesItemPriceId`, `salesItemId`, Recipe Revision reference และราคาลูกค้าที่เก็บไว้;
+  ห้าม live-recalculate หรือรับ Cost Snapshot, fee, overhead, margin และ override evidence;
+- contract นี้ยังเป็น local tracer; managed Pricing capability, migration, PostgREST
+  exposure และ production cutover ยังปิดจนกว่า persistence contract จะผ่าน review และ
+  release gate แยก.
 
 ### Customer Menu Layout Template — active local print tracer workflow
 

@@ -1,13 +1,17 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import {
-  approvePriceSet,
+  activatePriceSet,
+  approveSalesItemPrice,
   createPriceSetDraft,
-  replacePriceSetDraftPricing,
+  createSalesItemPriceDraft,
+  replaceSalesItemPriceDraftPricing,
+  replacePriceSetDraftRoundingPolicy,
   setManualPriceOverride,
-  submitPriceSetForReview,
+  submitSalesItemPriceForReview,
   type PriceSet,
   type PricingScenarioInput,
   type RoundingPolicy,
+  type SalesItemPrice,
 } from "../../domain/pricing/priceSet.ts";
 
 const OWNER = { actorId: "owner-local-evaluation", authority: "owner" as const };
@@ -27,10 +31,27 @@ const evaluationScenario: PricingScenarioInput = {
   },
 };
 
-function createEvaluationDraft(occurredAt: string): PriceSet {
+function createEvaluationPriceSet(occurredAt: string): PriceSet {
   return createPriceSetDraft({
     priceSetId: "price-set-local-evaluation",
+    code: "FRONT-COUNTER-MAIN",
+    name: "หน้าร้าน สาขาหลัก",
+    branchId: "branch-local-evaluation",
+    channelId: "front-counter-local-evaluation",
+    currency: "THB",
+    roundingPolicy: { kind: "round_up", incrementThb: "10" },
+    actor: AUTOMATION,
+    occurredAt,
+  });
+}
+
+function createEvaluationSalesItemPrice(occurredAt: string): SalesItemPrice {
+  return createSalesItemPriceDraft({
+    salesItemPriceId: "sales-item-price-local-evaluation",
+    priceSetId: "price-set-local-evaluation",
     salesItemId: "sales-item-local-evaluation",
+    recipeRevisionRef: "local-evaluation-revision-001",
+    costSnapshotRef: "local-evaluation-cost-snapshot-001",
     scenario: evaluationScenario,
     roundingPolicy: { kind: "round_up", incrementThb: "10" },
     actor: AUTOMATION,
@@ -40,11 +61,13 @@ function createEvaluationDraft(occurredAt: string): PriceSet {
 
 interface LocalPricingContextValue {
   readonly priceSet: PriceSet;
+  readonly salesItemPrice: SalesItemPrice;
   setRounding(policy: RoundingPolicy): void;
   updateScenario(scenario: PricingScenarioInput): void;
   setManualOverride(priceText: string, reason: string): void;
   submitForReview(): void;
   approve(): void;
+  activate(): void;
   reset(): void;
 }
 
@@ -57,32 +80,43 @@ export function LocalPricingProvider({
   children: ReactNode;
   clock?: () => string;
 }) {
-  const [priceSet, setPriceSet] = useState(() => createEvaluationDraft(clock()));
+  const [priceSet, setPriceSet] = useState(() => createEvaluationPriceSet(clock()));
+  const [salesItemPrice, setSalesItemPrice] = useState(() => createEvaluationSalesItemPrice(clock()));
   const value = useMemo<LocalPricingContextValue>(() => ({
     priceSet,
+    salesItemPrice,
     setRounding(policy) {
-      setPriceSet((current) => replacePriceSetDraftPricing(
-        current, current.scenario, policy, OWNER, clock(),
+      const occurredAt = clock();
+      setPriceSet((current) => replacePriceSetDraftRoundingPolicy(
+        current, policy, OWNER, occurredAt,
+      ));
+      setSalesItemPrice((current) => replaceSalesItemPriceDraftPricing(
+        current, current.scenario, policy, OWNER, occurredAt,
       ));
     },
     updateScenario(scenario) {
-      setPriceSet((current) => replacePriceSetDraftPricing(
+      setSalesItemPrice((current) => replaceSalesItemPriceDraftPricing(
         current, scenario, current.roundingPolicy, OWNER, clock(),
       ));
     },
     setManualOverride(priceText, reason) {
-      setPriceSet((current) => setManualPriceOverride(current, priceText, reason, OWNER, clock()));
+      setSalesItemPrice((current) => setManualPriceOverride(current, priceText, reason, OWNER, clock()));
     },
     submitForReview() {
-      setPriceSet((current) => submitPriceSetForReview(current, AUTOMATION, clock()));
+      setSalesItemPrice((current) => submitSalesItemPriceForReview(current, AUTOMATION, clock()));
     },
     approve() {
-      setPriceSet((current) => approvePriceSet(current, OWNER, clock()));
+      setSalesItemPrice((current) => approveSalesItemPrice(current, OWNER, clock()));
+    },
+    activate() {
+      setPriceSet((current) => activatePriceSet(current, [salesItemPrice], OWNER, clock()));
     },
     reset() {
-      setPriceSet(createEvaluationDraft(clock()));
+      const occurredAt = clock();
+      setPriceSet(createEvaluationPriceSet(occurredAt));
+      setSalesItemPrice(createEvaluationSalesItemPrice(occurredAt));
     },
-  }), [clock, priceSet]);
+  }), [clock, priceSet, salesItemPrice]);
   return <LocalPricingContext.Provider value={value}>{children}</LocalPricingContext.Provider>;
 }
 

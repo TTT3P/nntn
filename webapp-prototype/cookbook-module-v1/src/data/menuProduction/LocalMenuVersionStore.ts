@@ -10,10 +10,10 @@ import type {
 } from "../../domain/menuProduction/menuVersion.ts";
 import { evaluateMenuApprovalReadiness } from "../../domain/menuProduction/menuVersion.ts";
 
-export const LOCAL_MENU_VERSION_STORAGE_KEY = "nntn-cookbook:menu-production:v1";
+export const LOCAL_MENU_VERSION_STORAGE_KEY = "nntn-cookbook:menu-production:v2";
 
 export interface LocalMenuVersionDocument {
-  readonly schemaVersion: "1.0.0";
+  readonly schemaVersion: "2.0.0";
   readonly menuVersion: MenuVersion;
   readonly publishedSnapshot: PublishedMenuSnapshot | null;
 }
@@ -98,12 +98,13 @@ function parseReadiness(value: unknown): MenuItemPublicationReadiness {
 
 function parseItem(value: unknown): MenuVersionItem {
   if (!isRecord(value)) invalid();
-  exactKeys(value, ["salesItemId", "recipeRevisionId", "priceSetId", "categoryId", "displayOrder", "customerName", "customerDescription", "imageAssetId", "customerPriceText", "readiness"]);
+  exactKeys(value, ["salesItemId", "recipeRevisionId", "priceSetId", "salesItemPriceId", "categoryId", "displayOrder", "customerName", "customerDescription", "imageAssetId", "customerPriceText", "readiness"]);
   if (!Number.isSafeInteger(value.displayOrder)) invalid();
   return {
     salesItemId: stringValue(value.salesItemId),
     recipeRevisionId: stringValue(value.recipeRevisionId),
     priceSetId: stringValue(value.priceSetId),
+    salesItemPriceId: stringValue(value.salesItemPriceId),
     categoryId: stringValue(value.categoryId),
     displayOrder: value.displayOrder as number,
     customerName: stringValue(value.customerName),
@@ -181,12 +182,13 @@ function parseMenuVersion(value: unknown): MenuVersion {
 
 function parseSnapshotItem(value: unknown): PublishedMenuItemSnapshot {
   if (!isRecord(value)) invalid();
-  exactKeys(value, ["salesItemId", "recipeRevisionId", "priceSetId", "categoryId", "displayOrder", "customerName", "customerDescription", "imageAssetId", "customerPriceText"]);
+  exactKeys(value, ["salesItemId", "recipeRevisionId", "priceSetId", "salesItemPriceId", "categoryId", "displayOrder", "customerName", "customerDescription", "imageAssetId", "customerPriceText"]);
   if (!Number.isSafeInteger(value.displayOrder)) invalid();
   return {
     salesItemId: stringValue(value.salesItemId),
     recipeRevisionId: stringValue(value.recipeRevisionId),
     priceSetId: stringValue(value.priceSetId),
+    salesItemPriceId: stringValue(value.salesItemPriceId),
     categoryId: stringValue(value.categoryId),
     displayOrder: value.displayOrder as number,
     customerName: stringValue(value.customerName),
@@ -226,6 +228,7 @@ function expectedSnapshot(version: MenuVersion): PublishedMenuSnapshot {
       salesItemId: item.salesItemId,
       recipeRevisionId: item.recipeRevisionId,
       priceSetId: item.priceSetId,
+      salesItemPriceId: item.salesItemPriceId,
       categoryId: item.categoryId,
       displayOrder: item.displayOrder,
       customerName: item.customerName,
@@ -239,7 +242,7 @@ function expectedSnapshot(version: MenuVersion): PublishedMenuSnapshot {
 export function parseLocalMenuVersionDocument(value: unknown): LocalMenuVersionDocument {
   if (!isRecord(value)) invalid();
   exactKeys(value, ["schemaVersion", "menuVersion", "publishedSnapshot"]);
-  if (value.schemaVersion !== "1.0.0") invalid();
+  if (value.schemaVersion !== "2.0.0") invalid();
   const menuVersion = parseMenuVersion(value.menuVersion);
   const publishedSnapshot = value.publishedSnapshot === null ? null : parseSnapshot(value.publishedSnapshot);
   if (
@@ -249,7 +252,7 @@ export function parseLocalMenuVersionDocument(value: unknown): LocalMenuVersionD
   const needsSnapshot = menuVersion.state === "published" || menuVersion.state === "retired";
   if (needsSnapshot !== (publishedSnapshot !== null)) invalid();
   if (publishedSnapshot !== null && JSON.stringify(publishedSnapshot) !== JSON.stringify(expectedSnapshot(menuVersion))) invalid();
-  return structuredClone({ schemaVersion: "1.0.0", menuVersion, publishedSnapshot });
+  return structuredClone({ schemaVersion: "2.0.0", menuVersion, publishedSnapshot });
 }
 
 export class LocalMenuVersionStore {

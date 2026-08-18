@@ -585,7 +585,9 @@ Next milestone: owner reconciliation plus managed Ingredient Master/Recipe Revis
 
 ## Pricing bridge tracer checkpoint — 2026-08-17
 
-- Added exact, transport-neutral pricing math under `src/domain/pricing/priceSet.ts`.
+- Added the first exact, transport-neutral pricing tracer under
+  `src/domain/pricing/priceSet.ts`. Its original per-item `Price Set` naming is
+  superseded by the corrected M5 contract recorded below.
   Recipe Cost remains an immutable input; named variable, channel and overhead
   adjustments remain separate. Percentage-of-sales costs solve against price with
   `(fixed costs)/(1-rate)` rather than being treated as fixed THB.
@@ -599,8 +601,8 @@ Next milestone: owner reconciliation plus managed Ingredient Master/Recipe Revis
   approve or retire a Price Set.
 - Added local `/pricing/price-set-local-evaluation` owner UI with editable
   evaluation-only packaging/channel/overhead/target inputs. Recipe Cost is read-only.
-  Only `projectApprovedPrice()` can seed the local Menu Draft; before approval the
-  Menu review action is disabled and exact missing-price issues remain visible.
+  Only the approved-price projection can seed the local Menu Draft; before approval
+  the Menu review action is disabled and exact missing-price issues remain visible.
 - Independent read-only review by `1:nntn` approved the pricing math, lifecycle and
   Menu bridge with no blocking findings. Its INFO about zero targets was resolved
   to match the written fail-closed contract. No real prices, platform contracts,
@@ -620,6 +622,36 @@ Next milestone: owner reconciliation plus managed Ingredient Master/Recipe Revis
   Recipe Cost, percentage rates, constraints, fees, overhead, Price Set ID and
   Recipe Revision ID do not leak. The QA lane did not edit source or touch a
   database, managed provider or deployment.
+
+## Price Set / Sales Item Price contract correction — 2026-08-18
+
+- Corrected the earlier category mismatch: `Price Set` is now the named
+  branch/channel pricing context, while `Sales Item Price` owns one Sales Item's
+  calculation, review, override and approved-price lifecycle inside that set.
+- The parent set owns currency and rounding policy. Activation is owner-only,
+  requires at least one approved matching entry, rejects duplicate Sales Items and
+  compares rounding policies structurally rather than relying on object key order.
+- Each Sales Item Price pins the Recipe Revision and Cost Snapshot used for
+  calculation before review. The customer-safe projection now also requires an
+  active matching Price Set, so callers cannot bypass the activation gate with an
+  approved child price alone.
+- Menu Version freezes both `priceSetId` and `salesItemPriceId` plus the stored
+  customer price. Browser-local Menu Version documents moved to schema `2.0.0` and
+  storage key `nntn-cookbook:menu-production:v2`; incompatible v1 documents fail
+  closed and reset through the existing rejected-document path.
+- Glossary, DESIGN and the M5 implementation plan now use the same parent/child
+  language. Knowledge-base comparison supports the shape but does not import
+  Shopify, Square or Stripe business rules into NNTN.
+- Fresh evidence: full low-RAM Vitest `129 files / 1,729 tests`, focused M5
+  verification `7 files / 80 tests`, ESLint, forced TypeScript and direct Vite
+  build pass. The existing
+  extensionless-import and large-chunk warnings remain non-blocking and unrelated.
+- An independent Codex read-only review found one terminology blocker in DESIGN
+  (`Price Set` versus `Sales Item Price` ownership of the pinned references). The
+  correction was re-reviewed and approved with no blocker remaining.
+- No M5 SQL, Supabase main mutation, managed capability, route cutover or deployment
+  has been performed. Managed table/RPC design, provider binding and disposable-
+  branch verification remain separate follow-up boundaries.
 
 ## Menu R&D and Pilot tracer checkpoint — 2026-08-17
 

@@ -50,6 +50,7 @@ const ISSUE_LABELS: Record<MenuApprovalIssueCode, string> = {
   INVALID_CUSTOMER_PRICE: "ราคาขายจริงไม่ถูกต้อง",
   MISSING_RECIPE_REVISION_ID: "ยังไม่ผูก Recipe Revision",
   MISSING_PRICE_SET_ID: "ยังไม่ผูก Price Set",
+  MISSING_SALES_ITEM_PRICE_ID: "ยังไม่ผูกราคาของ Sales Item",
   RECIPE_REVISION_NOT_APPROVED: "Recipe Revision ยังไม่อนุมัติ",
   FOOD_COST_COVERAGE_MISSING: "Food Cost ยังไม่ครบหรือยังไม่กำหนดขอบเขต",
   SALES_CONFIGURATION_NOT_APPROVED: "Sales Item configuration ยังไม่อนุมัติ",

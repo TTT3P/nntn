@@ -27,7 +27,9 @@ function renderMenuProduction(
         storage={storage}
         initialApprovedPrice={{
           priceSetId: "local-evaluation-price-set",
+          salesItemPriceId: "local-evaluation-sales-item-price",
           salesItemId: "sales-item-local-evaluation",
+          recipeRevisionRef: "local-evaluation-revision-001",
           customerPriceText: "189",
         }}
       >
@@ -42,7 +44,7 @@ function renderMenuProduction(
 
 function memoryStorage(initialValue?: string): KeyValueStorage {
   const values = new Map<string, string>();
-  if (initialValue !== undefined) values.set("nntn-cookbook:menu-production:v1", initialValue);
+  if (initialValue !== undefined) values.set("nntn-cookbook:menu-production:v2", initialValue);
   return {
     getItem: (key) => values.get(key) ?? null,
     setItem: (key, value) => { values.set(key, value); },

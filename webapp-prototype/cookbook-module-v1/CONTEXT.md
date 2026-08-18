@@ -165,8 +165,12 @@ A configurable customer-facing grouping such as จานหลัก or ขอ�
 _Avoid_: Recipe Set, Kitchen Phase, POS category
 
 **Price Set (ชุดราคา)**:
-A named set of selling prices for one sales channel or use, initially หน้าร้าน and เดลิเวอรี. A Sales Item may have a different price in each Price Set.
-_Avoid_: Food Cost, current price field
+A named branch/channel pricing context that groups the approved Sales Item Prices used together, such as หน้าร้าน สาขาหลัก or a delivery channel. It owns currency and the rounding rule for the set, but it is not itself one item's selling price.
+_Avoid_: Sales Item Price, Food Cost, current price field
+
+**Sales Item Price (ราคาของรายการขาย)**:
+One independently reviewed selling-price fact for exactly one Sales Item inside one Price Set. It pins the Recipe Revision and Cost Snapshot used for its calculation, keeps proposal, manual override and owner-approved price as separate facts, and is replaced by a new revision or entry rather than silently rewriting approved history.
+_Avoid_: Price Set, live-calculated price, Recipe Cost field
 
 **Channel Route (ช่องทางขายของสาขา)**:
 One branch's route for selling Sales Items, such as front counter, POS or a delivery platform. It owns channel identity and effective commercial configuration without changing the Sales Item or Recipe Master.
@@ -185,7 +189,7 @@ A reusable collection of Cost Adjustments applied to a Price Set or Sales Item f
 _Avoid_: Recipe BOM, tax engine
 
 **Menu Version (ฉบับใบเมนู)**:
-A frozen publication snapshot containing selected Sales Items, Menu Categories, ordering, visible Price Sets, copy and page settings. Later recipe or price edits never silently rewrite an already-created Menu Version.
+A frozen publication snapshot containing selected Sales Items, Menu Categories, ordering, the exact approved Sales Item Price identities and visible prices, copy and page settings. Later recipe or price edits never silently rewrite an already-created Menu Version.
 _Avoid_: Live recipe list, print preview state
 
 **Menu Publishing (การสร้างใบเมนู)**:

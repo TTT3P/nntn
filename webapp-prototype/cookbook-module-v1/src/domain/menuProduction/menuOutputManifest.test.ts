@@ -15,6 +15,7 @@ function publishedSnapshot(): PublishedMenuSnapshot {
       salesItemId: "sales-item-001",
       recipeRevisionId: "recipe-revision-001",
       priceSetId: "price-set-001",
+      salesItemPriceId: "sales-item-price-001",
       categoryId: "rice",
       displayOrder: 1,
       customerName: "ข้าวหน้าเนื้อตุ๋น",

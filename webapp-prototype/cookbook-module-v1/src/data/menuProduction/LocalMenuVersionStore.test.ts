@@ -16,7 +16,8 @@ import {
 
 function item(): MenuVersionItem {
   return {
-    salesItemId: "sales-1", recipeRevisionId: "revision-1", priceSetId: "price-1",
+    salesItemId: "sales-1", recipeRevisionId: "revision-1", priceSetId: "price-set-1",
+    salesItemPriceId: "sales-item-price-1",
     categoryId: "rice", displayOrder: 1, customerName: "ข้าวหน้าเนื้อ",
     customerDescription: null, imageAssetId: null, customerPriceText: "189",
     readiness: {
@@ -37,7 +38,7 @@ function publishedDocument() {
   const approved = approveMenuVersion(review, "owner", "2026-08-17T03:00:00.000Z");
   const scheduled = scheduleMenuVersion(approved, "owner", "2026-08-17T04:00:00.000Z", "2026-08-17T04:00:00.000Z");
   const published = publishMenuVersion(scheduled, "owner", "2026-08-17T04:00:00.000Z");
-  return { schemaVersion: "1.0.0" as const, menuVersion: published.menuVersion, publishedSnapshot: published.snapshot };
+  return { schemaVersion: "2.0.0" as const, menuVersion: published.menuVersion, publishedSnapshot: published.snapshot };
 }
 
 function memoryStorage(): KeyValueStorage & { values: Map<string, string> } {
@@ -64,6 +65,7 @@ describe("LocalMenuVersionStore", () => {
   });
 
   test.each([
+    { ...publishedDocument(), schemaVersion: "1.0.0" },
     { ...publishedDocument(), schemaVersion: "9.0.0" },
     { ...publishedDocument(), publishedSnapshot: null },
     {
@@ -90,7 +92,7 @@ describe("LocalMenuVersionStore", () => {
 
   test("fails closed when stored JSON cannot be parsed", () => {
     const storage = memoryStorage();
-    storage.values.set("nntn-cookbook:menu-production:v1", "{broken");
+    storage.values.set("nntn-cookbook:menu-production:v2", "{broken");
     expect(() => new LocalMenuVersionStore(storage).load()).toThrow(LocalMenuVersionDocumentError);
   });
 });

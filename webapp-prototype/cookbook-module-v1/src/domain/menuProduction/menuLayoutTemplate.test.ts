@@ -20,6 +20,7 @@ function snapshot(itemCount = 3): PublishedMenuSnapshot {
       salesItemId: `sales-${index + 1}`,
       recipeRevisionId: `recipe-revision-${index + 1}`,
       priceSetId: `price-set-${index + 1}`,
+      salesItemPriceId: `sales-item-price-${index + 1}`,
       categoryId: index < 6 ? "เมนูข้าว" : "ของทานเล่น",
       displayOrder: index + 1,
       customerName: `เมนูทดสอบ ${index + 1}`,

@@ -22,6 +22,7 @@ export interface MenuVersionItem {
   readonly salesItemId: string;
   readonly recipeRevisionId: string;
   readonly priceSetId: string;
+  readonly salesItemPriceId: string;
   readonly categoryId: string;
   readonly displayOrder: number;
   readonly customerName: string;
@@ -69,6 +70,7 @@ export type MenuApprovalIssueCode =
   | "INVALID_CUSTOMER_PRICE"
   | "MISSING_RECIPE_REVISION_ID"
   | "MISSING_PRICE_SET_ID"
+  | "MISSING_SALES_ITEM_PRICE_ID"
   | "RECIPE_REVISION_NOT_APPROVED"
   | "FOOD_COST_COVERAGE_MISSING"
   | "SALES_CONFIGURATION_NOT_APPROVED"
@@ -94,6 +96,7 @@ export interface PublishedMenuItemSnapshot {
   readonly salesItemId: string;
   readonly recipeRevisionId: string;
   readonly priceSetId: string;
+  readonly salesItemPriceId: string;
   readonly categoryId: string;
   readonly displayOrder: number;
   readonly customerName: string;
@@ -249,6 +252,9 @@ export function evaluateMenuApprovalReadiness(version: MenuVersion): MenuApprova
     if (!hasPositivePrice(item.customerPriceText)) addIssue(issues, "INVALID_CUSTOMER_PRICE", salesItemId);
     if (item.recipeRevisionId.trim() === "") addIssue(issues, "MISSING_RECIPE_REVISION_ID", salesItemId);
     if (item.priceSetId.trim() === "") addIssue(issues, "MISSING_PRICE_SET_ID", salesItemId);
+    if (item.salesItemPriceId.trim() === "") {
+      addIssue(issues, "MISSING_SALES_ITEM_PRICE_ID", salesItemId);
+    }
     if (item.readiness.recipeRevision !== "approved") {
       addIssue(issues, "RECIPE_REVISION_NOT_APPROVED", salesItemId);
     }
@@ -366,6 +372,7 @@ function publishedItem(item: MenuVersionItem): PublishedMenuItemSnapshot {
     salesItemId: item.salesItemId,
     recipeRevisionId: item.recipeRevisionId,
     priceSetId: item.priceSetId,
+    salesItemPriceId: item.salesItemPriceId,
     categoryId: item.categoryId,
     displayOrder: item.displayOrder,
     customerName: item.customerName,

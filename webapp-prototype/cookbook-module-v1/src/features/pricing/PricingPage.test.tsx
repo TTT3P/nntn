@@ -13,8 +13,9 @@ function renderPricing() {
   const pricingTimes = [
     "2026-08-17T01:00:00.000Z", "2026-08-17T01:30:00.000Z",
     "2026-08-17T02:00:00.000Z", "2026-08-17T03:00:00.000Z",
+    "2026-08-17T04:00:00.000Z", "2026-08-17T05:00:00.000Z",
   ];
-  const menuTimes = ["2026-08-17T04:00:00.000Z", "2026-08-17T05:00:00.000Z"];
+  const menuTimes = ["2026-08-17T06:00:00.000Z", "2026-08-17T07:00:00.000Z"];
   let pricingIndex = 0;
   let menuIndex = 0;
   return render(<MemoryRouter initialEntries={["/pricing/price-set-local-evaluation"]}>
@@ -44,6 +45,7 @@ describe("PricingPage", () => {
     expect(screen.getByText("รอตรวจราคา")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "เจ้าของอนุมัติราคา" }));
     expect(screen.getByText("ราคาอนุมัติแล้ว")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "เจ้าของเปิดใช้ชุดราคา" }));
     await user.click(screen.getByRole("button", { name: "สร้าง Menu Draft จากราคานี้" }));
     await user.click(screen.getByRole("link", { name: "เปิด Menu Draft" }));
 

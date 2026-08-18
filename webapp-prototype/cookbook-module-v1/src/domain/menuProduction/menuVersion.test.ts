@@ -19,6 +19,7 @@ function readyItem(overrides: Partial<MenuVersionItem> = {}): MenuVersionItem {
     salesItemId: "sales-item-001",
     recipeRevisionId: "recipe-revision-001",
     priceSetId: "price-set-front-counter",
+    salesItemPriceId: "sales-item-price-front-counter-001",
     categoryId: "rice-dishes",
     displayOrder: 1,
     customerName: "ข้าวหน้าเนื้อตุ๋น",
