@@ -13,6 +13,7 @@ import { makeSnapshot } from "../test/builders";
 import { withOwnerConfirmedEggRecipe } from "../test/ownerConfirmedEggRecipe";
 import { App } from "./App";
 import type { CookbookProductIntegration } from "./router";
+import type { CommercialFoundationGateway } from "../data/commercial/SupabaseCommercialFoundationClient.ts";
 
 declare const process: {
   getBuiltinModule(name: "node:fs"): { readFileSync(path: string, encoding: "utf8"): string };
@@ -127,6 +128,47 @@ test("forwards a concrete managed product integration from the App composition r
     "href",
     "#/pricing/price-set-live",
   );
+});
+
+test("binds the managed commercial foundation without opening blocked product workflows", async () => {
+  window.location.hash = "#/settings";
+  const commercialFoundationGateway: CommercialFoundationGateway = {
+    load: vi.fn(async () => ({
+      schemaVersion: "1.0.0" as const,
+      members: [{
+        authUserId: "018f3f98-1111-7222-8333-123456789abc",
+        role: "owner" as const,
+        createdAt: "2026-08-18T01:00:00.000Z",
+      }],
+      branches: [{
+        branchId: "018f3f98-2222-7333-8444-123456789abc",
+        branchCode: "MAIN",
+        displayName: "สาขาหลัก",
+        revision: 1,
+        createdAt: "2026-08-18T01:00:00.000Z",
+        updatedAt: "2026-08-18T01:00:00.000Z",
+      }],
+      channels: [],
+    })),
+    upsertBranch: vi.fn(),
+    upsertChannel: vi.fn(),
+  };
+
+  render(
+    <App
+      repository={repository()}
+      documentClient={productClient()}
+      runtime={resolveCookbookRuntime("managed-owner")}
+      commercialFoundationGateway={commercialFoundationGateway}
+    />,
+  );
+
+  expect(await screen.findByText("1 สาขา · 0 ช่องทาง")).toBeVisible();
+  expect(commercialFoundationGateway.load).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole("link", { name: "พัฒนาเมนู" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "ตั้งราคาขาย" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "ผลิตเมนูขาย" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "สาขาและเมนู" })).not.toBeInTheDocument();
 });
 
 test("renders the fixture demo without network access or write navigation", async () => {

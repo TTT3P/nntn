@@ -1,6 +1,6 @@
 # NNTN Cookbook — Design
 
-วันที่ปรับล่าสุด: 2026-08-17
+วันที่ปรับล่าสุด: 2026-08-18
 สถานะ: Active — production-use direction approved by TINE
 
 ## Source of truth
@@ -428,6 +428,14 @@ manual แยกตามคู่ `สาขา × ช่องทาง` แ�
   และ permission matrix แยกก่อนเพิ่ม.
 - local contract หรือ ADR ไม่ทำให้ managed capability พร้อม. Route เปิดได้ต่อเมื่อมี provider
   จริงตาม composition contract และ release gates ผ่านครบ.
+- เจ้าของระบบตรวจ foundation ที่หน้า `ตั้งค่า`; แสดงเฉพาะจำนวนสาขา จำนวนช่องทาง และ
+  รายการที่ยังขาด ห้ามแสดง user ID, database schema, RPC, adapter หรือรายละเอียด error ภายใน.
+- สถานะต้องครอบคลุม loading, ready, stale-with-warning และ error พร้อมปุ่มลองใหม่ไม่น้อยกว่า
+  44px; แสดงส่วนนี้เฉพาะเมื่อ composition root ผูก managed provider จริง.
+- การผูก foundation ไม่เปิด Menu R&D, Pricing, Menu Production หรือ Branch Commercial.
+  แต่ละ workflow ต้องมี persistence contract และ provider route ของตนเองก่อน.
+- surface นี้เป็นสถานะอ่านเพื่อตรวจความพร้อม ไม่ใช่หน้าแก้สาขา/ช่องทางหรือคำยืนยันว่า
+  production พร้อมใช้งาน; layout ต้องไม่เลื่อนแนวนอนที่ 393px, 1280px และ 1440px.
 
 กติกา URL ทั้งระบบอยู่ใน [`2026-08-13-app-wide-routing-deep-link-contract.md`](./superpowers/specs/2026-08-13-app-wide-routing-deep-link-contract.md). ทุก resource หรือมุมมองที่ควรกลับมาเปิดซ้ำ ส่งต่อ คั่นหน้า รีเฟรช หรือใช้ Back/Forward ต้องเป็น Addressable UI; modal, toast, hover และ input ที่ยังไม่บันทึกไม่ต้องมี deep link.
 

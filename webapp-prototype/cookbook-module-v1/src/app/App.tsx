@@ -15,6 +15,8 @@ import type { RecipeRevisionStore } from "../data/revisions/RecipeRevisionStore"
 import { RecipeRevisionProvider } from "../features/revisions/RecipeRevisionProvider";
 import { PrototypeProvider, usePrototype } from "../prototype/PrototypeProvider";
 import { AppRouter, type CookbookProductIntegration } from "./router";
+import type { CommercialFoundationGateway } from "../data/commercial/SupabaseCommercialFoundationClient.ts";
+import { ManagedCommercialFoundationProvider } from "../features/branches/ManagedCommercialFoundationProvider.tsx";
 import "./styles.css";
 
 const fixtureRepository = new FixtureCookbookRepository();
@@ -61,6 +63,7 @@ export function App({
   ingredientMasterClient,
   recipeRevisionStore,
   productIntegration,
+  commercialFoundationGateway,
   runtime = resolveCookbookRuntime("local-filesystem"),
 }: {
   repository?: CookbookRepository;
@@ -68,6 +71,7 @@ export function App({
   ingredientMasterClient?: IngredientMasterClient;
   recipeRevisionStore?: RecipeRevisionStore;
   productIntegration?: CookbookProductIntegration;
+  commercialFoundationGateway?: CommercialFoundationGateway;
   runtime?: CookbookRuntime;
 }) {
   const activeDocumentClient = documentClient === undefined
@@ -80,14 +84,20 @@ export function App({
     runtime.source === "fixture" ? fixtureRecipeRevisionStore : defaultRecipeRevisionStore
   );
   const routes = <AppRouter runtime={runtime} productIntegration={productIntegration} />;
+  const routesWithCommercialFoundation = runtime.mode === "managed-owner"
+    && commercialFoundationGateway !== undefined
+    ? <ManagedCommercialFoundationProvider gateway={commercialFoundationGateway}>
+      {routes}
+    </ManagedCommercialFoundationProvider>
+    : routes;
 
   return (
     <PrototypeProvider repository={repository}>
       <IngredientMasterProvider client={activeIngredientMasterClient}>
         <RecipeRevisionProvider store={activeRecipeRevisionStore}>
-          {activeDocumentClient === undefined ? routes : (
+          {activeDocumentClient === undefined ? routesWithCommercialFoundation : (
             <CookbookDocumentBoundary client={activeDocumentClient}>
-              {routes}
+              {routesWithCommercialFoundation}
             </CookbookDocumentBoundary>
           )}
         </RecipeRevisionProvider>

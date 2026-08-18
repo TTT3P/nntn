@@ -94,6 +94,12 @@
 .module-empty p { max-width: 32rem; margin: 0 0 1.25rem; color: var(--cb-muted); line-height: 1.7; text-wrap: pretty; }
 .settings-readiness { min-height: 0; }
 .settings-readiness .section-heading { align-items: start; gap: 1rem; }
+.settings-foundation { margin-bottom: 1.25rem; padding: 1rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 1rem; border: 1px solid var(--cb-line); border-left: .25rem solid var(--cb-green); border-radius: .85rem; background: var(--cb-surface); }
+.settings-foundation h2 { margin: 0; color: var(--cb-green); font-size: 1rem; }
+.settings-foundation p { margin: .35rem 0 0; color: var(--cb-muted); line-height: 1.55; }
+.settings-foundation .settings-foundation__facts { color: var(--cb-ink); font-size: 1.125rem; font-weight: 800; }
+.settings-foundation .settings-foundation__state { color: var(--cb-green); font-weight: 700; }
+.settings-foundation .settings-foundation__warning { color: #754f15; }
 .settings-readiness__runtime { flex: none; padding: .45rem .7rem; border: 1px solid var(--cb-line); border-radius: 999px; color: var(--cb-green); background: var(--cb-brass-soft); font-size: .78rem; font-weight: 800; }
 .settings-readiness__list { margin: 1.25rem 0 0; padding: 0; display: grid; gap: .75rem; list-style: none; }
 .settings-readiness__list li { min-width: 0; padding: 1rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 1rem; border: 1px solid var(--cb-line); border-radius: .85rem; background: var(--cb-surface); }
@@ -259,6 +265,8 @@
   .manage-recipe__action { width: 100%; }
   .settings-readiness__list li { grid-template-columns: 1fr; }
   .settings-readiness__status { width: fit-content; white-space: normal; }
+  .settings-foundation { grid-template-columns: 1fr; }
+  .settings-foundation .button-link { width: 100%; }
   .ingredient-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .ingredient-table, .ingredient-table tbody, .ingredient-table tr, .ingredient-table td { display: block; width: 100%; }
   .ingredient-table tr { padding: .65rem 0; border-bottom: 1px solid var(--cb-line); }

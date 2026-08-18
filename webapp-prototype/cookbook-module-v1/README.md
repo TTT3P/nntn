@@ -1,6 +1,10 @@
 # NNTN Cookbook
 
-Isolated React/TypeScript Cookbook product under active local development. The current pilot reads and writes only through Cookbook-scoped local development adapters; it does not mutate Stock V1/V2, production Supabase, Storage, analytics, CDN, or any production service.
+Isolated React/TypeScript Cookbook product under active development. Recipe, Food Cost, Pricing,
+Menu R&D and Menu Production work remain behind Cookbook-scoped local adapters. A separately
+gated `managed-owner` composition can read the Commercial Foundation from Supabase and exposes
+revision-aware Branch/Channel RPCs; it does not mutate Stock V1/V2, recipe data, Storage,
+analytics, CDN or the four product workflows.
 
 ## Product direction
 
@@ -71,7 +75,29 @@ Do not use `vite preview`, Playwright, Chrome, or another long-lived local serve
 
 Browser evidence for V1 is Chromium-only evidence. The npm browser gates use the Playwright-pinned headless shell from `node_modules/.cache/ms-playwright` and launch it in single-process mode so the local Codex sandbox does not block Chromium's Mach IPC rendezvous. A caller can still opt into a remote managed BrowserServer with `PLAYWRIGHT_WS_ENDPOINT`; direct config use outside the npm scripts retains the existing `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` and system-Chrome fallback.
 
-See [docs/HANDOFF.md](docs/HANDOFF.md) for scope, source precedence, limitations, and the separately gated future Supabase boundary.
+See [docs/HANDOFF.md](docs/HANDOFF.md) for scope, source precedence, limitations, and the
+separate release gates for managed persistence.
+
+## Managed Commercial Foundation boundary
+
+`managed-owner` can bind the canonical owner membership, Branch and Channel foundation when
+the deployment supplies both browser-safe variables:
+
+```text
+VITE_SUPABASE_URL
+VITE_SUPABASE_ANON_KEY
+```
+
+The browser uses the official Supabase client, an existing authenticated Supabase session, RLS
+for reads and only `rpc_branch_upsert` / `rpc_channel_upsert` for mutations. Service-role keys,
+direct table writes and client-supplied actor/audit timestamps are rejected by design. The
+current UI shows foundation counts and missing facts on Settings; it does not yet provide a
+sign-in screen or Branch/Channel editor. If no authenticated owner session exists, the
+foundation remains not ready or shows a sanitized access error.
+
+This binding does **not** make Menu R&D, Pricing, Menu Production or Branch Commercial available
+in `managed-owner`. Those routes stay closed until their own tables, RPCs and managed providers
+exist. No production-main write is part of repository verification.
 
 ## Ingredient Master migration core
 
@@ -84,7 +110,7 @@ npm test -- src/domain/ingredients/ingredientMigrationTracer.test.ts
 
 The verified V1 inventory is 426 direct plus 93 component lines (519 total), including two missing prices and 44 lines across 39 recipes referencing 16 absent ingredient IDs. The current first set remains exactly 108 unresolved direct lines; the migration core does not manufacture owner decisions for either source.
 
-The local pure Food Cost calculator now lives in `src/domain/foodCost/`. It uses exact rational arithmetic, explicit Purchase Pack/conversion/yield evidence, recursive Component Recipe costing and dated observations. Missing evidence fails only the affected cost line; Known Cost Subtotal and line coverage remain available, and prices older than 30 elapsed days calculate with a warning. This is not yet a reconciliation/cost UI, database migration, production cutover, rollback or deployment. No Ingredient Master records have been published to a real database, and this work does not access or write Stock V1/V2, Supabase, auth, cloud, deployment, MAW or CROO.
+The local pure Food Cost calculator now lives in `src/domain/foodCost/`. It uses exact rational arithmetic, explicit Purchase Pack/conversion/yield evidence, recursive Component Recipe costing and dated observations. Missing evidence fails only the affected cost line; Known Cost Subtotal and line coverage remain available, and prices older than 30 elapsed days calculate with a warning. This is not yet a reconciliation/cost UI, recipe database migration, production cutover, rollback or deployment. No Ingredient Master records have been published to a real database, and the Food Cost workflow does not write Stock V1/V2 or Supabase.
 
 The CP5 local human workflow is available at `/#/food-cost` and each recipe has a stable deep link at `/#/food-cost/:recipeId`. Search/filter state, Print workspace settings and the safe Ingredient Replacement pair are also addressable according to the [app-wide routing contract](docs/superpowers/specs/2026-08-13-app-wide-routing-deep-link-contract.md) tracked in [GitHub issue #35](https://github.com/TTT3P/nntn/issues/35). It reads the current Cookbook V6 and Ingredient Master providers, shows complete/partial/empty recipes, Known Cost Subtotal, line coverage, stale-price warnings and Thai explanations for missing evidence. It is read-only: it does not publish cost evidence, alter recipe readiness or send cost data to Work/Print. Focused visual acceptance passed in the `tt3p` Chrome lane on 2026-08-14 at desktop and mobile widths; the separate CLI Playwright launch limitation remains documented in [HANDOFF](docs/HANDOFF.md).
 
@@ -98,6 +124,10 @@ Implemented locally:
 - Kitchen Work/print use the revision-snapshotted culinary label, quantity, and unit. Supplier, SKU, package, price, mapping, alternatives, specification IDs, and `costBasisText` remain outside kitchen documents.
 - The central replacement page lists exact impacted recipes and creates drafts only for owner-checked recipes. It re-reads Cookbook, Ingredient Master, and ledger revisions, then publishes one atomic ledger compare-and-swap; stale writes create no partial batch.
 
-Not implemented or authorized: real Ingredient Master publication, real recipe migration, production persistence, deployment, Stock writes, Supabase, auth, automatic substitution, procurement, or approval/application of replacement drafts. The next milestone is owner reconciliation plus managed Ingredient Master/revision persistence and an explicit real-data migration/rollback plan.
+Not implemented or authorized: real Ingredient Master publication, real recipe migration,
+managed persistence for the four product workflows, deployment, Stock writes, Cookbook sign-in
+UI, automatic substitution, procurement, or approval/application of replacement drafts. The
+Commercial Foundation adapter is a narrow exception: it can use an existing Supabase owner
+session for canonical membership/Branch/Channel reads and revision-aware RPCs only.
 
 Until the full sequential Chrome gate below is recorded green in [HANDOFF](docs/HANDOFF.md), this checkpoint remains **NOT-GO for browser acceptance** even when unit/static tests pass.

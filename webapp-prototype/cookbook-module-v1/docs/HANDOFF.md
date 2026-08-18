@@ -744,3 +744,37 @@ Next milestone: owner reconciliation plus managed Ingredient Master/Recipe Revis
 - Fresh focused verification passes `1 file / 12 tests`. Fresh full low-RAM verification passes
   `120 files / 1,644 tests`; full ESLint, forced TypeScript, production build (`129` modules) and
   `git diff --check` pass. The existing non-blocking large-chunk warning remains.
+
+## Commercial foundation Supabase adapter checkpoint — 2026-08-18
+
+- Aligned the local Commercial Foundation contract to the database fields confirmed by the
+  schema owner: membership carries `user_id`, `role`, `created_at`; Branch/Channel carry
+  `id`, `code`, `name`, `revision`, `created_at`, `updated_at`. No status, member label or
+  separate member identity is invented; row existence is the current active rule.
+- Added the official `@supabase/supabase-js` browser client behind strict configuration parsing.
+  Only HTTPS Supabase origins and publishable/legacy-anon keys are accepted; secret and
+  service-role-shaped keys are rejected. No key or project URL is hardcoded in production code.
+- Reads select exact allowlisted columns from `cookbook_commercial`. Branch/Channel writes are
+  available only through `rpc_branch_upsert` and `rpc_channel_upsert` with the current revision;
+  direct DML, client actor and client audit time are absent.
+- Postgres owner denial and revision conflicts map to named sanitized errors. Network and
+  malformed-response details do not reach the UI. PostgREST microsecond/offset timestamps are
+  normalized to canonical millisecond UTC before the strict domain parser runs.
+- Added a managed provider with loading, ready, stale-with-warning, saving and error behavior.
+  The last good snapshot is retained after failure, retries are manual and successful mutations
+  reload the server snapshot.
+- The composition root mounts this provider only for `managed-owner` when both Supabase env
+  variables exist. Settings shows only Branch/Channel counts and missing facts. Local, fixture and
+  kitchen modes remain isolated.
+- This foundation binding does not open Menu R&D, Pricing, Menu Production or Branch Commercial;
+  all four remain `รอเชื่อมระบบจริง` until their own tables, RPCs and managed providers exist.
+  No sign-in screen or Branch/Channel editor is included; managed use requires an existing
+  authenticated Supabase session.
+- Independent read-only review by `1:nntn` approved all eight requested dimensions. The reviewer
+  also compared the timestamp parser with a real PostgREST value
+  (`T` separator, six fractional digits, `+00:00`) and confirmed the wire contract.
+- Fresh focused evidence passes `8 files / 97 tests`; full low-RAM Vitest passes
+  `125 files / 1,673 tests`. Full ESLint, forced TypeScript, managed-owner production build,
+  `npm audit` (`0` vulnerabilities) and `git diff --check` pass.
+- Repository verification used fakes and build-time dummy configuration only. It did not send a
+  network request, mutate production main, apply SQL, create a Supabase branch, deploy or cut over.

@@ -5,6 +5,7 @@ import {
   type CookbookCapabilityStatus,
 } from "../../config/cookbookCapabilities.ts";
 import { resolveCookbookRuntime, type CookbookRuntime } from "../../config/cookbookRuntime.ts";
+import { useOptionalManagedCommercialFoundation } from "../branches/ManagedCommercialFoundationProvider.tsx";
 
 type ModulePageProps = {
   id: string;
@@ -44,6 +45,63 @@ const STATUS_LABELS: Record<CookbookCapabilityStatus, string> = {
   unavailable: "ไม่เปิดในโหมดนี้",
 };
 
+const FOUNDATION_ISSUE_LABELS = {
+  MISSING_ACTIVE_OWNER: "ยังไม่ยืนยันสิทธิ์เจ้าของ",
+  MISSING_ACTIVE_BRANCH: "ต้องเพิ่มสาขา",
+  MISSING_ACTIVE_CHANNEL: "ต้องเพิ่มช่องทาง",
+} as const;
+
+function ManagedCommercialFoundationStatus() {
+  const foundation = useOptionalManagedCommercialFoundation();
+  if (foundation === null) return null;
+
+  const retryButton = foundation.errorCode === null ? null : (
+    <button
+      className="button-link"
+      disabled={foundation.phase === "loading"}
+      onClick={() => void foundation.refresh()}
+      type="button"
+    >
+      ลองใหม่
+    </button>
+  );
+
+  if (foundation.snapshot === null) {
+    return <section className="settings-foundation" aria-labelledby="settings-foundation-title">
+      <div>
+        <h2 id="settings-foundation-title">ข้อมูลสาขาและช่องทาง</h2>
+        {foundation.phase === "loading" ? (
+          <p role="status">กำลังตรวจข้อมูลสาขาและช่องทาง…</p>
+        ) : (
+          <p role="alert">เปิดข้อมูลสาขาและช่องทางไม่ได้ ตรวจการเข้าสู่ระบบแล้วลองใหม่</p>
+        )}
+      </div>
+      {retryButton}
+    </section>;
+  }
+
+  const readinessLabel = foundation.readiness?.ready === true
+    ? "ข้อมูลพื้นฐานพร้อม"
+    : foundation.readiness?.issues.map(({ code }) => FOUNDATION_ISSUE_LABELS[code]).join(" · ")
+      ?? "ข้อมูลพื้นฐานยังไม่พร้อม";
+
+  return <section className="settings-foundation" aria-labelledby="settings-foundation-title">
+    <div>
+      <h2 id="settings-foundation-title">ข้อมูลสาขาและช่องทาง</h2>
+      <p className="settings-foundation__facts">
+        {foundation.snapshot.branches.length} สาขา · {foundation.snapshot.channels.length} ช่องทาง
+      </p>
+      <p className="settings-foundation__state">{readinessLabel}</p>
+      {foundation.errorCode === null ? null : (
+        <p className="settings-foundation__warning" role="alert">
+          แสดงข้อมูลล่าสุดที่เปิดได้อยู่ การตรวจข้อมูลใหม่ยังไม่สำเร็จ
+        </p>
+      )}
+    </div>
+    {retryButton}
+  </section>;
+}
+
 export function CookbookSettingsPage({
   runtime = resolveCookbookRuntime("local-filesystem"),
   capabilities: suppliedCapabilities,
@@ -55,6 +113,7 @@ export function CookbookSettingsPage({
   return <section className="module-page" aria-labelledby="settings-title">
     <header className="page-heading"><div><h1 id="settings-title">ตั้งค่า Cookbook</h1><p>ดูโหมดข้อมูลและขอบเขต workflow ที่เปิดใช้อยู่</p></div></header>
     <section className="module-page__workspace settings-readiness" aria-labelledby="settings-runtime-title">
+      <ManagedCommercialFoundationStatus />
       <div className="section-heading"><div><h2 id="settings-runtime-title">ความพร้อมของระบบ</h2><p>สถานะนี้บอกเฉพาะ capability ที่เปิดใน runtime ปัจจุบัน ไม่ใช่การอนุมัติขึ้น production</p></div><span className="settings-readiness__runtime">{RUNTIME_LABELS[runtime.mode]}</span></div>
       <ul className="settings-readiness__list">
         {capabilities.map((capability) => <li key={capability.capabilityId}>

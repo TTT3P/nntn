@@ -10,23 +10,25 @@ function makeSnapshot() {
   return {
     schemaVersion: "1.0.0",
     members: [{
-      memberId: "member-tine",
       authUserId: "018f3f98-1111-7222-8333-123456789abc",
       role: "owner",
-      status: "active",
-      displayName: "TINE",
+      createdAt: "2026-08-18T01:00:00.000Z",
     }],
     branches: [{
-      branchId: "branch-glass",
-      branchCode: "glass",
-      status: "active",
+      branchId: "018f3f98-2222-7333-8444-123456789abc",
+      branchCode: "GLASS",
       displayName: "Glass Bangna",
+      revision: 1,
+      createdAt: "2026-08-18T01:01:00.000Z",
+      updatedAt: "2026-08-18T01:01:00.000Z",
     }],
     channels: [{
-      channelId: "channel-front-counter",
-      channelCode: "front-counter",
-      status: "active",
+      channelId: "018f3f98-3333-7444-8555-123456789abc",
+      channelCode: "FRONT_COUNTER",
       displayName: "หน้าร้าน",
+      revision: 1,
+      createdAt: "2026-08-18T01:02:00.000Z",
+      updatedAt: "2026-08-18T01:02:00.000Z",
     }],
   } satisfies CommercialFoundationSnapshot;
 }
@@ -36,7 +38,6 @@ describe("commercial foundation contract", () => {
     const input = makeSnapshot();
     const parsed = parseCommercialFoundationSnapshot(input);
 
-    input.members[0]!.displayName = "mutated";
     input.branches[0]!.displayName = "mutated";
 
     expect(parsed).toEqual(makeSnapshot());
@@ -61,6 +62,14 @@ describe("commercial foundation contract", () => {
       ...makeSnapshot(),
       branches: [{ ...makeSnapshot().branches[0], branchId: "Glass Bangna" }],
     }],
+    ["non-canonical timestamp", {
+      ...makeSnapshot(),
+      branches: [{ ...makeSnapshot().branches[0], updatedAt: "2026-08-18 01:01:00Z" }],
+    }],
+    ["non-positive revision", {
+      ...makeSnapshot(),
+      channels: [{ ...makeSnapshot().channels[0], revision: 0 }],
+    }],
     ["unsupported privileged role", {
       ...makeSnapshot(),
       members: [{ ...makeSnapshot().members[0], role: "operator" }],
@@ -70,18 +79,10 @@ describe("commercial foundation contract", () => {
   });
 
   test.each([
-    ["member ID", {
-      ...makeSnapshot(),
-      members: [...makeSnapshot().members, {
-        ...makeSnapshot().members[0],
-        authUserId: "018f3f98-1111-7222-8333-123456789abd",
-      }],
-    }],
     ["auth user ID", {
       ...makeSnapshot(),
       members: [...makeSnapshot().members, {
         ...makeSnapshot().members[0],
-        memberId: "member-second",
       }],
     }],
     ["Branch code", {
@@ -105,9 +106,9 @@ describe("commercial foundation contract", () => {
   test("reports exact missing active foundation identities without inventing defaults", () => {
     const snapshot = parseCommercialFoundationSnapshot({
       schemaVersion: "1.0.0",
-      members: [{ ...makeSnapshot().members[0], status: "inactive" }],
+      members: [],
       branches: [],
-      channels: [{ ...makeSnapshot().channels[0], status: "inactive" }],
+      channels: [],
     });
 
     expect(evaluateCommercialFoundationReadiness(snapshot)).toEqual({
