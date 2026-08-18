@@ -385,6 +385,11 @@ branch/channel metadata ถูกทำซ้ำและเพื่อให�
 - managed persistence ใช้ deep gateway เพียง `load()` และ `execute(command)`;
   command เป็น discriminated union ที่ map ไป fixed RPC allowlist และห้ามรับ actor,
   authority หรือ timestamp จาก client;
+- ส่งตรวจและอนุมัติราคาต้องแนบ `PricingCalculationEvidence` จาก calculation kernel
+  เวอร์ชันเดียวกับหน้าเว็บ โดย pin Recipe Revision, Cost Snapshot, scenario, rounding
+  policy, proposal และ manual override ให้ครบ; DB ตรวจความสอดคล้องกับ row และเก็บ
+  evidence ใน audit ส่วน adapter คำนวณซ้ำทุกครั้งที่อ่าน ห้ามเขียน pricing math ซ้ำ
+  เป็น SQL อีกชุด;
 - adapter อ่าน `price_set`, `price_set_audit`, `sales_item_price` และ
   `sales_item_price_audit` แบบ exact/fail-closed, ตรวจ canonical text, millisecond
   timestamp, revision, lifecycle, latest-audit/current-row coherence และคู่

@@ -1,10 +1,14 @@
 import { describe, expect, test, vi } from "vitest";
-import type { PricingScenarioInput } from "../../domain/pricing/priceSet.ts";
+import {
+  calculatePriceProposal,
+  type PricingScenarioInput,
+} from "../../domain/pricing/priceSet.ts";
 import type {
   CommercialTable,
   SupabaseCommercialTransport,
 } from "./SupabaseCommercialFoundationClient.ts";
 import {
+  createPricingCalculationEvidence,
   SupabasePricingClient,
   SupabasePricingError,
 } from "./SupabasePricingClient.ts";
@@ -174,15 +178,122 @@ describe("SupabasePricingClient", () => {
 
   test("maps owner transitions and optimistic revision exactly", async () => {
     const gateway = transport();
+    const evidence = createPricingCalculationEvidence({
+      salesItemPriceId,
+      priceSetId,
+      salesItemId,
+      recipeRevisionRef: "recipe-revision-001",
+      costSnapshotRef: "cost-snapshot-001",
+      state: "review",
+      scenario,
+      roundingPolicy,
+      calculation: calculatePriceProposal(scenario, roundingPolicy),
+      manualOverride: null,
+      approvedPriceText: null,
+      auditTrail: [],
+    });
     await new SupabasePricingClient(gateway).execute({
       kind: "approve_sales_item_price",
       salesItemPriceId,
       expectedRevision: 3,
+      evidence,
     });
     expect(gateway.rpc).toHaveBeenCalledWith("rpc_sales_item_price_approve", {
       p_id: salesItemPriceId,
       p_expected_revision: 3,
+      p_evidence: evidence,
     });
+
+    await new SupabasePricingClient(gateway).execute({
+      kind: "submit_sales_item_price_review",
+      salesItemPriceId,
+      expectedRevision: 2,
+      evidence,
+    });
+    expect(gateway.rpc).toHaveBeenLastCalledWith("rpc_sales_item_price_submit_review", {
+      p_id: salesItemPriceId,
+      p_expected_revision: 2,
+      p_evidence: evidence,
+    });
+  });
+
+  test("rejects approval evidence that does not match the deterministic calculation", async () => {
+    await expect(new SupabasePricingClient(transport()).execute({
+      kind: "approve_sales_item_price",
+      salesItemPriceId,
+      expectedRevision: 3,
+      evidence: {
+        calculationVersion: "pricing-v1",
+        recipeRevisionRef: "recipe-revision-001",
+        costSnapshotRef: "cost-snapshot-001",
+        scenario,
+        roundingPolicy,
+        roundingProposalText: "239",
+        manualOverride: null,
+        approvedPriceText: "239",
+      },
+    })).rejects.toEqual(new SupabasePricingError("PRICING_NOT_READY"));
+  });
+
+  test("accepts approved audit evidence only when it matches the stored price facts", async () => {
+    const approved = responseRows();
+    const reviewAt = "2026-08-18T10:00:00.001+00:00";
+    const approvedAt = "2026-08-18T10:00:00.002+00:00";
+    const evidence = {
+      calculationVersion: "pricing-v1",
+      recipeRevisionRef: "recipe-revision-001",
+      costSnapshotRef: "cost-snapshot-001",
+      scenario,
+      roundingPolicy,
+      roundingProposalText: "240",
+      manualOverride: null,
+      approvedPriceText: "240",
+    };
+    const price = (approved.sales_item_price as Record<string, unknown>[])[0]!;
+    price.state = "approved";
+    price.approved_price_text = "240";
+    price.revision = 3;
+    price.updated_at = approvedAt;
+    (approved.sales_item_price_audit as Record<string, unknown>[]).push({
+      id: 2,
+      sales_item_price_id: salesItemPriceId,
+      action: "submitted_for_review",
+      actor: actorId,
+      authority: "automation",
+      at: reviewAt,
+      revision: 2,
+      detail: {
+        ...salesItemPriceDetail(),
+        state: "review",
+        calculation_evidence: evidence,
+      },
+    }, {
+      id: 3,
+      sales_item_price_id: salesItemPriceId,
+      action: "approved",
+      actor: actorId,
+      authority: "owner",
+      at: approvedAt,
+      revision: 3,
+      detail: {
+        ...salesItemPriceDetail(),
+        approved_price_text: "240",
+        state: "approved",
+        calculation_evidence: evidence,
+      },
+    });
+
+    await expect(new SupabasePricingClient(transport({
+      select: vi.fn(async (table: CommercialTable) => ({ data: approved[table], error: null })),
+    })).load()).resolves.toEqual(expect.objectContaining({
+      salesItemPrices: [expect.objectContaining({ approvedPriceText: "240" })],
+    }));
+
+    ((approved.sales_item_price_audit as Record<string, unknown>[])[2]!.detail as Record<string, unknown>)
+      .calculation_evidence = { ...evidence, roundingProposalText: "239", approvedPriceText: "239" };
+    await expect(new SupabasePricingClient(transport({
+      select: vi.fn(async (table: CommercialTable) => ({ data: approved[table], error: null })),
+    })).load()).rejects.toEqual(new SupabasePricingError("PRICING_INVALID_RESPONSE"));
   });
 
   test("fails closed for sub-millisecond timestamps and mismatched latest audit detail", async () => {
@@ -260,6 +371,16 @@ describe("SupabasePricingClient", () => {
         ...salesItemPriceDetail(),
         recipe_revision_ref: "recipe-revision-tampered",
         state: "review",
+        calculation_evidence: {
+          calculationVersion: "pricing-v1",
+          recipeRevisionRef: "recipe-revision-tampered",
+          costSnapshotRef: "cost-snapshot-001",
+          scenario,
+          roundingPolicy,
+          roundingProposalText: "240",
+          manualOverride: null,
+          approvedPriceText: "240",
+        },
       },
     });
 

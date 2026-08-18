@@ -886,3 +886,27 @@ Next milestone: owner reconciliation plus managed Ingredient Master/Recipe Revis
   `cookbook_commercial` through production PostgREST and (3) seed the real owner and any trusted
   automation membership. Managed workflow routes remain closed until their own persistence and
   release gates pass.
+
+## Pricing M5 local migration candidate — 2026-08-18
+
+- Managed Pricing now sends versioned calculation evidence on both review and owner approval.
+  Evidence pins the current Recipe Revision, Cost Snapshot, scenario, Price Set rounding policy,
+  calculated proposal and optional owner override. It carries no client actor, authority or time.
+- The adapter recomputes `pricing-v1` locally and rejects malformed, stale or mathematically
+  inconsistent evidence on commands and audit reads. Approved/retired rows still must equal the
+  recomputed proposal or the recorded owner override.
+- Two local migration candidates were authored in the separate `nntn-cookbook` repository:
+  `20260820_01_pricing_foundation.sql` and `20260820_02_pricing_rpcs.sql`. They define Price Set,
+  Sales Item Price, append-only audits, RLS, optimistic revision, server actor/time, a non-login
+  SECURITY DEFINER owner and ten fixed RPCs matching the adapter allowlist.
+- The migration intentionally does not duplicate pricing arithmetic in PostgreSQL. RPCs validate
+  exact evidence/row coherence and owner authority; the application kernel remains the calculation
+  implementation and the read adapter independently verifies its result.
+- Independent Codex review found and closed two gaps before approval: the SQL price-text validator
+  now enforces the adapter's 64-character boundary, and the Recipe-pin immutability regression now
+  reaches the intended audit transition check with otherwise-valid calculation evidence.
+- Fresh verification passes the complete Cookbook suite (`131 files / 1,748 tests`), full ESLint,
+  TypeScript, production build and `git diff --check`. The migration contract passes `9/9` with its
+  own ESLint, TypeScript and diff checks.
+- Static migration contract checks are local-only. No Supabase branch was created, no SQL was
+  applied, PostgREST was not changed, managed routes remain closed and production main is untouched.

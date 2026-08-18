@@ -1,6 +1,6 @@
 # Price Set Managed Foundation
 
-**Status:** Local contract and managed adapter/provider implemented and independently approved, 2026-08-18
+**Status:** Local contract, managed adapter/provider and M5 migration candidate implemented; external apply pending, 2026-08-18
 **Decision owner:** TINE
 **Implementation owner:** `local:cookbook`
 **Independent reviewer:** Codex read-only review approved after the DESIGN terminology correction
@@ -305,5 +305,28 @@ deleting either browser document.
 - independent Codex review found and verified closure of two high-severity issues:
   action-specific audit immutability and refresh/execute concurrency. Final verdict:
   APPROVED, no blockers;
-- no M5 SQL, Supabase branch, PostgREST exposure, production-main mutation, route
-  cutover or deployment occurred.
+- no M5 SQL apply, Supabase branch, PostgREST exposure, production-main mutation,
+  route cutover or deployment occurred.
+
+## M5 calculation-evidence boundary
+
+The managed database does not implement a second pricing calculator. Review and
+approval commands instead carry a versioned `PricingCalculationEvidence` built by
+the pure TypeScript kernel from the exact Recipe Revision, Cost Snapshot, scenario,
+rounding policy and manual override stored on the draft.
+
+- submit and approve RPCs compare every evidence fact with the locked database row;
+- only owner approval may copy `approvedPriceText` into the current row;
+- audit stores the evidence on `submitted_for_review` and `approved` revisions;
+- the managed adapter recomputes the proposal from scenario and policy on every read
+  and rejects evidence or approved price that differs;
+- actor, authority and timestamp remain server-derived and never appear in RPC args.
+
+This is an explicit owner-attestation boundary, like M4 Recipe readiness evidence:
+PostgreSQL proves row/evidence coherence while the versioned application kernel owns
+the arithmetic. It avoids two implementations silently producing different prices.
+
+The local-only M5 candidate lives in the migration repository as
+`20260820_01_pricing_foundation.sql` and `20260820_02_pricing_rpcs.sql`, with a static
+contract test at `src/migrations/pricingMigration.test.ts`. It has not been applied
+to a disposable branch or production main. Those remain separate R1 gates.

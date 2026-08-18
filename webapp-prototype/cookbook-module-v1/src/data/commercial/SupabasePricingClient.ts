@@ -57,6 +57,17 @@ export interface ManagedPricingSnapshot {
   readonly salesItemPrices: readonly ManagedSalesItemPrice[];
 }
 
+export interface PricingCalculationEvidence {
+  readonly calculationVersion: "pricing-v1";
+  readonly recipeRevisionRef: string;
+  readonly costSnapshotRef: string;
+  readonly scenario: PricingScenarioInput;
+  readonly roundingPolicy: RoundingPolicy;
+  readonly roundingProposalText: string;
+  readonly manualOverride: ManualPriceOverride | null;
+  readonly approvedPriceText: string;
+}
+
 export type PricingCommand =
   | {
     readonly kind: "create_price_set";
@@ -103,12 +114,15 @@ export type PricingCommand =
     readonly reason: string;
   }
   | {
-    readonly kind:
-      | "submit_sales_item_price_review"
-      | "approve_sales_item_price"
-      | "retire_sales_item_price";
+    readonly kind: "retire_sales_item_price";
     readonly salesItemPriceId: string;
     readonly expectedRevision: number;
+  }
+  | {
+    readonly kind: "submit_sales_item_price_review" | "approve_sales_item_price";
+    readonly salesItemPriceId: string;
+    readonly expectedRevision: number;
+    readonly evidence: PricingCalculationEvidence;
   };
 
 export interface PricingGateway {
@@ -280,6 +294,71 @@ function manualOverride(value: unknown, code: PricingDataErrorCode): ManualPrice
   };
 }
 
+function positivePriceText(value: unknown, code: PricingDataErrorCode): string {
+  const parsed = text(value, 64, false, false, code) as string;
+  const number = Number(parsed);
+  if (!PRICE_TEXT_PATTERN.test(parsed) || !Number.isFinite(number) || number <= 0) fail(code);
+  return parsed;
+}
+
+function calculationEvidence(
+  value: unknown,
+  structuralCode: PricingDataErrorCode,
+  mismatchCode: PricingDataErrorCode,
+): PricingCalculationEvidence {
+  if (!isRecord(value)) fail(structuralCode);
+  exactKeys(value, [
+    "calculationVersion", "recipeRevisionRef", "costSnapshotRef", "scenario",
+    "roundingPolicy", "roundingProposalText", "manualOverride", "approvedPriceText",
+  ]);
+  if (value.calculationVersion !== "pricing-v1") fail(structuralCode);
+  const parsedScenario = scenario(value.scenario, structuralCode);
+  const policy = roundingPolicy(value.roundingPolicy, structuralCode);
+  const proposalText = positivePriceText(value.roundingProposalText, structuralCode);
+  const override = manualOverride(value.manualOverride, structuralCode);
+  const approvedPriceText = positivePriceText(value.approvedPriceText, structuralCode);
+  const calculation = calculatePriceProposal(parsedScenario, policy);
+  const expectedApprovedPriceText = override?.priceText ?? proposalText;
+  if (
+    calculation.state !== "ready"
+    || calculation.roundingProposalText !== proposalText
+    || approvedPriceText !== expectedApprovedPriceText
+  ) fail(mismatchCode);
+  return {
+    calculationVersion: "pricing-v1",
+    recipeRevisionRef: text(value.recipeRevisionRef, 128, false, false, structuralCode) as string,
+    costSnapshotRef: text(value.costSnapshotRef, 128, false, false, structuralCode) as string,
+    scenario: parsedScenario,
+    roundingPolicy: policy,
+    roundingProposalText: proposalText,
+    manualOverride: override,
+    approvedPriceText,
+  };
+}
+
+export function createPricingCalculationEvidence(
+  salesItemPrice: SalesItemPrice,
+): PricingCalculationEvidence {
+  if (salesItemPrice.state !== "draft" && salesItemPrice.state !== "review") {
+    fail("PRICING_STATE_REQUIRED");
+  }
+  return calculationEvidence({
+    calculationVersion: "pricing-v1",
+    recipeRevisionRef: salesItemPrice.recipeRevisionRef,
+    costSnapshotRef: salesItemPrice.costSnapshotRef,
+    scenario: salesItemPrice.scenario,
+    roundingPolicy: salesItemPrice.roundingPolicy,
+    roundingProposalText: salesItemPrice.calculation.state === "ready"
+      ? salesItemPrice.calculation.roundingProposalText
+      : "",
+    manualOverride: salesItemPrice.manualOverride,
+    approvedPriceText: salesItemPrice.manualOverride?.priceText
+      ?? (salesItemPrice.calculation.state === "ready"
+        ? salesItemPrice.calculation.roundingProposalText
+        : ""),
+  }, "PRICING_INVALID_INPUT", "PRICING_NOT_READY");
+}
+
 function stable(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(stable).join(",")}]`;
   if (isRecord(value)) return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${stable(value[key])}`).join(",")}}`;
@@ -432,11 +511,16 @@ function validateSalesItemPriceAudit(audits: readonly ParsedAudit[]): void {
   let previous: SalesItemPrice["state"] | null = null;
   let previousDetail: Record<string, unknown> | null = null;
   for (const audit of audits) {
-    exactKeys(audit.detail, [
+    const baseKeys = [
       "price_set_id", "sales_item_id", "recipe_revision_ref", "cost_snapshot_ref",
       "calculation_version", "scenario", "rounding_policy", "manual_override",
       "approved_price_text", "state",
-    ]);
+    ];
+    const carriesCalculationEvidence = audit.action === "submitted_for_review"
+      || audit.action === "approved";
+    exactKeys(audit.detail, carriesCalculationEvidence
+      ? [...baseKeys, "calculation_evidence"]
+      : baseKeys);
     uuid(audit.detail.price_set_id, "PRICING_INVALID_RESPONSE");
     uuid(audit.detail.sales_item_id, "PRICING_INVALID_RESPONSE");
     text(audit.detail.recipe_revision_ref, 128, false, false, "PRICING_INVALID_RESPONSE");
@@ -463,8 +547,25 @@ function validateSalesItemPriceAudit(audits: readonly ParsedAudit[]): void {
       || parsedOverride.actorId !== audit.actorId
       || parsedOverride.occurredAt !== audit.occurredAt
     )) fail("PRICING_INVALID_RESPONSE");
+    if (carriesCalculationEvidence) {
+      const evidence = calculationEvidence(
+        audit.detail.calculation_evidence,
+        "PRICING_INVALID_RESPONSE",
+        "PRICING_INVALID_RESPONSE",
+      );
+      if (
+        evidence.recipeRevisionRef !== audit.detail.recipe_revision_ref
+        || evidence.costSnapshotRef !== audit.detail.cost_snapshot_ref
+        || stable(evidence.scenario) !== stable(audit.detail.scenario)
+        || stable(evidence.roundingPolicy) !== stable(audit.detail.rounding_policy)
+        || stable(evidence.manualOverride) !== stable(audit.detail.manual_override)
+        || (audit.action === "approved"
+          && evidence.approvedPriceText !== audit.detail.approved_price_text)
+      ) fail("PRICING_INVALID_RESPONSE");
+    }
     previous = current;
-    previousDetail = audit.detail;
+    previousDetail = { ...audit.detail };
+    delete previousDetail.calculation_evidence;
   }
 }
 
@@ -554,7 +655,9 @@ function composeSalesItemPrices(
       approved_price_text: row.approved_price_text,
       state: row.state,
     };
-    if (stable(audits.at(-1)?.detail) !== stable(expectedDetail)) fail("PRICING_INVALID_RESPONSE");
+    const latestDetail = { ...(audits.at(-1)?.detail ?? {}) };
+    delete latestDetail.calculation_evidence;
+    if (stable(latestDetail) !== stable(expectedDetail)) fail("PRICING_INVALID_RESPONSE");
     const auditTrail: SalesItemPriceAuditEvent[] = audits.map((audit) => ({
       action: audit.action as SalesItemPriceAuditAction,
       actorId: audit.actorId,
@@ -698,21 +801,27 @@ function commandRpc(command: PricingCommand): {
       p_reason: text(command.reason, 1_000, false, false, "PRICING_INVALID_INPUT"),
     } };
   }
-  const names: Record<
-    "submit_sales_item_price_review" | "approve_sales_item_price" | "retire_sales_item_price",
-    CommercialRpc
-  > = {
-    submit_sales_item_price_review: "rpc_sales_item_price_submit_review",
-    approve_sales_item_price: "rpc_sales_item_price_approve",
-    retire_sales_item_price: "rpc_sales_item_price_retire",
-  };
   if (
     command.kind === "submit_sales_item_price_review"
     || command.kind === "approve_sales_item_price"
-    || command.kind === "retire_sales_item_price"
   ) {
     return {
-      name: names[command.kind],
+      name: command.kind === "submit_sales_item_price_review"
+        ? "rpc_sales_item_price_submit_review"
+        : "rpc_sales_item_price_approve",
+      arguments_: {
+        ...transitionIdentity(command.salesItemPriceId, command.expectedRevision),
+        p_evidence: calculationEvidence(
+          command.evidence,
+          "PRICING_INVALID_INPUT",
+          "PRICING_NOT_READY",
+        ),
+      },
+    };
+  }
+  if (command.kind === "retire_sales_item_price") {
+    return {
+      name: "rpc_sales_item_price_retire",
       arguments_: transitionIdentity(command.salesItemPriceId, command.expectedRevision),
     };
   }
