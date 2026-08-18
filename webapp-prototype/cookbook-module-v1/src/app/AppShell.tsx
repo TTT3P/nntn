@@ -160,7 +160,14 @@ export function AppShell({
         {!kitchenSurface && runtime.source !== "fixture" && <CookbookExportButton />}
       </aside>
       {menuOpen && <button type="button" className="product-sidebar-backdrop" aria-label="ปิดเมนู" onClick={closeMenu} />}
-      <main className="product-main" id="main-content">{children}</main>
+      <main className="product-main" id="main-content">
+        {runtime.mode === "fixture-demo" && (
+          <p className="product-preview-notice" role="status">
+            โหมดพรีวิวแบบอ่านอย่างเดียว — ยังแก้ไขหรือบันทึกสูตรไม่ได้
+          </p>
+        )}
+        {children}
+      </main>
     </div>
   );
 }

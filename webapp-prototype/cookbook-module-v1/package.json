@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "VITE_COOKBOOK_RUNTIME=local-filesystem vite",
     "build": "tsc -b && vite build",
-    "build:preview": "VITE_COOKBOOK_RUNTIME=fixture-demo npm run build",
+    "build:preview": "VITE_COOKBOOK_RUNTIME=fixture-demo VITE_COOKBOOK_PREVIEW_DOCUMENT_URL=/nntn-cookbook/current-v6.json tsc -b && VITE_COOKBOOK_RUNTIME=fixture-demo VITE_COOKBOOK_PREVIEW_DOCUMENT_URL=/nntn-cookbook/current-v6.json vite build && node scripts/write-preview-cookbook-document.mjs --input node_modules/.cache/phase1-evidence/cookbook-v6-candidate.owner-run9.json --output dist/current-v6.json --expected-sha256 7b0d79815ea9098bdec0adce2e5100879b0d317a94b553348551fe3eaf4c7f07",
     "build:origin-reconciliation": "node scripts/build-cookbook-reconciliation.mjs",
     "build:origin-review-pack": "node scripts/build-origin-owner-review-pack.mjs",
     "compare:origin-legacy-quantities": "node scripts/compare-origin-legacy-quantities.mjs",

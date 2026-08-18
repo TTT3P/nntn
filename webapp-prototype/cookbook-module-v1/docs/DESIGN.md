@@ -82,6 +82,7 @@ Managed document gateway — deployment phase
 - Vite
 - Production build deployable บน Vercel จาก GitHub repository แยก
 - Route และ asset path ต้องทำงานตรงกันทั้ง local preview และ hosted build
+- `fixture-demo` เป็นพรีวิวอ่านอย่างเดียว ต้องแสดงสถานะนี้บนทุกหน้าและห้ามเปิด action แก้ไขหรือบันทึกสูตร; พรีวิวอาจโหลด owner-reviewed V6 candidate ปัจจุบันเพื่อให้ข้อมูลที่สาธิตไม่ย้อนกลับไปใช้ fixture เก่า แต่การแก้ไขจริงต้องผ่าน `local-filesystem` หรือ managed owner gateway เท่านั้น
 
 ### 5.2 Repository boundary
 

@@ -15,6 +15,9 @@ import { App } from "./App";
 import type { CookbookProductIntegration } from "./router";
 import type { CommercialFoundationGateway } from "../data/commercial/SupabaseCommercialFoundationClient.ts";
 import type { SalesCatalogGateway } from "../data/commercial/SupabaseSalesCatalogClient.ts";
+import { PreviewCookbookDocumentClient } from "../data/PreviewCookbookDocumentClient.ts";
+import type { CookbookV6Document } from "../domain/cookbookV6/types.ts";
+import { encodeRecipeIdentity } from "../features/recipe/recipeRoute";
 
 declare const process: {
   getBuiltinModule(name: "node:fs"): { readFileSync(path: string, encoding: "utf8"): string };
@@ -256,6 +259,45 @@ test("renders the fixture demo without network access or write navigation", asyn
   expect(screen.queryByRole("link", { name: "จัดการสูตร" })).not.toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "เปลี่ยนวัตถุดิบในสูตร" })).not.toBeInTheDocument();
   expect(fetchSpy).not.toHaveBeenCalled();
+});
+
+test("loads an explicit current document in fixture preview while keeping recipe editing closed", async () => {
+  window.location.hash = `#/recipes/${encodeRecipeIdentity("candidate:prepared:ข้าวญี่ปุ่นหุงสุก")}`;
+  const currentDocument = JSON.parse(process.getBuiltinModule("node:fs").readFileSync(
+    "node_modules/.cache/phase1-evidence/cookbook-v6-candidate.owner-run9.json",
+    "utf8",
+  )) as CookbookV6Document;
+  const fetcher = vi.fn(async () => new Response(JSON.stringify({
+    document: currentDocument,
+    base_sha256: "7b0d79815ea9098bdec0adce2e5100879b0d317a94b553348551fe3eaf4c7f07",
+    origin: "v6-draft",
+    path: "preview/current-v6.json",
+  })));
+  const client = new PreviewCookbookDocumentClient("/nntn-cookbook/current-v6.json", fetcher);
+
+  render(
+    <App
+      repository={repository()}
+      documentClient={client}
+      runtime={resolveCookbookRuntime("fixture-demo")}
+    />,
+  );
+
+  expect(await screen.findByText("ข้าวญี่ปุ่นพันธุ์ซาซานิชิกิ")).toBeVisible();
+  expect(screen.getByText("500 กรัม")).toBeVisible();
+  expect(screen.getByText("700 กรัม")).toBeVisible();
+  expect(screen.getByText("10 กรัม")).toBeVisible();
+  expect(screen.getByText("นำข้าวมาซาวหรือล้างข้าว 6–8 รอบ")).toBeVisible();
+  expect(screen.getByText(/พักทิ้งไว้ 10 นาทีก่อนนำไปหุง/u)).toBeVisible();
+  expect(screen.getByText("เมื่อครบเวลาพัก นำข้าวไปหุง 35 นาที")).toBeVisible();
+  expect(screen.getByText(/ใช้ไม้พายซุยข้าว/u)).toBeVisible();
+  expect(screen.getByText("วิธีจัดเก็บ: เก็บในกล่องพลาสติกและแช่ตู้เย็นช่องธรรมดา")).toBeVisible();
+  expect(screen.getByText("ยังไม่มีข้อมูลผลผลิต")).toBeVisible();
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole("link", { name: "แก้ไขสูตร" })).not.toBeInTheDocument();
+  await expect(client.save(currentDocument, "7b0d79815ea9098bdec0adce2e5100879b0d317a94b553348551fe3eaf4c7f07"))
+    .rejects.toMatchObject({ code: "READ_ONLY_PREVIEW" });
+  expect(fetcher).toHaveBeenCalledTimes(1);
 });
 
 test("uses 48px controls and the approved responsive ERP layout", () => {

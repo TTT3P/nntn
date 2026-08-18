@@ -93,6 +93,9 @@ test("keeps fixture-demo owner navigation read-only and hides local or managed-d
   expect(screen.queryByRole("link", { name: "ต้นทุนสูตร" })).not.toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "พัฒนาเมนู" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "ดาวน์โหลดข้อมูล" })).not.toBeInTheDocument();
+  expect(screen.getByRole("status")).toHaveTextContent(
+    "โหมดพรีวิวแบบอ่านอย่างเดียว — ยังแก้ไขหรือบันทึกสูตรไม่ได้",
+  );
 });
 
 test("hides local Menu R&D from the managed-owner navigation", () => {

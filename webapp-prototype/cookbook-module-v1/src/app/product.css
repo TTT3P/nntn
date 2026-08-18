@@ -47,6 +47,7 @@
 .product-mobile-header { display: none; }
 .product-sidebar-backdrop { display: none; }
 .product-main { min-width: 0; width: 100%; max-width: 100rem; margin: 0 auto; padding: 2rem clamp(1.5rem, 3vw, 3rem) 4rem; }
+.product-preview-notice { margin: 0 0 1rem; padding: .75rem 1rem; border: 1px solid #d8c283; border-radius: .5rem; color: #5f4611; background: var(--cb-brass-soft); font-weight: 700; line-height: 1.5; }
 
 .page-heading, .section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
 .page-heading { margin-bottom: 1.5rem; }
