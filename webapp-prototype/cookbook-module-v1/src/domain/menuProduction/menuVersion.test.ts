@@ -87,6 +87,11 @@ describe("Menu Version", () => {
     });
   });
 
+  test("requires strictly increasing audit timestamps", () => {
+    expect(() => submitMenuVersionForReview(draft(), "owner-tine", CREATED_AT))
+      .toThrowError("INVALID_MENU_VERSION_TIMESTAMP");
+  });
+
   test("reports exact readiness issues instead of inventing missing evidence", () => {
     const item = readyItem({
       readiness: {

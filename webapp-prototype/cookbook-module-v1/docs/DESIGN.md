@@ -407,6 +407,29 @@ branch/channel metadata ถูกทำซ้ำและเพื่อให�
   capability, migration, PostgREST exposure และ production cutover ยังปิดจนกว่า SQL
   contract จะผ่าน review, disposable-branch verification และ release gate แยก.
 
+### Menu Version — managed persistence contract
+
+Menu Version เป็น publication identity แยกจาก Recipe, Sales Item, Price Set,
+Branch Assignment และ Campaign. หนึ่ง version อาจถูก rollout ให้หลายสาขาได้เมื่อ
+เนื้อหาและราคาที่ลูกค้าเห็นเหมือนกัน แต่ห้ามคำนวณราคาใหม่ระหว่าง publish.
+
+- item ทุกตัว pin `salesItemId`, `recipeRevisionId`, `priceSetId` และ
+  `salesItemPriceId` ที่อนุมัติแล้ว พร้อมคัดลอกเฉพาะชื่อ คำอธิบาย รูป หมวด ลำดับ
+  และราคาที่ลูกค้าเห็นเข้าสู่ snapshot;
+- Menu Version ใช้ lifecycle `draft → review → approved → scheduled → published → retired`;
+  draft write ทำได้โดย member แต่ approve/schedule/publish/retire เป็น owner-only;
+- browser ส่ง business input กับ expected revision เท่านั้น; actor, authority และเวลา
+  มาจาก server และทุก transition เพิ่ม revision พร้อม audit ใน transaction เดียวกัน;
+- publication สร้าง frozen snapshot แบบ append-only. การ retire ไม่แก้ snapshot เดิม
+  และ customer projection ห้ามมี Recipe Cost, Cost Snapshot, fee, overhead, margin,
+  readiness evidence หรือ manual override;
+- PostgreSQL ใช้ FK เฉพาะ identity กลางที่มีจริงใน `cookbook_commercial`; Recipe
+  Revision และ asset/category reference ที่ยังอยู่ภายนอก schema เป็น validated text;
+- managed adapter ต้อง replay lifecycle/audit, ตรวจ current-row/item/snapshot coherence
+  และ fail-closed ต่อ response ที่ไม่ canonical. การมี provider ภายในยังไม่เปิด route;
+- migration และ route cutover เป็น R1 แยก: review, disposable-branch verification,
+  PostgREST exposure และ owner authorization ก่อนแตะ production main.
+
 ### Customer Menu Layout Template — active local print tracer workflow
 
 หน้าพิมพ์เมนูลูกค้าใช้ `MenuLayoutTemplate` แยกจาก frozen Menu Version.

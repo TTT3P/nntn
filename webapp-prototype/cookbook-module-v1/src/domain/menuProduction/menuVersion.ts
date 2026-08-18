@@ -186,7 +186,7 @@ function assertTransitionMetadata(version: MenuVersion, actorId: string, occurre
   assertIdentity(actorId);
   if (!isCanonicalTimestamp(occurredAt)) invalid("INVALID_MENU_VERSION_TIMESTAMP");
   const previous = version.auditTrail.at(-1);
-  if (previous !== undefined && occurredAt < previous.occurredAt) {
+  if (previous !== undefined && occurredAt <= previous.occurredAt) {
     invalid("INVALID_MENU_VERSION_TIMESTAMP");
   }
 }

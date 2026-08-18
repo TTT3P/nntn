@@ -37,7 +37,7 @@ function publishedDocument() {
   const review = submitMenuVersionForReview(draft, "owner", "2026-08-17T02:00:00.000Z");
   const approved = approveMenuVersion(review, "owner", "2026-08-17T03:00:00.000Z");
   const scheduled = scheduleMenuVersion(approved, "owner", "2026-08-17T04:00:00.000Z", "2026-08-17T04:00:00.000Z");
-  const published = publishMenuVersion(scheduled, "owner", "2026-08-17T04:00:00.000Z");
+  const published = publishMenuVersion(scheduled, "owner", "2026-08-17T04:00:00.001Z");
   return { schemaVersion: "2.0.0" as const, menuVersion: published.menuVersion, publishedSnapshot: published.snapshot };
 }
 
