@@ -545,6 +545,12 @@ manual แยกตามคู่ `สาขา × ช่องทาง` แ�
   จริงตาม composition contract และ release gates ผ่านครบ.
 - เจ้าของระบบตรวจ foundation ที่หน้า `ตั้งค่า`; แสดงเฉพาะจำนวนสาขา จำนวนช่องทาง และ
   รายการที่ยังขาด ห้ามแสดง user ID, database schema, RPC, adapter หรือรายละเอียด error ภายใน.
+- เมื่อ production foundation ผ่าน release gate แล้ว หน้า `ตั้งค่า` เป็น addressable owner surface
+  สำหรับสร้าง Branch/Channel canonical และแก้เฉพาะชื่อแสดงผล. code เป็น business identity ที่
+  ล็อกหลังสร้าง, ทุก update ส่ง expected revision, ไม่มี delete/deactivate จนกว่า schema จะรองรับ
+  lifecycle นั้นอย่าง explicit และห้ามสมมติสถานะเพิ่มจาก row existence;
+- create/edit ต้องปิดทั้งหมดเมื่อกำลัง save หรือเมื่อหน้าแสดง last-good snapshot หลัง refresh ล้มเหลว.
+  revision conflict แสดงข้อความทั่วไปและบังคับ refresh ก่อนแก้ต่อ ห้าม retry mutation อัตโนมัติ;
 - สถานะต้องครอบคลุม loading, ready, stale-with-warning และ error พร้อมปุ่มลองใหม่ไม่น้อยกว่า
   44px; แสดงส่วนนี้เฉพาะเมื่อ composition root ผูก managed provider จริง.
 - การผูก foundation ไม่เปิด Menu R&D, Pricing, Menu Production หรือ Branch Commercial.
@@ -556,8 +562,9 @@ manual แยกตามคู่ `สาขา × ช่องทาง` แ�
 - การ bind managed gateway เพื่ออ่านสถานะใน Settings ยังไม่เปิด navigation ของ workflow;
   route เปิดเมื่อมี managed page ที่ใช้ managed context จริงเท่านั้น ห้ามนำ Local Tracer page
   ซึ่งมี fixture/actor/time จำลองมาใช้กับ production data.
-- surface นี้เป็นสถานะอ่านเพื่อตรวจความพร้อม ไม่ใช่หน้าแก้สาขา/ช่องทางหรือคำยืนยันว่า
-  production พร้อมใช้งาน; layout ต้องไม่เลื่อนแนวนอนที่ 393px, 1280px และ 1440px.
+- surface นี้เป็นทั้งสถานะความพร้อมและ owner editor ของ canonical identity เท่านั้น ไม่ใช่พื้นที่
+  ตั้งค่าราคา ค่าธรรมเนียม เมนูประจำสาขา หรือคำยืนยันว่า production พร้อมใช้งาน; layout ต้องไม่
+  เลื่อนแนวนอนที่ 393px, 1280px และ 1440px, control สูงอย่างน้อย 44px และใช้ token `--cb-*`.
 
 กติกา URL ทั้งระบบอยู่ใน [`2026-08-13-app-wide-routing-deep-link-contract.md`](./superpowers/specs/2026-08-13-app-wide-routing-deep-link-contract.md). ทุก resource หรือมุมมองที่ควรกลับมาเปิดซ้ำ ส่งต่อ คั่นหน้า รีเฟรช หรือใช้ Back/Forward ต้องเป็น Addressable UI; modal, toast, hover และ input ที่ยังไม่บันทึกไม่ต้องมี deep link.
 

@@ -994,3 +994,28 @@ Next milestone: owner reconciliation plus managed Ingredient Master/Recipe Revis
   non-blocking. M4-M7 persistence is live on COOKBOOK MASTER production and the disposable branch
   was removed; this slice changes repository web code only and does not deploy the web application
   or mutate production commercial rows.
+
+## Managed Branch/Channel foundation editor — 2026-08-19
+
+- Expanded the managed-owner Settings surface from read-only readiness into the canonical
+  Branch/Channel editor required before Pricing and Branch Commercial can be used with an empty
+  production foundation. The editor creates records through the existing fixed RPC gateway and
+  edits only display names with the current expected revision.
+- Branch/Channel codes are shown as permanent business identities after creation. The UI does not
+  invent delete, deactivate or lifecycle actions that the foundation schema does not support, and
+  it keeps branch/channel identities separate from menu assignments, prices and fees.
+- Retained last-good data is visibly marked stale and disables every create/edit command until a
+  refresh succeeds. Mutation failures keep the entered values, expose only a sanitized operator
+  message and never retry a write automatically.
+- `ManagedCommercialFoundationEditor` intentionally exceeds 20 source lines because it is the
+  composition boundary that binds one coherent snapshot to the two create forms, two revision-aware
+  collections and the shared stale/error command gate. Its forms and identity cards remain separate
+  components; splitting the composition boundary further would duplicate the authorization gate or
+  pass mutable workflow state through presentation-only wrappers. Reviewer approval is required by
+  dev-standard rule 3.2.1 before commit.
+- The layout uses only `--cb-*` tokens, 44px controls and two-column desktop / one-column mobile
+  grids. No production row was created or changed by this repository slice; live owner data entry
+  remains an explicit operator action after web deployment.
+- Fresh verification passes `140 files / 1,808 tests`, full ESLint, TypeScript, production build,
+  managed-token static scan and `git diff --check`. Existing Vite extensionless-import and
+  large-chunk warnings remain non-blocking.

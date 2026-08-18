@@ -5,7 +5,11 @@ import {
   type CookbookCapabilityStatus,
 } from "../../config/cookbookCapabilities.ts";
 import { resolveCookbookRuntime, type CookbookRuntime } from "../../config/cookbookRuntime.ts";
-import { useOptionalManagedCommercialFoundation } from "../branches/ManagedCommercialFoundationContext.ts";
+import {
+  useOptionalManagedCommercialFoundation,
+  type ManagedCommercialFoundationContextValue,
+} from "../branches/ManagedCommercialFoundationContext.ts";
+import { ManagedCommercialFoundationEditor } from "../branches/ManagedCommercialFoundationEditor.tsx";
 import { useOptionalManagedSalesCatalog } from "../salesCatalog/ManagedSalesCatalogContext.ts";
 
 type ModulePageProps = {
@@ -52,55 +56,46 @@ const FOUNDATION_ISSUE_LABELS = {
   MISSING_ACTIVE_CHANNEL: "ต้องเพิ่มช่องทาง",
 } as const;
 
-function ManagedCommercialFoundationStatus() {
-  const foundation = useOptionalManagedCommercialFoundation();
-  if (foundation === null) return null;
-
-  const retryButton = foundation.errorCode === null ? null : (
-    <button
-      className="button-link"
-      disabled={foundation.phase === "loading"}
-      onClick={() => void foundation.refresh()}
-      type="button"
-    >
-      ลองใหม่
-    </button>
-  );
-
-  if (foundation.snapshot === null) {
-    return <section className="settings-foundation" aria-labelledby="settings-foundation-title">
-      <div>
-        <h2 id="settings-foundation-title">ข้อมูลสาขาและช่องทาง</h2>
-        {foundation.phase === "loading" ? (
-          <p role="status">กำลังตรวจข้อมูลสาขาและช่องทาง…</p>
-        ) : (
-          <p role="alert">เปิดข้อมูลสาขาและช่องทางไม่ได้ ตรวจการเข้าสู่ระบบแล้วลองใหม่</p>
-        )}
-      </div>
-      {retryButton}
-    </section>;
-  }
-
-  const readinessLabel = foundation.readiness?.ready === true
+function foundationReadinessLabel(readiness: ManagedCommercialFoundationContextValue["readiness"]): string {
+  return readiness?.ready === true
     ? "ข้อมูลพื้นฐานพร้อม"
-    : foundation.readiness?.issues.map(({ code }) => FOUNDATION_ISSUE_LABELS[code]).join(" · ")
+    : readiness?.issues.map(({ code }) => FOUNDATION_ISSUE_LABELS[code]).join(" · ")
       ?? "ข้อมูลพื้นฐานยังไม่พร้อม";
+}
 
+function FoundationSummaryCard({ branchCount, channelCount, readinessLabel, stale }: { readonly branchCount: number; readonly channelCount: number; readonly readinessLabel: string; readonly stale: boolean }) {
   return <section className="settings-foundation" aria-labelledby="settings-foundation-title">
     <div>
       <h2 id="settings-foundation-title">ข้อมูลสาขาและช่องทาง</h2>
-      <p className="settings-foundation__facts">
-        {foundation.snapshot.branches.length} สาขา · {foundation.snapshot.channels.length} ช่องทาง
-      </p>
+      <p className="settings-foundation__facts">{branchCount} สาขา · {channelCount} ช่องทาง</p>
       <p className="settings-foundation__state">{readinessLabel}</p>
-      {foundation.errorCode === null ? null : (
-        <p className="settings-foundation__warning" role="alert">
-          แสดงข้อมูลล่าสุดที่เปิดได้อยู่ การตรวจข้อมูลใหม่ยังไม่สำเร็จ
-        </p>
-      )}
+      {stale ? <p className="settings-foundation__warning" role="alert">แสดงข้อมูลล่าสุดที่เปิดได้อยู่ การตรวจข้อมูลใหม่ยังไม่สำเร็จ</p> : null}
     </div>
-    {retryButton}
   </section>;
+}
+
+function LoadedCommercialFoundationStatus({ foundation }: { readonly foundation: ManagedCommercialFoundationContextValue & { readonly snapshot: NonNullable<ManagedCommercialFoundationContextValue["snapshot"]> } }) {
+  return <>
+    <FoundationSummaryCard branchCount={foundation.snapshot.branches.length} channelCount={foundation.snapshot.channels.length} readinessLabel={foundationReadinessLabel(foundation.readiness)} stale={foundation.errorCode !== null} />
+    <ManagedCommercialFoundationEditor />
+  </>;
+}
+
+function UnloadedCommercialFoundationStatus({ foundation }: { readonly foundation: ManagedCommercialFoundationContextValue }) {
+  return <section className="settings-foundation" aria-labelledby="settings-foundation-title">
+    <div>
+      <h2 id="settings-foundation-title">ข้อมูลสาขาและช่องทาง</h2>
+      {foundation.phase === "loading" ? <p role="status">กำลังตรวจข้อมูลสาขาและช่องทาง…</p> : <p role="alert">เปิดข้อมูลสาขาและช่องทางไม่ได้ ตรวจการเข้าสู่ระบบแล้วลองใหม่</p>}
+    </div>
+    {foundation.errorCode === null ? null : <button className="button-link" onClick={() => void foundation.refresh()} type="button">ลองใหม่</button>}
+  </section>;
+}
+
+function ManagedCommercialFoundationStatus() {
+  const foundation = useOptionalManagedCommercialFoundation();
+  if (foundation === null) return null;
+  if (foundation.snapshot === null) return <UnloadedCommercialFoundationStatus foundation={foundation} />;
+  return <LoadedCommercialFoundationStatus foundation={{ ...foundation, snapshot: foundation.snapshot }} />;
 }
 
 function SalesCatalogRetryButton({
