@@ -449,9 +449,14 @@ Branch Assignment และ Campaign. หนึ่ง version อาจถูก
 - PostgreSQL ใช้ FK เฉพาะ identity กลางที่มีจริงใน `cookbook_commercial`; Recipe
   Revision และ asset/category reference ที่ยังอยู่ภายนอก schema เป็น validated text;
 - managed adapter ต้อง replay lifecycle/audit, ตรวจ current-row/item/snapshot coherence
-  และ fail-closed ต่อ response ที่ไม่ canonical. การมี provider ภายในยังไม่เปิด route;
-- M7 production persistence และ PostgREST ผ่าน release gate แล้ว; route ยังปิดจนกว่า
-  managed Menu Version page จะผูก context จริงและผ่าน web release gate.
+  และ fail-closed ต่อ response ที่ไม่ canonical;
+- M7 production persistence และ PostgREST ผ่าน release gate แล้ว. managed-owner เปิด
+  `/menus/managed` เมื่อ Menu Version, Pricing, Sales Catalog, Branch Commercial และ
+  Commercial Foundation โหลดครบ โดยหน้าอนุมัติ/เผยแพร่ต้องตรวจ dependency ปัจจุบันซ้ำ
+  และห้ามเชื่อ readiness attestation เก่าหากราคา ชุดเมนู หรือคอนฟิกเปลี่ยนแล้ว;
+- สิ่งที่ระบบพิสูจน์ไม่ได้จาก relational data เช่น Recipe Revision approval, Food Cost
+  coverage, SOP และ safety reviews ต้องเริ่มเป็น `missing` และให้เจ้าของยืนยันอย่างชัดเจน
+  ใน draft. ห้ามตั้งค่าให้ผ่านอัตโนมัติเพียงเพื่อให้ workflow เดินต่อ.
 
 ### Customer Menu Layout Template — active local print tracer workflow
 
@@ -523,7 +528,7 @@ manual แยกตามคู่ `สาขา × ช่องทาง` แ�
 - `local-filesystem` เปิด workflow เหล่านี้เพื่อทดสอบ framework โดยต้องติดป้ายว่าเป็น
   Local Tracer และไม่ใช่ข้อมูลจริง;
 - `managed-owner` เปิดเฉพาะ workflow ที่มี transport และหน้าจอจริง ปัจจุบัน Sales Catalog,
-  Pricing และ Branch Commercial เปิดแล้ว ส่วน Menu R&D และ Menu Production ยังอยู่สถานะ
+  Pricing, Branch Commercial และ Menu Production เปิดแล้ว ส่วน Menu R&D ยังอยู่สถานะ
   `รอเชื่อมระบบจริง` จนมี provider กับ route ที่ผ่าน release gate;
 - การเปิด product workflow ใน `managed-owner` ต้องมาจาก integration object ที่มีทั้ง
   Provider boundary, route element จริง และ entry path ที่อยู่ใต้ namespace ของ workflow;

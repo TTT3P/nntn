@@ -1049,3 +1049,42 @@ Next milestone: owner reconciliation plus managed Ingredient Master/Recipe Revis
   TypeScript, production build, managed-token static scan and `git diff --check`. Existing Vite
   extensionless-import and large-chunk warnings remain non-blocking. This repository slice does not
   deploy the web application and does not mutate production rows.
+
+## Managed Menu Production web workflow — 2026-08-19
+
+- Added the production-data Menu Production page at `/menus/managed` and the frozen customer-print
+  route at `/menus/:menuVersionId/print`. The managed-owner composition opens both routes only when
+  Menu Version, Pricing, Sales Catalog, Branch Commercial and Commercial Foundation providers are
+  bound; local/fixture runtimes remain isolated from these managed screens.
+- A Menu Version draft can be created only from an approved branch assignment, an approved matching
+  branch/channel commercial configuration, an active Price Set, an approved matching Sales Item
+  Price and an approved central Sales Item. Identity, approved price text and rounding-policy
+  coherence are checked before the item enters the draft.
+- Relational data does not prove Recipe Revision approval, Food Cost coverage, SOP completeness,
+  allergen/storage/shelf-life review or customer copy/image readiness. Those facts therefore start
+  as `missing` and require explicit owner review in the draft; the UI does not invent green evidence.
+- Review approval and scheduled publication re-check the current Sales Item, Price Set, approved
+  item price, assignment and branch/channel configuration. Retired, missing or mismatched
+  dependencies block the transition even if a prior draft attestation was ready. Every mutation
+  sends the current expected revision and business input only; actor, authority and timestamps stay
+  server-derived.
+- Published customer output comes only from the frozen publication snapshot. The customer route
+  exposes name, description, category, order and approved price text, but not Recipe Cost, fees,
+  overhead, readiness evidence or internal revision/price identifiers.
+- Loading is fail-closed across all five providers. A retained last-good snapshot is visibly marked
+  stale and disables every mutation until all dependencies refresh. Any in-flight provider operation
+  also disables all commands, and writes are never retried automatically.
+- Three cohesive functions intentionally exceed 20 source lines: `MenuCreationSection` keeps one semantic creation
+  form beside its exact five-source eligibility projection; `DraftEditor` keeps the complete
+  revision-replacement payload with its dirty/readiness gates; `VersionActions` keeps the visible
+  lifecycle state beside the single transition it authorizes. Splitting these units further would
+  separate the fact shown to the owner from the command it permits. Independent reviewer approval
+  is required by dev-standard rule 3.2.1 before commit. The reviewer findings on dependency-helper
+  arguments, print error recovery, touch targets and mutation-disable coverage were closed; the
+  final verdict is `APPROVED`.
+- The page follows the repository design system with only `--cb-*` tokens, 44px controls, semantic
+  headings/forms/status messages, explicit loading/empty/error/stale/disabled/success states,
+  single-column behavior at 48rem or below and a dedicated print layout. Fresh verification passes
+  `142 files / 1,847 tests`, full ESLint, TypeScript, production build, managed-token static scan and
+  `git diff --check`. Existing Vite extensionless-import and large-chunk warnings remain
+  non-blocking. This slice does not deploy the web application or mutate production rows.

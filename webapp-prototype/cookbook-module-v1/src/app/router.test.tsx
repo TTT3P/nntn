@@ -320,6 +320,38 @@ describe("AppRoutes", () => {
     expect(screen.queryByText("ข้อมูลประเมิน local เท่านั้น")).not.toBeInTheDocument();
   });
 
+  test("opens managed Menu Production and its print route only from one real binding", async () => {
+    const productIntegration: CookbookProductIntegration = {
+      Provider({ children }) {
+        return <section data-testid="managed-menu-provider">{children}</section>;
+      },
+      routes: {
+        menuProduction: {
+          entryPath: "/menus/managed",
+          element: <section><h1>ผลิตเมนูจริง</h1></section>,
+          printElement: <section><h1>พิมพ์เมนูจริง</h1></section>,
+        },
+      },
+    };
+
+    const first = renderProductRoute(
+      "/menus/managed",
+      resolveCookbookRuntime("managed-owner"),
+      productIntegration,
+    );
+    expect(await screen.findByRole("heading", { name: "ผลิตเมนูจริง" })).toBeVisible();
+    expect(screen.getByTestId("managed-menu-provider")).toBeVisible();
+    expect(screen.getByRole("link", { name: "ผลิตเมนูขาย" })).toHaveAttribute("href", "/menus/managed");
+
+    first.unmount();
+    renderProductRoute(
+      "/menus/018f3f98-1111-7222-8333-123456789abc/print",
+      resolveCookbookRuntime("managed-owner"),
+      productIntegration,
+    );
+    expect(await screen.findByRole("heading", { name: "พิมพ์เมนูจริง" })).toBeVisible();
+  });
+
   test("rejects a managed route binding with an invalid entry path", async () => {
     const productIntegration: CookbookProductIntegration = {
       Provider({ children }) {
