@@ -9,6 +9,8 @@ import {
   projectBranchPricingScenario,
   replaceBranchCommercialConfigurationDraft,
   replaceBranchMenuAssignmentDraft,
+  selectEffectiveBranchCommercialConfiguration,
+  selectEffectiveBranchMenuAssignment,
   type BranchCommercialConfiguration,
   type CommercialActor,
 } from "./branchCommercialConfiguration.ts";
@@ -54,6 +56,7 @@ describe("branch menu assignment", () => {
     const glass = createBranchMenuAssignment({
       assignmentId: "assignment-glass-v1",
       branchId: "branch-glass",
+      effectiveFrom: "2026-09-01T00:00:00.000Z",
       salesItemIds: glassSalesItemIds,
       actor: AUTOMATION,
       occurredAt: "2026-08-17T01:00:00.000Z",
@@ -61,6 +64,7 @@ describe("branch menu assignment", () => {
     const central = createBranchMenuAssignment({
       assignmentId: "assignment-central-v1",
       branchId: "branch-central",
+      effectiveFrom: "2026-09-01T00:00:00.000Z",
       salesItemIds: ["sales-stew-rice", "sales-fried-wonton"],
       actor: OWNER,
       occurredAt: "2026-08-17T01:00:00.000Z",
@@ -74,11 +78,11 @@ describe("branch menu assignment", () => {
   });
 
   test.each([
-    { assignmentId: "", branchId: "branch", salesItemIds: ["sales-1"] },
-    { assignmentId: "assignment", branchId: "", salesItemIds: ["sales-1"] },
-    { assignmentId: "assignment", branchId: "branch", salesItemIds: [] },
-    { assignmentId: "assignment", branchId: "branch", salesItemIds: [""] },
-    { assignmentId: "assignment", branchId: "branch", salesItemIds: ["sales-1", "sales-1"] },
+    { assignmentId: "", branchId: "branch", effectiveFrom: "2026-09-01T00:00:00.000Z", salesItemIds: ["sales-1"] },
+    { assignmentId: "assignment", branchId: "", effectiveFrom: "2026-09-01T00:00:00.000Z", salesItemIds: ["sales-1"] },
+    { assignmentId: "assignment", branchId: "branch", effectiveFrom: "2026-09-01T00:00:00.000Z", salesItemIds: [] },
+    { assignmentId: "assignment", branchId: "branch", effectiveFrom: "2026-09-01T00:00:00.000Z", salesItemIds: [""] },
+    { assignmentId: "assignment", branchId: "branch", effectiveFrom: "2026-09-01T00:00:00.000Z", salesItemIds: ["sales-1", "sales-1"] },
   ])("fails closed for incomplete or duplicate assignment facts %#", (invalid) => {
     expect(() => createBranchMenuAssignment({
       ...invalid,
@@ -91,6 +95,7 @@ describe("branch menu assignment", () => {
     const draft = createBranchMenuAssignment({
       assignmentId: "assignment-glass-v1",
       branchId: "branch-glass",
+      effectiveFrom: "2026-09-01T00:00:00.000Z",
       salesItemIds: ["sales-1"],
       actor: AUTOMATION,
       occurredAt: "2026-08-17T01:00:00.000Z",
@@ -108,13 +113,44 @@ describe("branch menu assignment", () => {
     );
 
     expect(draft.salesItemIds).toEqual(["sales-1"]);
-    expect(approved).toMatchObject({ state: "approved", salesItemIds: ["sales-1", "sales-2"] });
+    expect(approved).toMatchObject({ state: "approved", revision: 3, salesItemIds: ["sales-1", "sales-2"] });
     expect(() => replaceBranchMenuAssignmentDraft(
       approved,
       ["sales-3"],
       OWNER,
       "2026-08-17T04:00:00.000Z",
     )).toThrowError("BRANCH_ASSIGNMENT_IMMUTABLE");
+  });
+
+  test("selects the latest approved effective assignment and fails closed on a tie", () => {
+    const first = approveBranchMenuAssignment(createBranchMenuAssignment({
+      assignmentId: "assignment-glass-v1",
+      branchId: "branch-glass",
+      effectiveFrom: "2026-09-01T00:00:00.000Z",
+      salesItemIds: ["sales-1"],
+      actor: AUTOMATION,
+      occurredAt: "2026-08-17T01:00:00.000Z",
+    }), OWNER, "2026-08-17T02:00:00.000Z");
+    const next = approveBranchMenuAssignment(createBranchMenuAssignment({
+      assignmentId: "assignment-glass-v2",
+      branchId: "branch-glass",
+      effectiveFrom: "2026-10-01T00:00:00.000Z",
+      salesItemIds: ["sales-2"],
+      actor: AUTOMATION,
+      occurredAt: "2026-08-18T01:00:00.000Z",
+    }), OWNER, "2026-08-18T02:00:00.000Z");
+
+    expect(selectEffectiveBranchMenuAssignment(
+      [next, first], "branch-glass", "2026-09-15T00:00:00.000Z",
+    )?.assignmentId).toBe("assignment-glass-v1");
+    expect(selectEffectiveBranchMenuAssignment(
+      [first, next], "branch-glass", "2026-10-15T00:00:00.000Z",
+    )?.assignmentId).toBe("assignment-glass-v2");
+    expect(() => selectEffectiveBranchMenuAssignment(
+      [{ ...first, assignmentId: "assignment-glass-tie" }, first],
+      "branch-glass",
+      "2026-09-15T00:00:00.000Z",
+    )).toThrowError("AMBIGUOUS_BRANCH_ASSIGNMENT");
   });
 });
 
@@ -245,6 +281,41 @@ describe("branch commercial configuration", () => {
     })).toThrowError("DUPLICATE_COMMERCIAL_ADJUSTMENT");
   });
 
+  test("matches the managed SQL contract for exact keys and canonical numeric text", () => {
+    expect(() => draftConfiguration({
+      channelAdjustments: [{
+        adjustmentId: "fee",
+        label: "Fee",
+        kind: "fixed_thb",
+        valueText: " 1 ",
+      }],
+    })).toThrowError("INVALID_COMMERCIAL_ADJUSTMENT");
+    expect(() => draftConfiguration({
+      channelAdjustments: [{
+        adjustmentId: "fee",
+        label: "Fee",
+        kind: "fixed_thb",
+        valueText: "1".repeat(65),
+      }],
+    })).toThrowError("INVALID_COMMERCIAL_ADJUSTMENT");
+    expect(() => draftConfiguration({
+      channelAdjustments: [{
+        adjustmentId: "fee",
+        label: "Fee",
+        kind: "fixed_thb",
+        valueText: "1",
+        unexpected: true,
+      } as unknown as Parameters<typeof createBranchCommercialConfiguration>[0]["channelAdjustments"][number]],
+    })).toThrowError("INVALID_COMMERCIAL_ADJUSTMENT");
+    expect(() => draftConfiguration({
+      overheadScenario: {
+        kind: "percent_of_sales",
+        percentText: "5",
+        unexpected: true,
+      } as unknown as Parameters<typeof createBranchCommercialConfiguration>[0]["overheadScenario"],
+    })).toThrowError("INVALID_OVERHEAD_SCENARIO");
+  });
+
   test("allows draft replacement, restricts approval to owner and freezes approved configuration", () => {
     const draft = draftConfiguration();
     expect(() => approveBranchCommercialConfiguration(
@@ -268,13 +339,32 @@ describe("branch commercial configuration", () => {
     expect(approved.auditTrail.at(-1)).toEqual({
       action: "approved",
       actorId: "owner-tine",
+      authority: "owner",
       occurredAt: "2026-08-17T03:00:00.000Z",
+      revision: 3,
     });
     expect(() => replaceBranchCommercialConfigurationDraft(approved, {
       channelAdjustments: approved.channelAdjustments,
       overheadScenario: approved.overheadScenario,
       effectiveFrom: approved.effectiveFrom,
     }, OWNER, "2026-08-17T04:00:00.000Z")).toThrowError("COMMERCIAL_CONFIGURATION_IMMUTABLE");
+  });
+
+  test("selects commercial facts by branch, channel and effective date", () => {
+    const first = approvedConfiguration({
+      configurationId: "commercial-glass-grab-v1",
+      effectiveFrom: "2026-09-01T00:00:00.000Z",
+    });
+    const next = approvedConfiguration({
+      configurationId: "commercial-glass-grab-v2",
+      effectiveFrom: "2026-10-01T00:00:00.000Z",
+    });
+    expect(selectEffectiveBranchCommercialConfiguration(
+      [next, first], "branch-glass", "grab", "2026-09-15T00:00:00.000Z",
+    )?.configurationId).toBe("commercial-glass-grab-v1");
+    expect(selectEffectiveBranchCommercialConfiguration(
+      [first, next], "branch-glass", "grab", "2026-10-15T00:00:00.000Z",
+    )?.configurationId).toBe("commercial-glass-grab-v2");
   });
 
   test("rejects projection from an unapproved configuration", () => {

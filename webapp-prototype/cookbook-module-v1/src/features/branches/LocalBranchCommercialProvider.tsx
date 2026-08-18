@@ -45,6 +45,7 @@ function createEvaluationRecords(): readonly LocalBranchCommercialEvaluation[] {
       assignment: createBranchMenuAssignment({
         assignmentId: "assignment-glass-v1",
         branchId: "branch-glass",
+        effectiveFrom: "2026-09-01T00:00:00.000Z",
         salesItemIds: ["sales-stew-rice"],
         actor: AUTOMATION,
         occurredAt: CREATED_AT,
@@ -73,6 +74,7 @@ function createEvaluationRecords(): readonly LocalBranchCommercialEvaluation[] {
       assignment: createBranchMenuAssignment({
         assignmentId: "assignment-central-v1",
         branchId: "branch-central",
+        effectiveFrom: "2026-09-01T00:00:00.000Z",
         salesItemIds: ["sales-stew-rice", "sales-basil-beef", "sales-fried-wonton"],
         actor: AUTOMATION,
         occurredAt: CREATED_AT,

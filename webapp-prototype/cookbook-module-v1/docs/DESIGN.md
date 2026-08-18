@@ -326,6 +326,12 @@ Cookbook เปิดที่ `ภาพรวม` ซึ่งเป็นศ�
 - monthly-pool projection ใช้ exact fraction เข้าสูตรราคา ไม่ปัดทิ้งเงียบ ๆ;
 - automation สร้างหรือแก้ draft ได้แต่อนุมัติไม่ได้; approved configuration
   แก้ในที่เดิมไม่ได้;
+- assignment และ configuration ทุกฉบับมี `effectiveFrom` และ revision ของตนเอง;
+  รายการที่มีผล ณ เวลาหนึ่งเลือกจากฉบับอนุมัติที่มี effective date ล่าสุดซึ่งไม่เกิน
+  เวลานั้น และ effective date ซ้ำใน scope เดียวกันต้อง fail-closed แทนการเดา;
+- managed persistence เก็บ assignment item เป็น FK ไป Sales Item กลาง และเก็บ audit
+  actor/authority/time/revision จาก server; browser ส่งเฉพาะ business input กับ expected
+  revision และยังไม่เปิด managed route จนมีหน้าจอที่ผูก managed provider จริง;
 - หน้า local แสดงข้อมูลตัวอย่างพร้อมป้ายชัด และ runtime อื่นซ่อน navigation พร้อม
   route unavailable เพื่อไม่สร้าง dead-end หรืออ้างว่าต่อข้อมูลสาขาจริงแล้ว;
 - desktop ใช้ branch cards สองคอลัมน์เมื่อพื้นที่พอ และ mobile เรียงหนึ่งคอลัมน์;

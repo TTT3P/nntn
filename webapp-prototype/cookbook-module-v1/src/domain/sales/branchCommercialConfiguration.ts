@@ -25,14 +25,18 @@ export interface CommercialActor {
 export interface CommercialAuditEvent {
   readonly action: "created" | "draft_replaced" | "approved";
   readonly actorId: string;
+  readonly authority: CommercialAuthority;
   readonly occurredAt: string;
+  readonly revision: number;
 }
 
 export interface BranchMenuAssignment {
   readonly assignmentId: string;
   readonly branchId: string;
   readonly state: CommercialRecordState;
+  readonly effectiveFrom: string;
   readonly salesItemIds: readonly string[];
+  readonly revision: number;
   readonly auditTrail: readonly CommercialAuditEvent[];
 }
 
@@ -61,6 +65,7 @@ export interface BranchCommercialConfiguration {
   readonly effectiveFrom: string;
   readonly channelAdjustments: readonly CommercialAdjustment[];
   readonly overheadScenario: OverheadScenario;
+  readonly revision: number;
   readonly auditTrail: readonly CommercialAuditEvent[];
 }
 
@@ -70,6 +75,8 @@ export type BranchCommercialErrorCode =
   | "INVALID_COMMERCIAL_TIMESTAMP"
   | "INVALID_BRANCH_ASSIGNMENT"
   | "DUPLICATE_SALES_ITEM"
+  | "AMBIGUOUS_BRANCH_ASSIGNMENT"
+  | "AMBIGUOUS_COMMERCIAL_CONFIGURATION"
   | "BRANCH_ASSIGNMENT_IMMUTABLE"
   | "COMMERCIAL_APPROVAL_FORBIDDEN"
   | "COMMERCIAL_CONFIGURATION_IMMUTABLE"
@@ -93,6 +100,27 @@ function fail(code: BranchCommercialErrorCode): never {
   throw new BranchCommercialError(code);
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function hasExactKeys(value: Record<string, unknown>, expected: readonly string[]): boolean {
+  const actual = Object.keys(value).sort();
+  const sortedExpected = [...expected].sort();
+  return actual.length === sortedExpected.length
+    && actual.every((key, index) => key === sortedExpected[index]);
+}
+
+function canonicalText(value: unknown, maximumLength: number): string | null {
+  if (typeof value !== "string" || value.length === 0 || value.length > maximumLength
+    || value.trim() !== value) return null;
+  const hasForbiddenControl = Array.from(value).some((character) => {
+    const point = character.codePointAt(0) ?? 0;
+    return point === 127 || (point < 32 && point !== 9 && point !== 10 && point !== 13);
+  });
+  return hasForbiddenControl ? null : value;
+}
+
 function assertIdentity(value: string): void {
   if (value.trim() === "") fail("INVALID_COMMERCIAL_IDENTITY");
 }
@@ -114,8 +142,9 @@ function auditEvent(
   action: CommercialAuditEvent["action"],
   actor: CommercialActor,
   occurredAt: string,
+  revision: number,
 ): CommercialAuditEvent {
-  return { action, actorId: actor.actorId, occurredAt };
+  return { action, actorId: actor.actorId, authority: actor.authority, occurredAt, revision };
 }
 
 function assertCreationMetadata(actor: CommercialActor, occurredAt: string): void {
@@ -152,6 +181,7 @@ function validatedSalesItemIds(salesItemIds: readonly string[]): readonly string
 export function createBranchMenuAssignment(input: {
   readonly assignmentId: string;
   readonly branchId: string;
+  readonly effectiveFrom: string;
   readonly salesItemIds: readonly string[];
   readonly actor: CommercialActor;
   readonly occurredAt: string;
@@ -159,12 +189,15 @@ export function createBranchMenuAssignment(input: {
   assertIdentity(input.assignmentId);
   assertIdentity(input.branchId);
   assertCreationMetadata(input.actor, input.occurredAt);
+  if (!isCanonicalTimestamp(input.effectiveFrom)) fail("INVALID_COMMERCIAL_TIMESTAMP");
   return {
     assignmentId: input.assignmentId.trim(),
     branchId: input.branchId.trim(),
     state: "draft",
+    effectiveFrom: input.effectiveFrom,
     salesItemIds: validatedSalesItemIds(input.salesItemIds),
-    auditTrail: [auditEvent("created", input.actor, input.occurredAt)],
+    revision: 1,
+    auditTrail: [auditEvent("created", input.actor, input.occurredAt, 1)],
   };
 }
 
@@ -179,9 +212,10 @@ export function replaceBranchMenuAssignmentDraft(
   return {
     ...structuredClone(assignment),
     salesItemIds: validatedSalesItemIds(salesItemIds),
+    revision: assignment.revision + 1,
     auditTrail: [
       ...structuredClone(assignment.auditTrail),
-      auditEvent("draft_replaced", actor, occurredAt),
+      auditEvent("draft_replaced", actor, occurredAt, assignment.revision + 1),
     ],
   };
 }
@@ -197,19 +231,22 @@ export function approveBranchMenuAssignment(
   return {
     ...structuredClone(assignment),
     state: "approved",
+    revision: assignment.revision + 1,
     auditTrail: [
       ...structuredClone(assignment.auditTrail),
-      auditEvent("approved", actor, occurredAt),
+      auditEvent("approved", actor, occurredAt, assignment.revision + 1),
     ],
   };
 }
 
 function parseNonNegative(text: string): ExactNumber | null {
+  if (canonicalText(text, 64) === null) return null;
   const value = parseExactNumber(text);
   return value !== null && compareExact(value, ZERO) >= 0 ? value : null;
 }
 
 function parsePositive(text: string): ExactNumber | null {
+  if (canonicalText(text, 64) === null) return null;
   const value = parseExactNumber(text);
   return value !== null && compareExact(value, ZERO) === 1 ? value : null;
 }
@@ -225,34 +262,59 @@ function validatedAdjustments(
   if (adjustments.length === 0) fail("MISSING_CHANNEL_ADJUSTMENT");
   const result: CommercialAdjustment[] = [];
   const seen = new Set<string>();
-  for (const adjustment of adjustments) {
-    const adjustmentId = adjustment.adjustmentId.trim();
-    if (adjustmentId === "" || adjustment.label.trim() === "") {
+  for (const value of adjustments as readonly unknown[]) {
+    if (!isRecord(value)
+      || !hasExactKeys(value, ["adjustmentId", "label", "kind", "valueText"])) {
+      fail("INVALID_COMMERCIAL_ADJUSTMENT");
+    }
+    const adjustmentId = canonicalText(value.adjustmentId, 128);
+    const label = canonicalText(value.label, 200);
+    const valueText = canonicalText(value.valueText, 64);
+    if (adjustmentId === null || label === null || valueText === null
+      || (value.kind !== "fixed_thb" && value.kind !== "percent_of_sales")) {
       fail("INVALID_COMMERCIAL_ADJUSTMENT");
     }
     if (seen.has(adjustmentId)) fail("DUPLICATE_COMMERCIAL_ADJUSTMENT");
-    const validValue = adjustment.kind === "fixed_thb"
-      ? parseNonNegative(adjustment.valueText) !== null
-      : validPercent(adjustment.valueText);
+    const validValue = value.kind === "fixed_thb"
+      ? parseNonNegative(valueText) !== null
+      : validPercent(valueText);
     if (!validValue) fail("INVALID_COMMERCIAL_ADJUSTMENT");
     seen.add(adjustmentId);
-    result.push({ ...adjustment, adjustmentId, label: adjustment.label.trim() });
+    result.push({ adjustmentId, label, kind: value.kind, valueText });
   }
   return result;
 }
 
 function validatedOverheadScenario(scenario: OverheadScenario): OverheadScenario {
-  if (scenario.kind === "fixed_per_item") {
-    if (parseNonNegative(scenario.amountThbText) === null) fail("INVALID_OVERHEAD_SCENARIO");
-  } else if (scenario.kind === "percent_of_sales") {
-    if (!validPercent(scenario.percentText)) fail("INVALID_OVERHEAD_SCENARIO");
-  } else if (
-    parsePositive(scenario.poolThbText) === null
-    || parsePositive(scenario.forecastUnitCountText) === null
-  ) {
-    fail("INVALID_OVERHEAD_SCENARIO");
+  const value: unknown = scenario;
+  if (!isRecord(value)) fail("INVALID_OVERHEAD_SCENARIO");
+  if (value.kind === "fixed_per_item") {
+    if (!hasExactKeys(value, ["kind", "amountThbText"])
+      || typeof value.amountThbText !== "string"
+      || parseNonNegative(value.amountThbText) === null) fail("INVALID_OVERHEAD_SCENARIO");
+    return { kind: value.kind, amountThbText: value.amountThbText };
   }
-  return structuredClone(scenario);
+  if (value.kind === "percent_of_sales") {
+    if (!hasExactKeys(value, ["kind", "percentText"])
+      || typeof value.percentText !== "string"
+      || !validPercent(value.percentText)) fail("INVALID_OVERHEAD_SCENARIO");
+    return { kind: value.kind, percentText: value.percentText };
+  }
+  if (value.kind === "monthly_pool") {
+    if (!hasExactKeys(value, ["kind", "poolThbText", "forecastUnitCountText"])
+      || typeof value.poolThbText !== "string"
+      || typeof value.forecastUnitCountText !== "string"
+      || parsePositive(value.poolThbText) === null
+      || parsePositive(value.forecastUnitCountText) === null) {
+      fail("INVALID_OVERHEAD_SCENARIO");
+    }
+    return {
+      kind: value.kind,
+      poolThbText: value.poolThbText,
+      forecastUnitCountText: value.forecastUnitCountText,
+    };
+  }
+  return fail("INVALID_OVERHEAD_SCENARIO");
 }
 
 export function createBranchCommercialConfiguration(input: {
@@ -281,7 +343,8 @@ export function createBranchCommercialConfiguration(input: {
     effectiveFrom: input.effectiveFrom,
     channelAdjustments: validatedAdjustments(input.channelAdjustments),
     overheadScenario: validatedOverheadScenario(input.overheadScenario),
-    auditTrail: [auditEvent("created", input.actor, input.occurredAt)],
+    revision: 1,
+    auditTrail: [auditEvent("created", input.actor, input.occurredAt, 1)],
   };
 }
 
@@ -303,9 +366,10 @@ export function replaceBranchCommercialConfigurationDraft(
     effectiveFrom: replacement.effectiveFrom,
     channelAdjustments: validatedAdjustments(replacement.channelAdjustments),
     overheadScenario: validatedOverheadScenario(replacement.overheadScenario),
+    revision: configuration.revision + 1,
     auditTrail: [
       ...structuredClone(configuration.auditTrail),
-      auditEvent("draft_replaced", actor, occurredAt),
+      auditEvent("draft_replaced", actor, occurredAt, configuration.revision + 1),
     ],
   };
 }
@@ -321,11 +385,61 @@ export function approveBranchCommercialConfiguration(
   return {
     ...structuredClone(configuration),
     state: "approved",
+    revision: configuration.revision + 1,
     auditTrail: [
       ...structuredClone(configuration.auditTrail),
-      auditEvent("approved", actor, occurredAt),
+      auditEvent("approved", actor, occurredAt, configuration.revision + 1),
     ],
   };
+}
+
+function effectiveRecord<T extends { readonly effectiveFrom: string }>(
+  records: readonly T[],
+  effectiveAt: string,
+  ambiguityCode: "AMBIGUOUS_BRANCH_ASSIGNMENT" | "AMBIGUOUS_COMMERCIAL_CONFIGURATION",
+): T | null {
+  if (!isCanonicalTimestamp(effectiveAt)) fail("INVALID_COMMERCIAL_TIMESTAMP");
+  const eligible = records
+    .filter((record) => record.effectiveFrom <= effectiveAt)
+    .sort((left, right) => right.effectiveFrom.localeCompare(left.effectiveFrom));
+  if (eligible.length > 1 && eligible[0]!.effectiveFrom === eligible[1]!.effectiveFrom) {
+    fail(ambiguityCode);
+  }
+  return eligible[0] ?? null;
+}
+
+export function selectEffectiveBranchMenuAssignment(
+  assignments: readonly BranchMenuAssignment[],
+  branchId: string,
+  effectiveAt: string,
+): BranchMenuAssignment | null {
+  assertIdentity(branchId);
+  return effectiveRecord(
+    assignments.filter((assignment) => (
+      assignment.state === "approved" && assignment.branchId === branchId.trim()
+    )),
+    effectiveAt,
+    "AMBIGUOUS_BRANCH_ASSIGNMENT",
+  );
+}
+
+export function selectEffectiveBranchCommercialConfiguration(
+  configurations: readonly BranchCommercialConfiguration[],
+  branchId: string,
+  channelId: string,
+  effectiveAt: string,
+): BranchCommercialConfiguration | null {
+  assertIdentity(branchId);
+  assertIdentity(channelId);
+  return effectiveRecord(
+    configurations.filter((configuration) => (
+      configuration.state === "approved"
+      && configuration.branchId === branchId.trim()
+      && configuration.channelId === channelId.trim()
+    )),
+    effectiveAt,
+    "AMBIGUOUS_COMMERCIAL_CONFIGURATION",
+  );
 }
 
 type VariableAdjustment = Extract<PricingAdjustment, { readonly layer: "variable" }>;

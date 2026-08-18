@@ -65,7 +65,7 @@ function salesItemPriceDetail() {
   };
 }
 
-function responseRows(): Record<CommercialTable, unknown> {
+function responseRows(): Partial<Record<CommercialTable, unknown>> {
   return {
     membership: [], branch: [], channel: [], sales_item: [], sales_item_audit: [],
     price_set: [{
