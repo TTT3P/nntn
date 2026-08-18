@@ -19,6 +19,8 @@ import type { CommercialFoundationGateway } from "../data/commercial/SupabaseCom
 import { ManagedCommercialFoundationProvider } from "../features/branches/ManagedCommercialFoundationProvider.tsx";
 import type { SalesCatalogGateway } from "../data/commercial/SupabaseSalesCatalogClient.ts";
 import { ManagedSalesCatalogProvider } from "../features/salesCatalog/ManagedSalesCatalogProvider.tsx";
+import type { PricingGateway } from "../data/commercial/SupabasePricingClient.ts";
+import { ManagedPricingProvider } from "../features/pricing/ManagedPricingProvider.tsx";
 import "./styles.css";
 
 const fixtureRepository = new FixtureCookbookRepository();
@@ -67,6 +69,7 @@ export function App({
   productIntegration,
   commercialFoundationGateway,
   salesCatalogGateway,
+  pricingGateway,
   runtime = resolveCookbookRuntime("local-filesystem"),
 }: {
   repository?: CookbookRepository;
@@ -76,6 +79,7 @@ export function App({
   productIntegration?: CookbookProductIntegration;
   commercialFoundationGateway?: CommercialFoundationGateway;
   salesCatalogGateway?: SalesCatalogGateway;
+  pricingGateway?: PricingGateway;
   runtime?: CookbookRuntime;
 }) {
   const activeDocumentClient = documentClient === undefined
@@ -88,9 +92,14 @@ export function App({
     runtime.source === "fixture" ? fixtureRecipeRevisionStore : defaultRecipeRevisionStore
   );
   const routes = <AppRouter runtime={runtime} productIntegration={productIntegration} />;
-  const routesWithSalesCatalog = runtime.mode === "managed-owner" && salesCatalogGateway !== undefined
-    ? <ManagedSalesCatalogProvider gateway={salesCatalogGateway}>{routes}</ManagedSalesCatalogProvider>
+  const routesWithPricing = runtime.mode === "managed-owner" && pricingGateway !== undefined
+    ? <ManagedPricingProvider gateway={pricingGateway}>{routes}</ManagedPricingProvider>
     : routes;
+  const routesWithSalesCatalog = runtime.mode === "managed-owner" && salesCatalogGateway !== undefined
+    ? <ManagedSalesCatalogProvider gateway={salesCatalogGateway}>
+      {routesWithPricing}
+    </ManagedSalesCatalogProvider>
+    : routesWithPricing;
   const routesWithManagedCommercialData = runtime.mode === "managed-owner"
     && commercialFoundationGateway !== undefined
     ? <ManagedCommercialFoundationProvider gateway={commercialFoundationGateway}>

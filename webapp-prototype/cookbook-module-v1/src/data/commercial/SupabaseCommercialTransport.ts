@@ -12,6 +12,10 @@ import {
   SupabaseSalesCatalogClient,
   type SalesCatalogGateway,
 } from "./SupabaseSalesCatalogClient.ts";
+import {
+  SupabasePricingClient,
+  type PricingGateway,
+} from "./SupabasePricingClient.ts";
 
 interface SupabaseSchemaResult {
   readonly data: unknown;
@@ -24,7 +28,16 @@ interface SupabaseSelectBuilder {
 
 export interface SupabaseCommercialSchemaApi {
   from(
-    table: "membership" | "branch" | "channel" | "sales_item" | "sales_item_audit",
+    table:
+      | "membership"
+      | "branch"
+      | "channel"
+      | "sales_item"
+      | "sales_item_audit"
+      | "price_set"
+      | "price_set_audit"
+      | "sales_item_price"
+      | "sales_item_price_audit",
   ): SupabaseSelectBuilder;
   rpc(
     functionName:
@@ -34,7 +47,17 @@ export interface SupabaseCommercialSchemaApi {
       | "rpc_sales_item_replace_draft"
       | "rpc_sales_item_approve"
       | "rpc_sales_item_reopen"
-      | "rpc_sales_item_retire",
+      | "rpc_sales_item_retire"
+      | "rpc_price_set_create"
+      | "rpc_price_set_replace_draft"
+      | "rpc_price_set_activate"
+      | "rpc_price_set_retire"
+      | "rpc_sales_item_price_create"
+      | "rpc_sales_item_price_replace_draft"
+      | "rpc_sales_item_price_set_override"
+      | "rpc_sales_item_price_submit_review"
+      | "rpc_sales_item_price_approve"
+      | "rpc_sales_item_price_retire",
     arguments_: Readonly<Record<string, unknown>>,
   ): PromiseLike<SupabaseSchemaResult>;
 }
@@ -61,6 +84,7 @@ export function createSupabaseCommercialFoundationGateway(
 export interface SupabaseCommercialGateways {
   readonly foundation: CommercialFoundationGateway;
   readonly salesCatalog: SalesCatalogGateway;
+  readonly pricing: PricingGateway;
 }
 
 export function createSupabaseCommercialGateways(
@@ -79,5 +103,6 @@ export function createSupabaseCommercialGateways(
   return {
     foundation: new SupabaseCommercialFoundationClient(transport),
     salesCatalog: new SupabaseSalesCatalogClient(transport),
+    pricing: new SupabasePricingClient(transport),
   };
 }

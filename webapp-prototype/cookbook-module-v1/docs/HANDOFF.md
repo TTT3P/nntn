@@ -653,6 +653,28 @@ Next milestone: owner reconciliation plus managed Ingredient Master/Recipe Revis
   has been performed. Managed table/RPC design, provider binding and disposable-
   branch verification remain separate follow-up boundaries.
 
+## Managed Pricing persistence seam checkpoint — 2026-08-18
+
+- Added `SupabasePricingClient` behind a deep `PricingGateway` with only `load()`
+  and `execute(command)`. The adapter owns a fixed four-table read allowlist and ten
+  RPC command mappings; actor, authority and timestamp never come from the browser.
+- Every response is parsed fail-closed for exact keys, canonical text, UUIDs,
+  millisecond timestamps, sequential audit, lifecycle/authority, current-row/latest-
+  audit agreement and duplicate live Price Set/Sales Item pairs.
+- Independent Codex review found two high-severity gaps before commit. The final
+  implementation now checks action-specific mutable fields between every audit
+  revision and uses one in-flight guard across refresh and mutation, with regressions
+  for hidden branch/Recipe-pin drift and refresh resetting a pending command.
+- Added `ManagedPricingProvider` with last-good retention, sanitized errors,
+  overlap protection and post-mutation reload. `App` mounts it only in
+  `managed-owner` when a concrete gateway is injected. This internal dependency does
+  not open the Pricing link or route without a product integration binding.
+- Final fresh evidence: targeted provider/adapter/App `3 files / 28 tests`; full
+  Vitest `131 files / 1,746 tests`; ESLint, TypeScript, Vite build and
+  `git diff --check` passed. Independent final verdict: APPROVED, no blockers.
+- This is an R0 code seam only. No M5 SQL/schema, disposable Supabase branch,
+  PostgREST exposure, production-main write, managed route cutover or deploy occurred.
+
 ## Menu R&D and Pilot tracer checkpoint — 2026-08-17
 
 - The active product/UI contract is now fixed in `docs/DESIGN.md` before UI code.

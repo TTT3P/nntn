@@ -27,7 +27,11 @@ export type CommercialTable =
   | "branch"
   | "channel"
   | "sales_item"
-  | "sales_item_audit";
+  | "sales_item_audit"
+  | "price_set"
+  | "price_set_audit"
+  | "sales_item_price"
+  | "sales_item_price_audit";
 
 export type CommercialRpc =
   | "rpc_branch_upsert"
@@ -36,7 +40,17 @@ export type CommercialRpc =
   | "rpc_sales_item_replace_draft"
   | "rpc_sales_item_approve"
   | "rpc_sales_item_reopen"
-  | "rpc_sales_item_retire";
+  | "rpc_sales_item_retire"
+  | "rpc_price_set_create"
+  | "rpc_price_set_replace_draft"
+  | "rpc_price_set_activate"
+  | "rpc_price_set_retire"
+  | "rpc_sales_item_price_create"
+  | "rpc_sales_item_price_replace_draft"
+  | "rpc_sales_item_price_set_override"
+  | "rpc_sales_item_price_submit_review"
+  | "rpc_sales_item_price_approve"
+  | "rpc_sales_item_price_retire";
 
 export interface SupabaseCommercialResult {
   readonly data: unknown;

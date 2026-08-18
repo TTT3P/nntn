@@ -382,9 +382,19 @@ branch/channel metadata ถูกทำซ้ำและเพื่อให�
 - Menu Version รับเฉพาะ approved-price projection ที่มี `priceSetId`,
   `salesItemPriceId`, `salesItemId`, Recipe Revision reference และราคาลูกค้าที่เก็บไว้;
   ห้าม live-recalculate หรือรับ Cost Snapshot, fee, overhead, margin และ override evidence;
-- contract นี้ยังเป็น local tracer; managed Pricing capability, migration, PostgREST
-  exposure และ production cutover ยังปิดจนกว่า persistence contract จะผ่าน review และ
-  release gate แยก.
+- managed persistence ใช้ deep gateway เพียง `load()` และ `execute(command)`;
+  command เป็น discriminated union ที่ map ไป fixed RPC allowlist และห้ามรับ actor,
+  authority หรือ timestamp จาก client;
+- adapter อ่าน `price_set`, `price_set_audit`, `sales_item_price` และ
+  `sales_item_price_audit` แบบ exact/fail-closed, ตรวจ canonical text, millisecond
+  timestamp, revision, lifecycle, latest-audit/current-row coherence และคู่
+  `(priceSet, Sales Item)` ที่ยังใช้งานไม่ให้ซ้ำ;
+- managed provider เก็บ last-good snapshot เมื่อโหลดหรือ mutation ล้มเหลว, กัน command
+  ซ้อน และ reload จาก server หลัง mutation; provider ถูก mount ได้เฉพาะ
+  `managed-owner` ที่ composition root ส่ง gateway จริงเข้ามา;
+- การมี adapter/provider ภายในยังไม่เปิด Pricing navigation หรือ route. Managed Pricing
+  capability, migration, PostgREST exposure และ production cutover ยังปิดจนกว่า SQL
+  contract จะผ่าน review, disposable-branch verification และ release gate แยก.
 
 ### Customer Menu Layout Template — active local print tracer workflow
 

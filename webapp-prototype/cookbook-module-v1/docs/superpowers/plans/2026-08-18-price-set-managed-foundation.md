@@ -1,6 +1,6 @@
 # Price Set Managed Foundation
 
-**Status:** Local contract implemented and independently approved; managed schema/RPC design is next, 2026-08-18
+**Status:** Local contract and managed adapter/provider implemented and independently approved, 2026-08-18
 **Decision owner:** TINE
 **Implementation owner:** `local:cookbook`
 **Independent reviewer:** Codex read-only review approved after the DESIGN terminology correction
@@ -189,6 +189,49 @@ review and is queued with the schema owner while a higher-priority Stock task is
 active. The implementation must not invent a foreign key to a table that does
 not exist or duplicate an approved configuration silently.
 
+## Managed adapter design — design it twice
+
+### Option A — expose one gateway method per RPC
+
+This would mirror every future database function as a React-facing method such as
+`createPriceSet`, `activatePriceSet`, `approveSalesItemPrice` and `retirePriceSet`.
+It looks convenient initially but makes the interface shallow: every schema change
+expands the context and provider with another pass-through method, while callers can
+no longer inspect one exhaustive command vocabulary.
+
+Rejected because it leaks persistence shape across the application and repeats the
+same operation guard, refresh and error policy around many nearly identical methods.
+
+### Option B — one snapshot read plus one typed command seam
+
+```ts
+interface PricingGateway {
+  load(): Promise<ManagedPricingSnapshot>;
+  execute(command: PricingCommand): Promise<string>;
+}
+```
+
+Chosen. `PricingCommand` is a closed discriminated union. The Supabase adapter owns
+the exact table/RPC allowlists, validation and wire mapping; the provider owns
+loading, last-good retention, overlap protection and server refresh. Domain and UI
+remain independent of Supabase, SQL and PostgREST.
+
+The local seam currently permits only these reads:
+
+- `price_set` and `price_set_audit`;
+- `sales_item_price` and `sales_item_price_audit`.
+
+Mutations map to ten fixed RPC names covering create/replace/activate/retire for
+Price Set and create/reprice/override/review/approve/retire for Sales Item Price.
+No command accepts client actor, authority or timestamp. Responses are accepted only
+when exact keys, canonical text, UUIDs, millisecond timestamps, sequential audit,
+lifecycle, current-row/latest-audit agreement and live-pair uniqueness all hold.
+
+The App may mount this provider only in `managed-owner` when a concrete gateway is
+injected. This dependency binding deliberately does **not** supply a Pricing product
+route, so navigation remains closed until schema/RPC implementation and external
+verification have passed their own gate.
+
 ## Knowledge-base cross-check
 
 - Shopify models a `PriceList` as contextual pricing attached to a catalog and
@@ -212,6 +255,11 @@ not exist or duplicate an approved configuration silently.
 
 These products are architectural references, not imported business rules. NNTN
 still owns approval policy, branch/channel fees, overhead and real prices.
+
+The cross-check supports all four boundaries in this slice: a contextual set plus
+per-item price, branch/location separation, immutable approved price history and a
+least-privilege RPC/RLS boundary. It does not prove that NNTN's future table/RPC
+contract exists; that remains a separate schema-owner design and branch rehearsal.
 
 ## Not in this slice
 
@@ -240,3 +288,22 @@ deleting either browser document.
   cost, fee, margin, overhead or approval evidence;
 - Menu Version freezes the approved entry identity and never live-recalculates;
 - no managed capability or production database is opened by the local contract.
+
+## Managed adapter verification checkpoint
+
+- exact four-table SELECT allowlist and ten-command RPC allowlist implemented;
+- audit parsing rejects immutable or action-incompatible changes between revisions,
+  including branch identity or Recipe pin drift hidden inside a valid lifecycle;
+- manual-override evidence must match the server audit actor and timestamp;
+- one in-flight guard covers load and mutation, so refresh cannot reset a pending
+  command's overlap protection;
+- App mounts the provider only for `managed-owner` with an injected gateway and
+  still keeps Pricing navigation/routes closed without product integration;
+- focused final delta: 3 files / 28 tests passed;
+- full regression: 131 files / 1,746 tests passed;
+- ESLint, TypeScript, Vite build and `git diff --check` passed;
+- independent Codex review found and verified closure of two high-severity issues:
+  action-specific audit immutability and refresh/execute concurrency. Final verdict:
+  APPROVED, no blockers;
+- no M5 SQL, Supabase branch, PostgREST exposure, production-main mutation, route
+  cutover or deployment occurred.

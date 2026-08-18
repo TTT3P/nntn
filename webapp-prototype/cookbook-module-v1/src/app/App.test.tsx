@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import catalogJson from "../data/catalog/recipe-catalog-85.json";
 import crosswalkJson from "../data/catalog/v5-recipe-crosswalk.json";
@@ -15,6 +15,7 @@ import { App } from "./App";
 import type { CookbookProductIntegration } from "./router";
 import type { CommercialFoundationGateway } from "../data/commercial/SupabaseCommercialFoundationClient.ts";
 import type { SalesCatalogGateway } from "../data/commercial/SupabaseSalesCatalogClient.ts";
+import type { PricingGateway } from "../data/commercial/SupabasePricingClient.ts";
 import { PreviewCookbookDocumentClient } from "../data/PreviewCookbookDocumentClient.ts";
 import type { CookbookV6Document } from "../domain/cookbookV6/types.ts";
 import { encodeRecipeIdentity } from "../features/recipe/recipeRoute";
@@ -246,6 +247,47 @@ test("does not mount the managed Sales Catalog gateway in local runtime", async 
   expect(await screen.findByRole("heading", { name: "ตั้งค่า Cookbook" })).toBeVisible();
   expect(salesCatalogGateway.load).not.toHaveBeenCalled();
   expect(screen.queryByRole("heading", { name: "รายการขายกลาง" })).not.toBeInTheDocument();
+});
+
+test("binds managed Pricing as an internal dependency without opening its product route", async () => {
+  window.location.hash = "#/settings";
+  const pricingGateway: PricingGateway = {
+    load: vi.fn(async () => ({ priceSets: [], salesItemPrices: [] })),
+    execute: vi.fn(),
+  };
+
+  render(
+    <App
+      repository={repository()}
+      documentClient={productClient()}
+      runtime={resolveCookbookRuntime("managed-owner")}
+      pricingGateway={pricingGateway}
+    />,
+  );
+
+  expect(await screen.findByRole("heading", { name: "ตั้งค่า Cookbook" })).toBeVisible();
+  await waitFor(() => expect(pricingGateway.load).toHaveBeenCalledOnce());
+  expect(screen.queryByRole("link", { name: "ตั้งราคาขาย" })).not.toBeInTheDocument();
+});
+
+test("does not mount the managed Pricing gateway in local runtime", async () => {
+  window.location.hash = "#/settings";
+  const pricingGateway: PricingGateway = {
+    load: vi.fn(async () => ({ priceSets: [], salesItemPrices: [] })),
+    execute: vi.fn(),
+  };
+
+  render(
+    <App
+      repository={repository()}
+      documentClient={productClient()}
+      runtime={resolveCookbookRuntime("local-filesystem")}
+      pricingGateway={pricingGateway}
+    />,
+  );
+
+  expect(await screen.findByRole("heading", { name: "ตั้งค่า Cookbook" })).toBeVisible();
+  expect(pricingGateway.load).not.toHaveBeenCalled();
 });
 
 test("renders the fixture demo without network access or write navigation", async () => {
