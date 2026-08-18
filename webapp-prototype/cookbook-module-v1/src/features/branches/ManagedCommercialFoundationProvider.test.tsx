@@ -5,9 +5,9 @@ import type { CommercialFoundationSnapshot } from "../../domain/sales/commercial
 import type { CommercialFoundationGateway } from "../../data/commercial/SupabaseCommercialFoundationClient.ts";
 import { SupabaseCommercialFoundationError } from "../../data/commercial/SupabaseCommercialFoundationClient.ts";
 import {
-  ManagedCommercialFoundationProvider,
   useManagedCommercialFoundation,
-} from "./ManagedCommercialFoundationProvider.tsx";
+} from "./ManagedCommercialFoundationContext.ts";
+import { ManagedCommercialFoundationProvider } from "./ManagedCommercialFoundationProvider.tsx";
 
 const firstSnapshot: CommercialFoundationSnapshot = {
   schemaVersion: "1.0.0",

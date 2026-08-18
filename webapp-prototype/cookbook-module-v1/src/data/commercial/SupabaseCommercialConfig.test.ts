@@ -8,7 +8,10 @@ const projectUrl = "https://example-project.supabase.co";
 const publishableKey = "sb_publishable_12345678901234567890";
 
 function legacyJwt(role: string): string {
-  const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  const encode = (value: unknown) => btoa(JSON.stringify(value))
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
+    .replace(/=+$/u, "");
   return `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ role })}.signature`;
 }
 

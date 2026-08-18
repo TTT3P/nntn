@@ -5,7 +5,7 @@ import {
   type CookbookCapabilityStatus,
 } from "../../config/cookbookCapabilities.ts";
 import { resolveCookbookRuntime, type CookbookRuntime } from "../../config/cookbookRuntime.ts";
-import { useOptionalManagedCommercialFoundation } from "../branches/ManagedCommercialFoundationProvider.tsx";
+import { useOptionalManagedCommercialFoundation } from "../branches/ManagedCommercialFoundationContext.ts";
 
 type ModulePageProps = {
   id: string;
