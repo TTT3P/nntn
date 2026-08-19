@@ -12,6 +12,7 @@ import {
   retireSalesItemPrice,
   setManualPriceOverride,
   submitSalesItemPriceForReview,
+  withdrawSalesItemPriceReview,
   type PricingScenarioInput,
   type RoundingPolicy,
 } from "./priceSet.ts";
@@ -182,6 +183,34 @@ describe("Sales Item Price lifecycle", () => {
     const approved = approveSalesItemPrice(review, OWNER, "2026-08-17T03:00:00.000Z");
     expect(() => retireSalesItemPrice(approved, AUTOMATION, "2026-08-17T04:00:00.000Z"))
       .toThrowError(new PricingError("OWNER_AUTHORITY_REQUIRED"));
+  });
+
+  test("lets a member withdraw a review back to an editable draft without mutating the review", () => {
+    const review = submitSalesItemPriceForReview(draft(), AUTOMATION, "2026-08-17T02:00:00.000Z");
+    const withdrawn = withdrawSalesItemPriceReview(
+      review,
+      AUTOMATION,
+      "2026-08-17T03:00:00.000Z",
+    );
+
+    expect(review.state).toBe("review");
+    expect(withdrawn).toMatchObject({
+      state: "draft",
+      approvedPriceText: null,
+      auditTrail: [
+        { action: "created" },
+        { action: "submitted_for_review" },
+        { action: "review_withdrawn", authority: "automation" },
+      ],
+    });
+  });
+
+  test("rejects review withdrawal outside the review state", () => {
+    expect(() => withdrawSalesItemPriceReview(
+      draft(),
+      AUTOMATION,
+      "2026-08-17T02:00:00.000Z",
+    )).toThrowError(new PricingError("INVALID_SALES_ITEM_PRICE_TRANSITION"));
   });
 
   test("requires every audit transition timestamp to increase strictly", () => {

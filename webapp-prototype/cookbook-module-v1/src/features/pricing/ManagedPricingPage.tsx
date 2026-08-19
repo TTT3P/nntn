@@ -78,9 +78,10 @@ function roundingLabel(policy: RoundingPolicy): string {
     ?? "ไม่ทราบวิธีปัด";
 }
 
-function ItemPriceCard({ item, actionsDisabled }: {
+function ItemPriceCard({ item, actionsDisabled, reviewActions = false }: {
   readonly item: ManagedSalesItemPrice;
   readonly actionsDisabled: boolean;
+  readonly reviewActions?: boolean;
 }) {
   const pricing = useManagedPricing();
   const catalog = useManagedSalesCatalog();
@@ -109,10 +110,23 @@ function ItemPriceCard({ item, actionsDisabled }: {
     {message !== null && <p role="alert">{message}</p>}
     <footer>
       {item.state === "draft" && <button disabled={!ready || actionsDisabled || pricing.operation !== "idle"} type="button" onClick={() => void execute({ kind: "submit_sales_item_price_review", salesItemPriceId: item.salesItemPriceId, expectedRevision: item.revision, evidence: createPricingCalculationEvidence(item) })}>ส่งตรวจราคา</button>}
-      {item.state === "review" && <button disabled={actionsDisabled || pricing.operation !== "idle"} type="button" onClick={() => void execute({ kind: "approve_sales_item_price", salesItemPriceId: item.salesItemPriceId, expectedRevision: item.revision, evidence: createPricingCalculationEvidence(item) })}>เจ้าของอนุมัติราคา</button>}
+      {item.state === "review" && reviewActions && <><button disabled={actionsDisabled || pricing.operation !== "idle"} type="button" onClick={() => void execute({ kind: "approve_sales_item_price", salesItemPriceId: item.salesItemPriceId, expectedRevision: item.revision, evidence: createPricingCalculationEvidence(item) })}>เจ้าของอนุมัติราคา</button><button className="button-link--secondary" disabled={actionsDisabled || pricing.operation !== "idle"} type="button" onClick={() => void execute({ kind: "withdraw_sales_item_price_review", salesItemPriceId: item.salesItemPriceId, expectedRevision: item.revision })}>ถอนส่งตรวจ</button></>}
       {item.state === "approved" && <button className="button-link--secondary" disabled={actionsDisabled || pricing.operation !== "idle"} type="button" onClick={() => void execute({ kind: "retire_sales_item_price", salesItemPriceId: item.salesItemPriceId, expectedRevision: item.revision })}>เลิกใช้ราคานี้</button>}
     </footer>
   </article>;
+}
+
+function PricingApprovalQueue({ prices, actionsDisabled }: {
+  readonly prices: readonly ManagedSalesItemPrice[];
+  readonly actionsDisabled: boolean;
+}) {
+  const pending = prices.filter(({ state }) => state === "review");
+  return <section className="managed-pricing__approval" aria-labelledby="managed-pricing-approval-title">
+    <header><div><h2 id="managed-pricing-approval-title">คิวรอเจ้าของอนุมัติ</h2><p>รายการที่ส่งตรวจถูกล็อกไม่ให้แก้ราคา จนกว่าเจ้าของจะอนุมัติหรือถอนกลับเป็นแบบร่าง</p></div><strong>{pending.length} รายการรอตรวจ</strong></header>
+    {pending.length === 0
+      ? <div className="module-empty"><h3>ไม่มีราคาที่รอเจ้าของตรวจ</h3><p>รายการใหม่จะเข้าคิวนี้หลังผู้เตรียมราคากดส่งตรวจ</p></div>
+      : <div className="managed-pricing__approval-items">{pending.map((item) => <ItemPriceCard key={item.salesItemPriceId} item={item} actionsDisabled={actionsDisabled} reviewActions />)}</div>}
+  </section>;
 }
 
 interface PricingActionFeedbackState {
@@ -263,11 +277,12 @@ function ItemPriceList({ prices, actionsDisabled }: {
   readonly prices: readonly ManagedSalesItemPrice[];
   readonly actionsDisabled: boolean;
 }) {
+  const otherPrices = prices.filter(({ state }) => state !== "review");
   return <section className="managed-pricing__list" aria-labelledby="managed-price-list-title">
-    <h2 id="managed-price-list-title">ราคาของรายการ</h2>
-    {prices.length === 0
+    <h2 id="managed-price-list-title">ราคาอื่นทั้งหมด</h2>
+    {otherPrices.length === 0
       ? <div className="module-empty"><h3>ยังไม่มีราคา</h3><p>สร้าง Price Set และเพิ่มราคาของ Sales Item ก่อน</p></div>
-      : <div>{prices.map((item) => <ItemPriceCard key={item.salesItemPriceId} item={item} actionsDisabled={actionsDisabled} />)}</div>}
+      : <div>{otherPrices.map((item) => <ItemPriceCard key={item.salesItemPriceId} item={item} actionsDisabled={actionsDisabled} />)}</div>}
   </section>;
 }
 
@@ -299,6 +314,7 @@ function ManagedPricingWorkspace({ snapshot, items, branches, channels, actionsD
   return <section className="managed-pricing" aria-labelledby="managed-pricing-title">
     <header className="page-heading"><div><h1 id="managed-pricing-title">ตั้งราคาขาย</h1><p>Pricing รับ Recipe Cost ที่อนุมัติแล้วมา pin กับ Cost Snapshot โดยไม่คำนวณหรือแก้ต้นทุนสูตร ค่าใช้จ่าย เป้าหมาย วิธีปัด และราคาอนุมัติเป็นคนละ fact</p></div><span>{snapshot.priceSets.length} Price Set</span></header>
     {actionsDisabled && <PricingStaleNotice />}
+    <PricingApprovalQueue prices={snapshot.salesItemPrices} actionsDisabled={actionsDisabled} />
     <PriceSetCreationSection branches={branches} channels={channels} actionsDisabled={actionsDisabled} />
     <ItemPriceCreationSection priceSets={snapshot.priceSets} approvedItems={approvedItems} actionsDisabled={actionsDisabled} />
     <PriceSetList snapshot={snapshot} actionsDisabled={actionsDisabled} />

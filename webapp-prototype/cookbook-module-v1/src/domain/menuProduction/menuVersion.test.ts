@@ -9,6 +9,7 @@ import {
   replaceMenuVersionDraftContent,
   scheduleMenuVersion,
   submitMenuVersionForReview,
+  withdrawMenuVersionReview,
   type MenuVersionItem,
 } from "./menuVersion.ts";
 
@@ -155,6 +156,27 @@ describe("Menu Version", () => {
     expect(review.state).toBe("review");
     expect(() => approveMenuVersion(review, "owner-tine", "2026-08-17T03:00:00.000Z"))
       .toThrowError("MENU_VERSION_NOT_READY_FOR_APPROVAL");
+  });
+
+  test("withdraws a submitted review to an editable draft without mutating the review", () => {
+    const review = submitMenuVersionForReview(draft(), "automation-pricing", "2026-08-17T02:00:00.000Z");
+    const withdrawn = withdrawMenuVersionReview(
+      review,
+      "automation-pricing",
+      "2026-08-17T03:00:00.000Z",
+    );
+
+    expect(review.state).toBe("review");
+    expect(withdrawn).toMatchObject({
+      state: "draft",
+      title: review.title,
+      items: review.items,
+    });
+    expect(withdrawn.auditTrail.map(({ action }) => action)).toEqual([
+      "created",
+      "submitted_for_review",
+      "review_withdrawn",
+    ]);
   });
 
   test("rejects invalid lifecycle jumps and timestamps", () => {

@@ -10,7 +10,7 @@
 .menu-production__summary div:last-child { border-right: 0; }
 .menu-production__summary span, .menu-production__summary small { color: var(--cb-muted); }
 .menu-production__summary strong { color: var(--cb-green); font-size: 1.15rem; overflow-wrap: anywhere; }
-.menu-production__issues, .menu-production__items, .menu-production__outputs, .menu-production__rollout { padding: 1.25rem; border: 1px solid var(--cb-line); border-radius: .9rem; background: #fff; box-shadow: var(--cb-shadow-1); }
+.menu-production__issues, .menu-production__items, .menu-production__outputs, .menu-production__rollout, .menu-production__approval, .menu-production__print-destination { padding: 1.25rem; border: 1px solid var(--cb-line); border-radius: .9rem; background: #fff; box-shadow: var(--cb-shadow-1); }
 .menu-production__issues h2 { margin: 0 0 .75rem; color: #794f16; font-size: 1.1rem; }
 .menu-production__issues ul, .menu-production__items ul, .customer-menu ul { margin: 0; padding: 0; list-style: none; }
 .menu-production__issues li { padding: .65rem 0; border-top: 1px solid var(--cb-line); }
@@ -26,6 +26,17 @@
 .menu-production__output-state--ready_to_generate { color: #175426; }
 .menu-production__output-state--requires_configuration { color: #8a5b12; }
 .menu-production__output-state--manual_action { color: #175426; }
+.menu-production__approval, .menu-production__print-destination { border-color: var(--cb-brass); }
+.menu-production__approval .section-heading, .menu-production__print-destination .section-heading { align-items: start; }
+.menu-production__approval .section-heading > strong, .menu-production__print-destination .section-heading > strong { flex: 0 0 auto; padding: .35rem .65rem; border-radius: 999px; color: var(--cb-green); background: var(--cb-brass-soft); }
+.menu-production__approval article, .menu-production__print-ready { margin-top: 1rem; padding-top: 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--cb-line); }
+.menu-production__approval article > div, .menu-production__print-ready > div { min-width: 0; display: grid; gap: .2rem; }
+.menu-production__approval article > div:last-child { flex: 0 0 auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+.menu-production__approval small, .menu-production__print-ready small { color: var(--cb-muted); overflow-wrap: anywhere; }
+.menu-production__approval > p { margin: .75rem 0 0; color: var(--cb-muted); line-height: 1.5; }
+.menu-production__approval button, .menu-production__print-ready a { min-height: 2.75rem; }
+.menu-production__approval button { padding: .55rem .8rem; border: 1px solid var(--cb-green); border-radius: .5rem; color: #fff; background: var(--cb-green); font: inherit; font-weight: 700; cursor: pointer; }
+.menu-production__approval .menu-production__secondary { color: var(--cb-green); background: #fff; }
 .menu-production__rollout .section-heading { align-items: start; }
 .menu-production__rollout-progress { flex: 0 0 auto; padding: .4rem .65rem; border-radius: 999px; color: #175426; background: #e4f2e7; font-size: .9rem; }
 .menu-production__rollout-note { margin: .75rem 0 0; color: var(--cb-muted); font-size: .9rem; }
@@ -115,6 +126,9 @@
   .menu-production__rollout .section-heading { display: grid; }
   .menu-production__rollout-progress { justify-self: start; }
   .menu-production__rollout-form > div { grid-template-columns: 1fr; }
+  .menu-production__approval .section-heading, .menu-production__print-destination .section-heading, .menu-production__approval article, .menu-production__print-ready { align-items: stretch; flex-direction: column; }
+  .menu-production__approval .section-heading > strong, .menu-production__print-destination .section-heading > strong { align-self: flex-start; }
+  .menu-production__approval article > div:last-child, .menu-production__approval button, .menu-production__print-ready a { width: 100%; }
   .customer-menu__controls { grid-template-columns: 1fr 1fr; }
   .customer-menu__footer { align-items: stretch; flex-direction: column-reverse; }
   .customer-menu__footer button { width: 100%; }

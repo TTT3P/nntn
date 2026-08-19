@@ -119,6 +119,11 @@ export type PricingCommand =
     readonly expectedRevision: number;
   }
   | {
+    readonly kind: "withdraw_sales_item_price_review";
+    readonly salesItemPriceId: string;
+    readonly expectedRevision: number;
+  }
+  | {
     readonly kind: "submit_sales_item_price_review" | "approve_sales_item_price";
     readonly salesItemPriceId: string;
     readonly expectedRevision: number;
@@ -154,7 +159,7 @@ const PRICE_SET_ACTIONS = new Set<PriceSetAuditAction>([
   "created", "draft_renamed", "draft_reconfigured", "activated", "retired",
 ]);
 const SALES_ITEM_PRICE_ACTIONS = new Set<SalesItemPriceAuditAction>([
-  "created", "draft_repriced", "manual_override_set", "submitted_for_review", "approved", "retired",
+  "created", "draft_repriced", "manual_override_set", "submitted_for_review", "review_withdrawn", "approved", "retired",
 ]);
 
 function fail(code: PricingDataErrorCode): never {
@@ -451,7 +456,10 @@ function isValidSalesItemPriceAuditTransition(
     return ((action === "draft_repriced" || action === "manual_override_set") && current === "draft")
       || (action === "submitted_for_review" && current === "review");
   }
-  if (previous === "review") return action === "approved" && current === "approved";
+  if (previous === "review") {
+    return (action === "approved" && current === "approved")
+      || (action === "review_withdrawn" && current === "draft");
+  }
   return previous === "approved" && action === "retired" && current === "retired";
 }
 
@@ -478,6 +486,7 @@ const SALES_ITEM_PRICE_MUTABLE_FIELDS_BY_ACTION: Readonly<Record<string, Readonl
   ]),
   manual_override_set: new Set(["manual_override"]),
   submitted_for_review: new Set(["state"]),
+  review_withdrawn: new Set(["state"]),
   approved: new Set(["approved_price_text", "state"]),
   retired: new Set(["state"]),
 };
@@ -822,6 +831,12 @@ function commandRpc(command: PricingCommand): {
   if (command.kind === "retire_sales_item_price") {
     return {
       name: "rpc_sales_item_price_retire",
+      arguments_: transitionIdentity(command.salesItemPriceId, command.expectedRevision),
+    };
+  }
+  if (command.kind === "withdraw_sales_item_price_review") {
+    return {
+      name: "rpc_sales_item_price_withdraw_review",
       arguments_: transitionIdentity(command.salesItemPriceId, command.expectedRevision),
     };
   }

@@ -5,6 +5,7 @@ import {
   publishMenuVersion,
   scheduleMenuVersion,
   submitMenuVersionForReview,
+  withdrawMenuVersionReview,
   type MenuVersion,
   type MenuVersionItem,
 } from "../../domain/menuProduction/menuVersion.ts";
@@ -265,6 +266,55 @@ describe("SupabaseMenuVersionClient", () => {
       p_items: [itemDetail(item())],
     });
     expect(JSON.stringify(vi.mocked(gateway.rpc).mock.calls[0])).not.toMatch(/actor|authority|occurred/iu);
+  });
+
+  test("maps review withdrawal and accepts its immutable audit replay", async () => {
+    const review = submitMenuVersionForReview(
+      createMenuVersionDraft({
+        menuVersionId: ids.menu,
+        versionNumber: 1,
+        title: "เมนูหน้าร้าน",
+        layoutTemplateId: "a4-v1",
+        items: [item()],
+        actorId: ids.actor,
+        occurredAt: "2026-08-18T01:00:00.000Z",
+      }),
+      ids.actor,
+      "2026-08-18T01:00:00.001Z",
+    );
+    const withdrawn = withdrawMenuVersionReview(review, ids.actor, "2026-08-18T01:00:00.002Z");
+    const rows = {
+      menu_version: [{
+        id: ids.menu, version_number: 1, state: "draft", title: withdrawn.title,
+        layout_template_id: withdrawn.layoutTemplateId, effective_at: null,
+        published_at: null, retired_at: null, revision: 3,
+        created_at: "2026-08-18T01:00:00.000+00:00",
+        updated_at: "2026-08-18T01:00:00.002+00:00",
+      }],
+      menu_version_item: [{ menu_version_id: ids.menu, ...itemDetail(item()) }],
+      menu_version_audit: [review.auditTrail[0], review.auditTrail[1], withdrawn.auditTrail[2]]
+        .map((audit, index) => ({
+          id: index + 1,
+          menu_version_id: ids.menu,
+          action: audit!.action,
+          actor: ids.actor,
+          authority: "automation",
+          at: audit!.occurredAt.replace("Z", "+00:00"),
+          revision: index + 1,
+          detail: detail(index === 0 ? { ...review, state: "draft", auditTrail: [review.auditTrail[0]!] }
+            : index === 1 ? review : withdrawn),
+        })),
+      menu_publication: [],
+    } satisfies Partial<Record<CommercialTable, unknown>>;
+    const gateway = transport(rows);
+    const client = new SupabaseMenuVersionClient(gateway);
+
+    await client.execute({ kind: "withdraw_review", menuVersionId: ids.menu, expectedRevision: 2 });
+    expect(gateway.rpc).toHaveBeenCalledWith("rpc_menu_version_withdraw_review", {
+      p_id: ids.menu,
+      p_expected_revision: 2,
+    });
+    await expect(client.load()).resolves.toMatchObject({ versions: [{ state: "draft", revision: 3 }] });
   });
 
   test("allows an empty draft while leaving the review gate fail-closed", async () => {

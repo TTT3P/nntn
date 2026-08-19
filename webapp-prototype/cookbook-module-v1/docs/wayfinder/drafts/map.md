@@ -44,6 +44,21 @@ CP8 is one downstream destination with bounded branches, not a second independen
 
 The R&D model may be prototyped locally before CP7, but production authority and persistence remain gated by CP6. Real catalog publication remains gated by CP7 migration/release evidence. No CP8 branch may invent or rewrite culinary source facts merely to satisfy a cost or price target.
 
+### CP8 execution truth — 2026-08-19
+
+- Production `cookbook_commercial` contains the M4–M7 Sales Catalog, Pricing,
+  Branch Commercial and Menu Version persistence contracts behind RLS and fixed RPCs.
+  Managed owner web routes for those four workflows are implemented; web deployment remains a
+  separate release action.
+- Pricing uses an explicit approval worklist: `draft → review → approved`, with audited
+  `review → draft` withdrawal when a submitted price must be corrected. Sending for review does
+  not claim email or push notification.
+- Menu Production uses the same visible worklist/withdrawal pattern for Menu Version review.
+  Customer printing is a downstream publication output: the destination is always visible, but the
+  print link is unlocked only from an immutable `published` snapshot.
+- Recipe/Menu R&D remains local-only; promotion/campaign calculation, settlement/accounting,
+  external marketplace APIs and production notification delivery remain later capabilities.
+
 ## Not yet specified
 
 - Final production persistence shape for the approved Ingredient Master and mappings.
@@ -51,7 +66,9 @@ The R&D model may be prototyped locally before CP7, but production authority and
 - Recursive component costing, cycle handling, effective price selection and how revisions freeze or refresh derived cost.
 - Which convenience capabilities earn space in V1, their interaction hierarchy, and motion/accessibility limits.
 - JSON versus CSV export contracts, import/restore safety, and which formats preserve recipe graphs and provenance.
-- Production document/schema boundary, revision history, auth/session behavior, conflict handling, backup and recovery.
+- Production Recipe/Ingredient document boundary, revision history, backup and recovery. The
+  commercial M4–M7 relational boundary, auth session, RLS and optimistic conflicts are specified
+  and implemented; remaining document-store release evidence stays separate.
 - Migration and reconciliation of the current 87-recipe catalog plus existing ingredient/cost data.
 - Vertical implementation waves, full verification gates, release evidence and rollback.
 - Factual CP8 inputs that still require evidence: channel Food Cost benchmarks, fee contracts/effective dates, settlement export mappings, initial overhead presets/forecast volumes, customer menu templates/copy and future provider/API permissions.

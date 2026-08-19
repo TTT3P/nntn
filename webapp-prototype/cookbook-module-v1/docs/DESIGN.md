@@ -408,6 +408,13 @@ branch/channel metadata ถูกทำซ้ำและเพื่อให�
   policy, proposal และ manual override ให้ครบ; DB ตรวจความสอดคล้องกับ row และเก็บ
   evidence ใน audit ส่วน adapter คำนวณซ้ำทุกครั้งที่อ่าน ห้ามเขียน pricing math ซ้ำ
   เป็น SQL อีกชุด;
+- ราคาในสถานะ `review` ต้องปรากฏในคิว `รอเจ้าของอนุมัติ` บนหน้า Pricing เดียวกัน
+  เพื่อให้ผู้ตรวจเห็นรายการค้างและหลักฐานราคาโดยไม่ต้องจำ deep link. เจ้าของอนุมัติได้
+  จากคิว ส่วน member ที่เชื่อถือได้ถอนรายการกลับ `draft` ได้เมื่อต้องแก้ไข; การถอนต้อง
+  เพิ่ม revision และ audit ผ่าน server โดยห้ามปลดล็อกแถวเดิมเงียบ ๆ;
+- คิวต้องมี empty, loading, error, stale และ disabled state ที่ซื่อสัตย์. การส่งตรวจในรุ่นแรก
+  ไม่ได้หมายถึงส่งอีเมลหรือ push notification; UI ห้ามอ้างว่ามีการแจ้งเตือนจนกว่าจะมี
+  notification integration จริง;
 - adapter อ่าน `price_set`, `price_set_audit`, `sales_item_price` และ
   `sales_item_price_audit` แบบ exact/fail-closed, ตรวจ canonical text, millisecond
   timestamp, revision, lifecycle, latest-audit/current-row coherence และคู่
@@ -444,6 +451,9 @@ Branch Assignment และ Campaign. หนึ่ง version อาจถูก
   ของสาขาอื่นห้ามทำให้ item ผ่าน readiness แม้มี Sales Item เดียวกัน;
 - Menu Version ใช้ lifecycle `draft → review → approved → scheduled → published → retired`;
   draft write ทำได้โดย member แต่ approve/schedule/publish/retire เป็น owner-only;
+- Menu Version ในสถานะ `review` ต้องรวมอยู่ในคิวรอเจ้าของอนุมัติของหน้า Menu Production.
+  เจ้าของอนุมัติจากคิวได้ และ member ถอนกลับ `draft` เพื่อแก้ไขได้โดยเพิ่ม revision/audit;
+  ห้ามทำให้รายการ review หายไปจากทั้งคิวและรายการทั่วไปจนผู้ใช้หาไม่พบ;
 - browser ส่ง business input กับ expected revision เท่านั้น; actor, authority และเวลา
   มาจาก server และทุก transition เพิ่ม revision พร้อม audit ใน transaction เดียวกัน;
 - publication สร้าง frozen snapshot แบบ append-only. การ retire ไม่แก้ snapshot เดิม
@@ -460,6 +470,9 @@ Branch Assignment และ Campaign. หนึ่ง version อาจถูก
 - สิ่งที่ระบบพิสูจน์ไม่ได้จาก relational data เช่น Recipe Revision approval, Food Cost
   coverage, SOP และ safety reviews ต้องเริ่มเป็น `missing` และให้เจ้าของยืนยันอย่างชัดเจน
   ใน draft. ห้ามตั้งค่าให้ผ่านอัตโนมัติเพียงเพื่อให้ workflow เดินต่อ.
+- หน้า Menu Production ต้องแสดงส่วน `เมนูลูกค้าและงานพิมพ์` เสมอ แม้ยังไม่มี publication
+  เพื่อบอกขั้นที่ขาด. ลิงก์พิมพ์เปิดได้เฉพาะ frozen publication snapshot หลัง `published`;
+  draft/review/approved/scheduled ห้ามถูกพิมพ์เป็นเมนูลูกค้าจริง.
 
 ### Customer Menu Layout Template — active local print tracer workflow
 

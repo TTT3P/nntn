@@ -6,6 +6,7 @@ import {
   retireMenuVersion,
   scheduleMenuVersion,
   submitMenuVersionForReview,
+  withdrawMenuVersionReview,
   type MenuItemPublicationReadiness,
   type MenuVersion,
   type MenuVersionAuditAction,
@@ -68,7 +69,7 @@ export type MenuVersionCommand =
     readonly items: readonly MenuVersionItem[];
   }
   | {
-    readonly kind: "submit_review" | "approve" | "publish" | "retire";
+    readonly kind: "submit_review" | "withdraw_review" | "approve" | "publish" | "retire";
     readonly menuVersionId: string;
     readonly expectedRevision: number;
   }
@@ -103,7 +104,7 @@ const VERSION_STATES = new Set<MenuVersionState>([
   "draft", "review", "approved", "scheduled", "published", "retired",
 ]);
 const ACTIONS = new Set<MenuVersionAuditAction>([
-  "created", "draft_content_replaced", "submitted_for_review", "approved", "scheduled",
+  "created", "draft_content_replaced", "submitted_for_review", "review_withdrawn", "approved", "scheduled",
   "published", "retired",
 ]);
 const OWNER_ACTIONS = new Set<MenuVersionAuditAction>(["approved", "scheduled", "published", "retired"]);
@@ -396,6 +397,8 @@ function replayVersion(
         current = replaceMenuVersionDraftContent(current, facts, audit.actorId, audit.occurredAt);
       } else if (audit.action === "submitted_for_review" && facts.state === "review") {
         current = submitMenuVersionForReview(current, audit.actorId, audit.occurredAt);
+      } else if (audit.action === "review_withdrawn" && facts.state === "draft") {
+        current = withdrawMenuVersionReview(current, audit.actorId, audit.occurredAt);
       } else if (audit.action === "approved" && facts.state === "approved") {
         current = approveMenuVersion(current, audit.actorId, audit.occurredAt);
       } else if (audit.action === "scheduled" && facts.state === "scheduled" && facts.effectiveAt !== null) {
@@ -636,6 +639,7 @@ function rpcInput(command: MenuVersionCommand): {
   }
   const functionNames: Readonly<Record<typeof command.kind, CommercialRpc>> = {
     submit_review: "rpc_menu_version_submit_review",
+    withdraw_review: "rpc_menu_version_withdraw_review",
     approve: "rpc_menu_version_approve",
     publish: "rpc_menu_version_publish",
     retire: "rpc_menu_version_retire",

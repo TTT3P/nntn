@@ -77,7 +77,7 @@ function enumValue<T extends string>(value: unknown, allowed: readonly T[]): T {
 }
 
 const VERSION_STATES = ["draft", "review", "approved", "scheduled", "published", "retired"] as const;
-const AUDIT_ACTIONS = ["created", "draft_content_replaced", "submitted_for_review", "approved", "scheduled", "published", "retired"] as const;
+const AUDIT_ACTIONS = ["created", "draft_content_replaced", "submitted_for_review", "review_withdrawn", "approved", "scheduled", "published", "retired"] as const;
 
 function parseReadiness(value: unknown): MenuItemPublicationReadiness {
   if (!isRecord(value)) invalid();
@@ -130,7 +130,8 @@ function validateAuditTrail(state: MenuVersionState, events: readonly MenuVersio
   const nextActions: Readonly<Record<MenuVersionAuditAction, readonly MenuVersionAuditAction[]>> = {
     created: ["draft_content_replaced", "submitted_for_review"],
     draft_content_replaced: ["draft_content_replaced", "submitted_for_review"],
-    submitted_for_review: ["approved"],
+    submitted_for_review: ["review_withdrawn", "approved"],
+    review_withdrawn: ["draft_content_replaced", "submitted_for_review"],
     approved: ["scheduled"],
     scheduled: ["published"],
     published: ["retired"],
@@ -142,7 +143,7 @@ function validateAuditTrail(state: MenuVersionState, events: readonly MenuVersio
     if (!nextActions[previous.action].includes(current.action) || current.occurredAt <= previous.occurredAt) invalid();
   }
   const expectedLast: Readonly<Record<MenuVersionState, readonly MenuVersionAuditAction[]>> = {
-    draft: ["created", "draft_content_replaced"],
+    draft: ["created", "draft_content_replaced", "review_withdrawn"],
     review: ["submitted_for_review"],
     approved: ["approved"],
     scheduled: ["scheduled"],

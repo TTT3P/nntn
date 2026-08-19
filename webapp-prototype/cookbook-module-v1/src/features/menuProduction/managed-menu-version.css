@@ -1,5 +1,5 @@
 .managed-menu-version { max-width: 88rem; display: grid; gap: 1.25rem; }
-.managed-menu-version__panel, .managed-menu-version__record { min-width: 0; padding: 1.25rem; border: 1px solid var(--cb-line); border-radius: .9rem; background: var(--cb-surface); box-shadow: var(--cb-shadow-1); }
+.managed-menu-version__panel, .managed-menu-version__record, .managed-menu-version__approval, .managed-menu-version__outputs { min-width: 0; padding: 1.25rem; border: 1px solid var(--cb-line); border-radius: .9rem; background: var(--cb-surface); box-shadow: var(--cb-shadow-1); }
 .managed-menu-version__panel > h2 { margin: 0; color: var(--cb-green); font-size: 1.25rem; }
 .managed-menu-version__panel > p { margin: .4rem 0 1rem; color: var(--cb-muted); line-height: 1.6; }
 .managed-menu-version form { display: grid; gap: 1rem; }
@@ -16,6 +16,22 @@
 .managed-menu-version__choice span { min-width: 0; display: flex; justify-content: space-between; gap: 1rem; }
 .managed-menu-version__choice small { color: var(--cb-green); font-size: .95rem; }
 .managed-menu-version__records { display: grid; gap: 1rem; }
+.managed-menu-version__approval { border-color: var(--cb-brass); }
+.managed-menu-version__approval > header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.managed-menu-version__approval > header h2 { margin: 0; color: var(--cb-green); font-size: 1.25rem; }
+.managed-menu-version__approval > header p { margin: .35rem 0 0; color: var(--cb-muted); line-height: 1.55; }
+.managed-menu-version__approval > header > strong { flex: none; padding: .35rem .65rem; border-radius: 999px; color: var(--cb-green); background: var(--cb-brass-soft); }
+.managed-menu-version__approval > .module-empty, .managed-menu-version__approval > .managed-menu-version__records { margin-top: 1rem; }
+.managed-menu-version__outputs > header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.managed-menu-version__outputs > header h2 { margin: 0; color: var(--cb-green); font-size: 1.25rem; }
+.managed-menu-version__outputs > header p { margin: .35rem 0 0; color: var(--cb-muted); line-height: 1.55; }
+.managed-menu-version__outputs > header > strong { flex: none; }
+.managed-menu-version__outputs > .module-empty, .managed-menu-version__outputs ul { margin-top: 1rem; }
+.managed-menu-version__outputs ul { padding: 0; display: grid; gap: .75rem; list-style: none; }
+.managed-menu-version__outputs li { min-height: 3.5rem; padding-top: .75rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--cb-line); }
+.managed-menu-version__outputs li div { min-width: 0; display: grid; gap: .25rem; }
+.managed-menu-version__outputs li small { color: var(--cb-muted); overflow-wrap: anywhere; }
+.managed-menu-version__outputs .button-link { min-height: 2.75rem; display: inline-flex; align-items: center; }
 .managed-menu-version__record > header, .managed-menu-version__draft-item > header { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
 .managed-menu-version__record > header div { min-width: 0; display: grid; gap: .25rem; }
 .managed-menu-version__record > header strong, .managed-menu-version__draft-item > header strong { color: var(--cb-green); }
@@ -57,11 +73,13 @@
   .managed-menu-version__fields, .managed-menu-version__readiness, .managed-menu-version__record dl { grid-template-columns: 1fr; }
   .managed-menu-version__record dl div { border-right: 0; border-bottom: 1px solid var(--cb-line); }
   .managed-menu-version__record dl div:last-child { border-bottom: 0; }
-  .managed-menu-version__record > header, .managed-menu-version__draft-item > header, .managed-menu-version__stale { align-items: stretch; flex-direction: column; }
+  .managed-menu-version__record > header, .managed-menu-version__draft-item > header, .managed-menu-version__stale, .managed-menu-version__approval > header, .managed-menu-version__outputs > header, .managed-menu-version__outputs li { align-items: stretch; flex-direction: column; }
+  .managed-menu-version__approval > header > strong { align-self: flex-start; }
   .managed-menu-version button { width: 100%; }
   .managed-customer-menu { padding: 1.25rem; box-shadow: none; }
   .managed-customer-menu__actions { align-items: stretch; flex-direction: column-reverse; }
   .managed-customer-menu__actions button { width: 100%; }
+  .managed-menu-version__outputs .button-link { width: 100%; justify-content: center; }
 }
 
 @media print {

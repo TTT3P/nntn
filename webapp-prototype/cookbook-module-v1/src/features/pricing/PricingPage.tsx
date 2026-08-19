@@ -77,6 +77,21 @@ function PricingDraftControls({
   </>;
 }
 
+function LocalPricingApprovalQueue() {
+  const { priceSet, salesItemPrice, approve, withdrawReview } = useLocalPricing();
+  const pending = salesItemPrice.state === "review";
+  const proposal = salesItemPrice.calculation.state === "ready"
+    ? salesItemPrice.calculation.roundingProposalText
+    : "—";
+  return <section className="pricing-page__approval" aria-labelledby="pricing-approval-title">
+    <header><div><h2 id="pricing-approval-title">คิวรอเจ้าของอนุมัติ</h2><p>รายการที่ส่งตรวจจะหยุดแก้ไขจนกว่าเจ้าของอนุมัติหรือถอนกลับเป็นแบบร่าง</p></div><strong>{pending ? 1 : 0} รายการรอตรวจ</strong></header>
+    {pending
+      ? <article><div><strong>ราคาสำหรับ Sales Item ตัวอย่าง</strong><small>ข้อเสนอ ฿{proposal} · {priceSet.name}</small></div><div className="pricing-page__approval-actions"><button type="button" onClick={approve}>เจ้าของอนุมัติราคา</button><button type="button" className="pricing-page__secondary" onClick={withdrawReview}>ถอนส่งตรวจ</button></div></article>
+      : <div className="module-empty"><h3>ไม่มีราคาที่รอเจ้าของตรวจ</h3><p>รายการใหม่จะเข้าคิวนี้หลังผู้เตรียมราคากดส่งตรวจ</p></div>}
+    <p className="pricing-page__approval-note">ตัวอย่าง Local นี้จำลองคิวในเบราว์เซอร์เดียว ยังไม่ส่งแจ้งเตือนหรือเปิดบัญชีเจ้าของจริง</p>
+  </section>;
+}
+
 export function PricingPage() {
   const { priceSetId } = useParams<{ priceSetId: string }>();
   const {
@@ -86,7 +101,6 @@ export function PricingPage() {
     updateScenario,
     setManualOverride,
     submitForReview,
-    approve,
     activate,
     reset,
   } = useLocalPricing();
@@ -106,7 +120,8 @@ export function PricingPage() {
       <section className="pricing-page__summary" aria-label="สรุปราคา"><div><span>ราคาขั้นต่ำที่คำนวณ</span><strong>฿{calculation.calculatedMinimumDisplayThb}</strong><small>ยังไม่ใช่ราคาขาย</small></div><div><span>ข้อเสนอหลังปัดเศษ</span><strong>฿{calculation.roundingProposalText}</strong><small>รอเจ้าของอนุมัติ</small></div><div><span>ราคาที่อนุมัติ</span><strong>{salesItemPrice.approvedPriceText === null ? "—" : `฿${salesItemPrice.approvedPriceText}`}</strong><small>ใช้ต่อใน Menu Version</small></div></section>
       <section className="pricing-page__constraints" aria-labelledby="pricing-constraints-title"><h2 id="pricing-constraints-title">เหตุผลของราคาขั้นต่ำ</h2><ul>{calculation.constraints.map((item) => <li key={item.kind}><span>{CONSTRAINT_LABELS[item.kind]}</span><strong>฿{item.displayThb}</strong></li>)}</ul></section>
     </>}
-    <footer className="pricing-page__actions">{salesItemPrice.state === "draft" && <button type="button" disabled={calculation.state !== "ready"} onClick={submitForReview}>ส่งตรวจราคา</button>}{salesItemPrice.state === "review" && <button type="button" onClick={approve}>เจ้าของอนุมัติราคา</button>}{salesItemPrice.state === "approved" && priceSet.state === "draft" && <button type="button" onClick={activate}>เจ้าของเปิดใช้ชุดราคา</button>}{salesItemPrice.state === "approved" && priceSet.state === "active" && <><button type="button" onClick={() => { startFromApprovedPrice(projectApprovedSalesItemPrice(priceSet, salesItemPrice)); setBridged(true); }}>สร้าง Menu Draft จากราคานี้</button><button type="button" className="pricing-page__secondary" onClick={() => { reset(); setBridged(false); }}>เริ่มตัวอย่างใหม่</button></>}{bridged && <Link className="button-link button-link--primary" to="/menus/local-evaluation-menu">เปิด Menu Draft</Link>}</footer>
+    <LocalPricingApprovalQueue />
+    <footer className="pricing-page__actions">{salesItemPrice.state === "draft" && <button type="button" disabled={calculation.state !== "ready"} onClick={submitForReview}>ส่งตรวจราคา</button>}{salesItemPrice.state === "approved" && priceSet.state === "draft" && <button type="button" onClick={activate}>เจ้าของเปิดใช้ชุดราคา</button>}{salesItemPrice.state === "approved" && priceSet.state === "active" && <><button type="button" onClick={() => { startFromApprovedPrice(projectApprovedSalesItemPrice(priceSet, salesItemPrice)); setBridged(true); }}>สร้าง Menu Draft จากราคานี้</button><button type="button" className="pricing-page__secondary" onClick={() => { reset(); setBridged(false); }}>เริ่มตัวอย่างใหม่</button></>}{bridged && <Link className="button-link button-link--primary" to="/menus/local-evaluation-menu">เปิด Menu Draft</Link>}</footer>
   </section>;
 }
 

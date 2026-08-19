@@ -36,6 +36,7 @@ export type MenuVersionAuditAction =
   | "created"
   | "draft_content_replaced"
   | "submitted_for_review"
+  | "review_withdrawn"
   | "approved"
   | "scheduled"
   | "published"
@@ -352,6 +353,15 @@ export function approveMenuVersion(
   if (version.state !== "review") invalid("INVALID_MENU_VERSION_TRANSITION");
   if (!evaluateMenuApprovalReadiness(version).ready) invalid("MENU_VERSION_NOT_READY_FOR_APPROVAL");
   return transition(version, "approved", "approved", actorId, occurredAt);
+}
+
+export function withdrawMenuVersionReview(
+  version: MenuVersion,
+  actorId: string,
+  occurredAt: string,
+): MenuVersion {
+  if (version.state !== "review") invalid("INVALID_MENU_VERSION_TRANSITION");
+  return transition(version, "draft", "review_withdrawn", actorId, occurredAt);
 }
 
 export function scheduleMenuVersion(

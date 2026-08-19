@@ -60,9 +60,14 @@ describe("MenuProductionPage", () => {
     expect(screen.getByRole("heading", { name: "ผลิตเมนูขาย" })).toBeVisible();
     expect(screen.getByText("พื้นที่ทดสอบ local เท่านั้น")).toBeVisible();
     expect(screen.getByText("พร้อมอนุมัติ")).toBeVisible();
+    expect(screen.getByRole("heading", { name: "คิวรอเจ้าของอนุมัติเมนู" })).toBeVisible();
+    expect(screen.getByText("ไม่มี Menu Version ที่รอตรวจ")).toBeVisible();
+    expect(screen.getByRole("heading", { name: "เมนูลูกค้าและงานพิมพ์" })).toBeVisible();
+    expect(screen.getByText("ยังพิมพ์เมนูลูกค้าไม่ได้")).toBeVisible();
 
     await user.click(screen.getByRole("button", { name: "ส่งตรวจเมนู" }));
     expect(screen.getByText("รอตรวจ")).toBeVisible();
+    expect(screen.getByRole("heading", { name: "คิวรอเจ้าของอนุมัติเมนู" })).toBeVisible();
     await user.click(screen.getByRole("button", { name: "อนุมัติเมนู" }));
     expect(screen.getByText("อนุมัติแล้ว")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "ตั้งเวลาเผยแพร่" }));
@@ -78,6 +83,21 @@ describe("MenuProductionPage", () => {
       "href",
       "/menus/local-evaluation-menu/print",
     );
+  });
+
+  test("withdraws a submitted menu review to an editable draft", async () => {
+    const user = userEvent.setup();
+    renderMenuProduction("/menus/local-evaluation-menu", memoryStorage());
+
+    await user.click(screen.getByRole("button", { name: "ส่งตรวจเมนู" }));
+    expect(screen.getByText("รอตรวจ")).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "ถอนส่งตรวจ" }));
+
+    expect(screen.getByText("แบบร่าง")).toBeVisible();
+    expect(screen.getByRole("button", { name: "ส่งตรวจเมนู" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "คิวรอเจ้าของอนุมัติเมนู" })).toBeVisible();
+    expect(screen.getByText("ไม่มี Menu Version ที่รอตรวจ")).toBeVisible();
   });
 
   test("renders the customer menu from the frozen publication without internal costing facts", async () => {

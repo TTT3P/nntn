@@ -36,6 +36,8 @@ describe("PricingPage", () => {
     renderPricing();
 
     expect(screen.getByText("ข้อมูลประเมิน local เท่านั้น")).toBeVisible();
+    expect(screen.getByRole("heading", { name: "คิวรอเจ้าของอนุมัติ" })).toBeVisible();
+    expect(screen.getByText("ไม่มีราคาที่รอเจ้าของตรวจ")).toBeVisible();
     expect(screen.getAllByText("฿240", { selector: "strong" }).length).toBeGreaterThan(0);
     expect(screen.getByText("—")).toBeVisible();
 
@@ -43,6 +45,8 @@ describe("PricingPage", () => {
     expect(screen.getByText("฿249", { selector: "strong" })).toBeVisible();
     await user.click(screen.getByRole("button", { name: "ส่งตรวจราคา" }));
     expect(screen.getByText("รอตรวจราคา")).toBeVisible();
+    expect(screen.getByRole("heading", { name: "คิวรอเจ้าของอนุมัติ" })).toBeVisible();
+    expect(screen.getByText("1 รายการรอตรวจ")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "เจ้าของอนุมัติราคา" }));
     expect(screen.getByText("ราคาอนุมัติแล้ว")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "เจ้าของเปิดใช้ชุดราคา" }));
@@ -53,6 +57,21 @@ describe("PricingPage", () => {
     expect(screen.getByText("พร้อมอนุมัติ")).toBeVisible();
     expect(screen.getByText("฿249")).toBeVisible();
     expect(document.body).not.toHaveTextContent(/ค่าช่องทาง|overhead scenario|minimum contribution/i);
+  });
+
+  test("withdraws a submitted review back to the editable pricing draft", async () => {
+    const user = userEvent.setup();
+    renderPricing();
+
+    await user.click(screen.getByRole("button", { name: "ส่งตรวจราคา" }));
+    expect(screen.getByRole("heading", { name: "คิวรอเจ้าของอนุมัติ" })).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "ถอนส่งตรวจ" }));
+
+    expect(screen.getByText("แบบร่างราคา")).toBeVisible();
+    expect(screen.getByRole("button", { name: "ส่งตรวจราคา" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "คิวรอเจ้าของอนุมัติ" })).toBeVisible();
+    expect(screen.getByText("ไม่มีราคาที่รอเจ้าของตรวจ")).toBeVisible();
   });
 
   test("fails closed for an unknown Price Set deep link", () => {

@@ -258,6 +258,49 @@ test("blocks approval while any owner attestation remains missing", () => {
   expect(screen.getByText(/ยังอนุมัติไม่ได้/u)).toBeVisible();
 });
 
+test("shows an owner approval queue and can withdraw a review back to draft", async () => {
+  const menu = menuContext({ snapshot: { versions: [version("review")], publications: [] } });
+  renderPage({ menu });
+
+  expect(screen.getByRole("heading", { name: "คิวรอเจ้าของอนุมัติเมนู" })).toBeVisible();
+  expect(screen.getByText("1 เวอร์ชันรอตรวจ")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "ถอนส่งตรวจ" }));
+
+  await waitFor(() => expect(menu.execute).toHaveBeenCalledWith({
+    kind: "withdraw_review",
+    menuVersionId,
+    expectedRevision: 3,
+  }));
+});
+
+test("shows an explicit empty menu approval queue", () => {
+  renderPage();
+  expect(screen.getByRole("heading", { name: "คิวรอเจ้าของอนุมัติเมนู" })).toBeVisible();
+  expect(screen.getByText("ไม่มี Menu Version ที่รอตรวจ")).toBeVisible();
+});
+
+test("keeps the customer-menu print destination visible before and after publication", () => {
+  const view = renderPage();
+  expect(screen.getByRole("heading", { name: "เมนูลูกค้าและงานพิมพ์" })).toBeVisible();
+  expect(screen.getByText("ยังพิมพ์เมนูลูกค้าไม่ได้")).toBeVisible();
+
+  const publication: ManagedMenuVersionSnapshot["publications"][number] = {
+    menuVersionId,
+    versionNumber: 1,
+    state: "published",
+    title: "เมนูหน้าร้าน",
+    layoutTemplateId: "menu-standard",
+    effectiveAt: "2020-01-01T00:00:00.000Z",
+    publishedAt: "2020-01-01T00:00:00.001Z",
+    items: [{ ...readyItem }],
+  };
+  view.rerender(menuPage({ menu: menuContext({ snapshot: { versions: [version("published")], publications: [publication] } }) }));
+  expect(screen.getByRole("link", { name: "ดูและพิมพ์" })).toHaveAttribute(
+    "href",
+    `/menus/${menuVersionId}/print`,
+  );
+});
+
 test.each([
   ["Price Set retired", pricingContext({ snapshot: { priceSets: [{ ...priceSet, state: "retired" }], salesItemPrices: [itemPrice] } }), commercialContext()],
   ["assignment missing", pricingContext(), commercialContext({ snapshot: { ...commercialSnapshot, assignments: [] } })],

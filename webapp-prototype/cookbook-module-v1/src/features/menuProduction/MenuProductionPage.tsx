@@ -177,17 +177,47 @@ function ManualMenuRolloutPanel({ snapshot }: { readonly snapshot: PublishedMenu
 }
 
 function WorkflowActions() {
-  const { version, persistenceStatus, submitForReview, approve, schedule, publish, reset } = useLocalMenuVersion();
+  const { version, persistenceStatus, submitForReview, schedule, publish, reset } = useLocalMenuVersion();
   if (persistenceStatus === "rejected") return <button type="button" className="menu-production__secondary" onClick={reset}>ล้างข้อมูล local ที่อ่านไม่ได้</button>;
   if (version.state === "draft") {
     const ready = evaluateMenuApprovalReadiness(version).ready;
     return <button type="button" disabled={!ready} onClick={submitForReview}>{ready ? "ส่งตรวจเมนู" : "ต้องมีราคาที่อนุมัติก่อน"}</button>;
   }
-  if (version.state === "review") return <button type="button" onClick={approve}>อนุมัติเมนู</button>;
+  if (version.state === "review") return null;
   if (version.state === "approved") return <button type="button" onClick={schedule}>ตั้งเวลาเผยแพร่</button>;
   if (version.state === "scheduled") return <button type="button" onClick={publish}>เผยแพร่เมนู</button>;
   if (version.state === "published") return <><Link className="button-link button-link--primary" to={`/menus/${encodeURIComponent(version.menuVersionId)}/print`}>เปิดเมนูลูกค้า</Link><button type="button" className="menu-production__secondary" onClick={reset}>เริ่มตัวอย่างใหม่</button></>;
   return null;
+}
+
+function LocalMenuApprovalQueue() {
+  const { version, approve, withdrawReview } = useLocalMenuVersion();
+  const pending = version.state === "review";
+  return <section className="menu-production__approval" aria-labelledby="local-menu-approval-title">
+    <div className="section-heading">
+      <div><h2 id="local-menu-approval-title">คิวรอเจ้าของอนุมัติเมนู</h2><p>Menu Version ที่ส่งตรวจถูกล็อก จนกว่าเจ้าของจะอนุมัติหรือถอนกลับไปแก้แบบร่าง</p></div>
+      <strong>{pending ? 1 : 0} เวอร์ชันรอตรวจ</strong>
+    </div>
+    {pending ? <article>
+      <div><strong>{version.title}</strong><small>รุ่น {version.versionNumber} · {version.items.length} รายการขาย</small></div>
+      <div><button type="button" onClick={approve}>อนุมัติเมนู</button><button type="button" className="menu-production__secondary" onClick={withdrawReview}>ถอนส่งตรวจ</button></div>
+    </article> : <div className="module-empty"><h3>ไม่มี Menu Version ที่รอตรวจ</h3><p>แบบร่างจะเข้าคิวนี้หลังผู้จัดเตรียมกดส่งตรวจ</p></div>}
+    <p>ตัวอย่าง Local นี้จำลองคิวในเบราว์เซอร์เดียว ยังไม่ส่งแจ้งเตือนหรือเปิดบัญชีเจ้าของจริง</p>
+  </section>;
+}
+
+function CustomerPrintDestination({ snapshot }: {
+  readonly snapshot: PublishedMenuSnapshot | null;
+}) {
+  return <section className="menu-production__print-destination" aria-labelledby="customer-print-destination-title">
+    <div className="section-heading">
+      <div><h2 id="customer-print-destination-title">เมนูลูกค้าและงานพิมพ์</h2><p>หน้าพิมพ์ใช้ frozen snapshot หลังเผยแพร่ จึงไม่ดึงต้นทุนหรือราคาสดระหว่างพิมพ์</p></div>
+      <strong>{snapshot === null ? "รอเผยแพร่" : "พร้อมพิมพ์"}</strong>
+    </div>
+    {snapshot === null
+      ? <div className="module-empty"><h3>ยังพิมพ์เมนูลูกค้าไม่ได้</h3><p>ส่งตรวจ อนุมัติ ตั้งเวลา และเผยแพร่ Menu Version ก่อน</p></div>
+      : <div className="menu-production__print-ready"><div><strong>{snapshot.title}</strong><small>รุ่น {snapshot.versionNumber} · frozen {snapshot.publishedAt}</small></div><Link className="button-link button-link--primary" to={`/menus/${encodeURIComponent(snapshot.menuVersionId)}/print`}>ดูและพิมพ์</Link></div>}
+  </section>;
 }
 
 function OwnerWorkspace() {
@@ -211,6 +241,8 @@ function OwnerWorkspace() {
       <div><span>รายการขาย</span><strong>{version.items.length}</strong><small>รายการ</small></div>
       <div><span>ความพร้อม</span><strong>{readiness.ready ? "พร้อมอนุมัติ" : `ขาด ${readiness.issues.length} จุด`}</strong><small>ตรวจแบบ fail-closed</small></div>
     </section>
+    <LocalMenuApprovalQueue />
+    <CustomerPrintDestination snapshot={snapshot} />
     {!readiness.ready && <section className="menu-production__issues" aria-labelledby="menu-production-issues-title"><h2 id="menu-production-issues-title">สิ่งที่ยังขาด</h2><ul>{readiness.issues.map((issue, index) => <li key={`${issue.salesItemId ?? "menu"}-${issue.code}-${index}`}>{ISSUE_LABELS[issue.code]}{issue.salesItemId !== null && <small>{issue.salesItemId}</small>}</li>)}</ul></section>}
     <section className="menu-production__items" aria-labelledby="menu-production-items-title">
       <div className="section-heading"><div><h2 id="menu-production-items-title">รายการที่จะเห็นบนเมนู</h2><p>แสดงราคาจริงที่อนุมัติแล้ว โดยไม่ปนต้นทุน ค่าธรรมเนียม หรือ overhead</p></div></div>

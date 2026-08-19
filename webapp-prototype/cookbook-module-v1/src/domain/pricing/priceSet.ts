@@ -304,6 +304,7 @@ export type SalesItemPriceAuditAction =
   | "draft_repriced"
   | "manual_override_set"
   | "submitted_for_review"
+  | "review_withdrawn"
   | "approved"
   | "retired";
 
@@ -673,6 +674,23 @@ export function approveSalesItemPrice(
     auditTrail: [
       ...structuredClone(salesItemPrice.auditTrail),
       salesItemPriceAudit("approved", actor, occurredAt),
+    ],
+  };
+}
+
+export function withdrawSalesItemPriceReview(
+  salesItemPrice: SalesItemPrice,
+  actor: PricingActor,
+  occurredAt: string,
+): SalesItemPrice {
+  if (salesItemPrice.state !== "review") pricingInvalid("INVALID_SALES_ITEM_PRICE_TRANSITION");
+  assertTransitionMetadata(salesItemPrice.auditTrail, actor, occurredAt);
+  return {
+    ...structuredClone(salesItemPrice),
+    state: "draft",
+    auditTrail: [
+      ...structuredClone(salesItemPrice.auditTrail),
+      salesItemPriceAudit("review_withdrawn", actor, occurredAt),
     ],
   };
 }

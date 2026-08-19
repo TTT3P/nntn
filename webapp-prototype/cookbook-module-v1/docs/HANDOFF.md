@@ -1117,3 +1117,28 @@ Next milestone: owner reconciliation plus managed Ingredient Master/Recipe Revis
   the managed design-system regression and `git diff --check`. Existing Vite extensionless-import,
   GoTrue multi-client test and large-chunk warnings remain non-blocking. This audit does not deploy
   the web application or mutate production data.
+
+## Approval worklists and customer-print discoverability — 2026-08-19
+
+- Pricing and Menu Version now expose explicit owner worklists instead of leaving review records
+  inside the general list. A submitted record is locked, appears in its workflow's approval queue
+  and can be approved or withdrawn to a new draft revision. Withdrawal is audited and uses the
+  existing expected-revision, server-actor and server-time boundaries; it is not a client-side
+  state reset.
+- Local tracers mirror the workflow without claiming a real account, notification or cross-device
+  inbox. Managed pages use the production provider seam. The corresponding Pricing and Menu
+  Version RPC migrations have been authored and tested, but remain unapplied to production behind
+  a separate release gate.
+- Menu Production now shows `เมนูลูกค้าและงานพิมพ์` before publication as a locked destination,
+  so the print output cannot disappear from the user's mental model. It opens only after a frozen
+  Menu Version publication exists; kitchen recipe/worksheet printing remains a separate Print
+  Center responsibility.
+- `docs/knowledge-base/commercial-workflows.md` records the source hierarchy, pricing algebra,
+  overhead options, approval/withdraw pattern, branch-agnostic identities, print boundary and
+  implementation matrix. `docs/wayfinder/drafts/map.md`, the commercial roadmap and `DESIGN.md`
+  now describe the same execution truth rather than the earlier local-only status.
+- Fresh evidence: application `143 files / 1,874 tests`, TypeScript, ESLint and production build
+  pass; migration repository `24 files / 587 tests`, TypeScript, ESLint and build pass; both
+  repositories pass `git diff --check`. Desktop and mobile browser checks confirm the Pricing queue,
+  withdrawal, the always-visible customer-print destination, 44px actions and zero horizontal
+  overflow at `390x844`. No web deploy, production migration or production data mutation occurred.

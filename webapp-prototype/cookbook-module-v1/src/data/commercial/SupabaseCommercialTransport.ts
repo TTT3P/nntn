@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { SupabaseCommercialSessionClient, type CommercialSessionGateway } from "./SupabaseCommercialSessionClient.ts";
 import {
   SupabaseCommercialFoundationClient,
+  type CommercialRpc,
   type CommercialFoundationGateway,
   type SupabaseCommercialTransport,
 } from "./SupabaseCommercialFoundationClient.ts";
@@ -58,37 +59,7 @@ export interface SupabaseCommercialSchemaApi {
       | "menu_publication",
   ): SupabaseSelectBuilder;
   rpc(
-    functionName:
-      | "rpc_branch_upsert"
-      | "rpc_channel_upsert"
-      | "rpc_sales_item_create"
-      | "rpc_sales_item_replace_draft"
-      | "rpc_sales_item_approve"
-      | "rpc_sales_item_reopen"
-      | "rpc_sales_item_retire"
-      | "rpc_price_set_create"
-      | "rpc_price_set_replace_draft"
-      | "rpc_price_set_activate"
-      | "rpc_price_set_retire"
-      | "rpc_sales_item_price_create"
-      | "rpc_sales_item_price_replace_draft"
-      | "rpc_sales_item_price_set_override"
-      | "rpc_sales_item_price_submit_review"
-      | "rpc_sales_item_price_approve"
-      | "rpc_sales_item_price_retire"
-      | "rpc_branch_menu_assignment_create"
-      | "rpc_branch_menu_assignment_replace_draft"
-      | "rpc_branch_menu_assignment_approve"
-      | "rpc_branch_commercial_configuration_create"
-      | "rpc_branch_commercial_configuration_replace_draft"
-      | "rpc_branch_commercial_configuration_approve"
-      | "rpc_menu_version_create"
-      | "rpc_menu_version_replace_draft"
-      | "rpc_menu_version_submit_review"
-      | "rpc_menu_version_approve"
-      | "rpc_menu_version_schedule"
-      | "rpc_menu_version_publish"
-      | "rpc_menu_version_retire",
+    functionName: CommercialRpc,
     arguments_: Readonly<Record<string, unknown>>,
   ): PromiseLike<SupabaseSchemaResult>;
 }

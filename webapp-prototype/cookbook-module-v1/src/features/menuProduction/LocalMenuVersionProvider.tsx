@@ -5,6 +5,7 @@ import {
   publishMenuVersion,
   scheduleMenuVersion,
   submitMenuVersionForReview,
+  withdrawMenuVersionReview,
   type MenuVersion,
   type MenuVersionItem,
   type PublishedMenuSnapshot,
@@ -127,6 +128,7 @@ interface LocalMenuVersionContextValue {
   persistenceStatus: "memory" | "new" | "restored" | "saved" | "rejected";
   startFromApprovedPrice(price: ApprovedSalesItemPriceProjection): void;
   submitForReview(): void;
+  withdrawReview(): void;
   approve(): void;
   schedule(): void;
   publish(): void;
@@ -192,6 +194,9 @@ export function LocalMenuVersionProvider({
     },
     submitForReview() {
       commit(submitMenuVersionForReview(version, LOCAL_ACTOR_ID, clock()), snapshot);
+    },
+    withdrawReview() {
+      commit(withdrawMenuVersionReview(version, LOCAL_ACTOR_ID, clock()), snapshot);
     },
     approve() {
       commit(approveMenuVersion(version, LOCAL_ACTOR_ID, clock()), snapshot);

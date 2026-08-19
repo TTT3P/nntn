@@ -325,9 +325,10 @@ function VersionActions({ version, actionsDisabled, dependenciesReady }: {
   const transition = (command: MenuVersionCommand, message: string) => void action.run(command, message);
   return <div className="managed-menu-version__transitions">
     {version.state === "review" && <button disabled={actionsDisabled || !readiness.ready || !dependenciesReady} type="button" onClick={() => transition({ kind: "approve", menuVersionId: version.menuVersionId, expectedRevision: version.revision }, "เจ้าของอนุมัติ Menu Version แล้ว")}>เจ้าของอนุมัติ</button>}
+    {version.state === "review" && <button className="button-link--secondary" disabled={actionsDisabled} type="button" onClick={() => transition({ kind: "withdraw_review", menuVersionId: version.menuVersionId, expectedRevision: version.revision }, "ถอน Menu Version กลับเป็นแบบร่างแล้ว")}>ถอนส่งตรวจ</button>}
     {version.state === "approved" && <><label><span>เวลาเริ่มเผยแพร่</span><input disabled={actionsDisabled} type="datetime-local" min={new Date().toISOString().slice(0, 16)} value={scheduleText} onChange={(event) => setScheduleText(event.target.value)} /></label><button disabled={actionsDisabled || scheduledAt === "" || scheduledAt < new Date().toISOString()} type="button" onClick={() => transition({ kind: "schedule", menuVersionId: version.menuVersionId, expectedRevision: version.revision, effectiveAt: scheduledAt }, "ตั้งเวลาเผยแพร่แล้ว")}>ตั้งเวลา</button></>}
     {version.state === "scheduled" && <button disabled={actionsDisabled || !dependenciesReady || version.effectiveAt === null || version.effectiveAt > new Date().toISOString()} type="button" onClick={() => transition({ kind: "publish", menuVersionId: version.menuVersionId, expectedRevision: version.revision }, "เผยแพร่ Menu Version แล้ว")}>เผยแพร่</button>}
-    {version.state === "published" && <><Link className="button-link button-link--primary" to={`/menus/${encodeURIComponent(version.menuVersionId)}/print`}>เปิดเมนูลูกค้า</Link><button className="button-link--secondary" disabled={actionsDisabled} type="button" onClick={() => transition({ kind: "retire", menuVersionId: version.menuVersionId, expectedRevision: version.revision }, "เลิกใช้ Menu Version แล้ว")}>เลิกใช้เวอร์ชันนี้</button></>}
+    {version.state === "published" && <><Link className="button-link button-link--primary" to={`/menus/${encodeURIComponent(version.menuVersionId)}/print`}>ดูและพิมพ์เมนูลูกค้า</Link><button className="button-link--secondary" disabled={actionsDisabled} type="button" onClick={() => transition({ kind: "retire", menuVersionId: version.menuVersionId, expectedRevision: version.revision }, "เลิกใช้ Menu Version แล้ว")}>เลิกใช้เวอร์ชันนี้</button></>}
     {version.state === "review" && !readiness.ready && <p className="managed-menu-version__warning">ยังอนุมัติไม่ได้: {readiness.issues.length} จุดต้องได้รับการยืนยันในแบบร่าง</p>}
     {(version.state === "review" || version.state === "scheduled") && !dependenciesReady && <p className="managed-menu-version__warning">Sales Item, ราคา หรือคอนฟิกสาขา/ช่องทางเปลี่ยนแล้ว ต้องแก้ dependency ก่อนดำเนินการต่อ</p>}
     <ActionFeedback feedback={action.feedback} />
@@ -345,6 +346,31 @@ function VersionCard({ version, actionsDisabled, dependenciesReady }: {
     <dl><div><dt>รายการ</dt><dd>{version.items.length}</dd></div><div><dt>ความพร้อม</dt><dd>{readiness.ready ? "ครบ" : `ขาด ${readiness.issues.length} จุด`}</dd></div><div><dt>Layout</dt><dd>{version.layoutTemplateId}</dd></div></dl>
     <VersionActions version={version} actionsDisabled={actionsDisabled} dependenciesReady={dependenciesReady} />
   </article>;
+}
+
+function MenuApprovalQueue({ versions, actionsDisabled, dependencySources }: {
+  readonly versions: readonly ManagedMenuVersion[];
+  readonly actionsDisabled: boolean;
+  readonly dependencySources: MenuDependencySources;
+}) {
+  const pending = versions.filter(({ state }) => state === "review");
+  return <section className="managed-menu-version__approval" aria-labelledby="menu-approval-title">
+    <header><div><h2 id="menu-approval-title">คิวรอเจ้าของอนุมัติเมนู</h2><p>Menu Version ที่ส่งตรวจถูกล็อกไม่ให้แก้ จนกว่าเจ้าของจะอนุมัติหรือถอนกลับเป็นแบบร่าง</p></div><strong>{pending.length} เวอร์ชันรอตรวจ</strong></header>
+    {pending.length === 0
+      ? <div className="module-empty"><h3>ไม่มี Menu Version ที่รอตรวจ</h3><p>แบบร่างจะเข้าคิวนี้หลังผู้จัดเตรียมกดส่งตรวจ</p></div>
+      : <div className="managed-menu-version__records">{pending.map((version) => <VersionCard key={`${version.menuVersionId}:${version.revision}`} version={version} actionsDisabled={actionsDisabled} dependenciesReady={versionDependenciesReady(version, dependencySources)} />)}</div>}
+  </section>;
+}
+
+function MenuPrintOutputs({ publications }: {
+  readonly publications: readonly PublishedMenuSnapshot[];
+}) {
+  return <section className="managed-menu-version__outputs" aria-labelledby="menu-print-outputs-title">
+    <header><div><h2 id="menu-print-outputs-title">เมนูลูกค้าและงานพิมพ์</h2><p>หน้าพิมพ์ใช้เฉพาะ frozen snapshot ที่ publish แล้ว จึงไม่ดึงราคาหรือต้นทุนสดระหว่างพิมพ์</p></div><strong>{publications.length} แบบพร้อมพิมพ์</strong></header>
+    {publications.length === 0
+      ? <div className="module-empty"><h3>ยังพิมพ์เมนูลูกค้าไม่ได้</h3><p>สร้าง ส่งตรวจ อนุมัติ ตั้งเวลา และ publish Menu Version ก่อน ระบบจึงจะเปิดหน้าพิมพ์</p></div>
+      : <ul>{publications.map((publication) => <li key={publication.menuVersionId}><div><strong>{publication.title}</strong><small>รุ่น {publication.versionNumber} · เผยแพร่ {publication.publishedAt}</small></div><Link className="button-link button-link--primary" to={`/menus/${encodeURIComponent(publication.menuVersionId)}/print`}>ดูและพิมพ์</Link></li>)}</ul>}
+  </section>;
 }
 
 function StaleNotice() {
@@ -394,10 +420,13 @@ export function ManagedMenuVersionPage({ print = false }: { readonly print?: boo
   const stale = contexts.some(({ errorCode }) => errorCode !== null);
   const actionsDisabled = stale || contexts.some(({ operation }) => operation !== "idle");
   const dependencySources = { catalogItems: catalog.items, pricing: pricing.snapshot, commercial: commercial.snapshot };
+  const otherVersions = menu.snapshot.versions.filter(({ state }) => state !== "review");
   return <section className="managed-menu-version" aria-labelledby="managed-menu-version-title">
     <header className="page-heading"><div><h1 id="managed-menu-version-title">ผลิตเมนูขาย</h1><p>ตรึงรายการและราคาที่อนุมัติเป็น Menu Version ก่อนเผยแพร่ให้ลูกค้า</p></div><span>{menu.snapshot.versions.length} เวอร์ชัน</span></header>
     {stale && <StaleNotice />}
+    <MenuApprovalQueue versions={menu.snapshot.versions} actionsDisabled={actionsDisabled} dependencySources={dependencySources} />
+    <MenuPrintOutputs publications={menu.snapshot.publications} />
     <MenuCreationSection actionsDisabled={actionsDisabled} />
-    <section className="managed-menu-version__panel" aria-labelledby="menu-version-list-title"><h2 id="menu-version-list-title">Menu Version ทั้งหมด</h2>{menu.snapshot.versions.length === 0 ? <div className="module-empty"><h3>ยังไม่มี Menu Version</h3><p>สร้างแบบร่างจากข้อมูลสาขาและราคาที่อนุมัติแล้ว</p></div> : <div className="managed-menu-version__records">{menu.snapshot.versions.map((version) => <VersionCard key={`${version.menuVersionId}:${version.revision}`} version={version} actionsDisabled={actionsDisabled} dependenciesReady={versionDependenciesReady(version, dependencySources)} />)}</div>}</section>
+    <section className="managed-menu-version__panel" aria-labelledby="menu-version-list-title"><h2 id="menu-version-list-title">Menu Version อื่นทั้งหมด</h2>{otherVersions.length === 0 ? <div className="module-empty"><h3>ยังไม่มี Menu Version อื่น</h3><p>สร้างแบบร่างจากข้อมูลสาขาและราคาที่อนุมัติแล้ว</p></div> : <div className="managed-menu-version__records">{otherVersions.map((version) => <VersionCard key={`${version.menuVersionId}:${version.revision}`} version={version} actionsDisabled={actionsDisabled} dependenciesReady={versionDependenciesReady(version, dependencySources)} />)}</div>}</section>
   </section>;
 }

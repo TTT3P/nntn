@@ -215,6 +215,73 @@ describe("SupabasePricingClient", () => {
       p_expected_revision: 2,
       p_evidence: evidence,
     });
+
+    await new SupabasePricingClient(gateway).execute({
+      kind: "withdraw_sales_item_price_review",
+      salesItemPriceId,
+      expectedRevision: 3,
+    });
+    expect(gateway.rpc).toHaveBeenLastCalledWith("rpc_sales_item_price_withdraw_review", {
+      p_id: salesItemPriceId,
+      p_expected_revision: 3,
+    });
+  });
+
+  test("accepts a review withdrawal audit that preserves price facts and returns to draft", async () => {
+    const changed = responseRows();
+    const reviewAt = "2026-08-18T10:00:00.001+00:00";
+    const withdrawnAt = "2026-08-18T10:00:00.002+00:00";
+    const evidence = {
+      calculationVersion: "pricing-v1",
+      recipeRevisionRef: "recipe-revision-001",
+      costSnapshotRef: "cost-snapshot-001",
+      scenario,
+      roundingPolicy,
+      roundingProposalText: "240",
+      manualOverride: null,
+      approvedPriceText: "240",
+    };
+    const price = (changed.sales_item_price as Record<string, unknown>[])[0]!;
+    price.state = "draft";
+    price.revision = 3;
+    price.updated_at = withdrawnAt;
+    (changed.sales_item_price_audit as Record<string, unknown>[]).push({
+      id: 2,
+      sales_item_price_id: salesItemPriceId,
+      action: "submitted_for_review",
+      actor: actorId,
+      authority: "automation",
+      at: reviewAt,
+      revision: 2,
+      detail: {
+        ...salesItemPriceDetail(),
+        state: "review",
+        calculation_evidence: evidence,
+      },
+    }, {
+      id: 3,
+      sales_item_price_id: salesItemPriceId,
+      action: "review_withdrawn",
+      actor: actorId,
+      authority: "automation",
+      at: withdrawnAt,
+      revision: 3,
+      detail: salesItemPriceDetail(),
+    });
+
+    const snapshot = await new SupabasePricingClient(transport({
+      select: vi.fn(async (table: CommercialTable) => ({ data: changed[table], error: null })),
+    })).load();
+
+    expect(snapshot.salesItemPrices[0]).toMatchObject({
+      state: "draft",
+      revision: 3,
+      auditTrail: [
+        { action: "created" },
+        { action: "submitted_for_review" },
+        { action: "review_withdrawn" },
+      ],
+    });
   });
 
   test("rejects approval evidence that does not match the deterministic calculation", async () => {

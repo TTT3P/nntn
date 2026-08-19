@@ -260,6 +260,53 @@ test("submits deterministic calculation evidence for an item price review", asyn
   })));
 });
 
+test("shows a dedicated owner approval queue and supports approval or withdrawal", async () => {
+  const execute = vi.fn(async () => undefined);
+  const reviewPrice: ManagedSalesItemPrice = {
+    ...salesItemPrice,
+    state: "review",
+    revision: 2,
+    auditTrail: [
+      ...salesItemPrice.auditTrail,
+      {
+        action: "submitted_for_review",
+        actorId,
+        authority: "automation",
+        occurredAt: "2026-08-18T01:00:00.001Z",
+      },
+    ],
+  };
+  const pricing = pricingContext({
+    execute,
+    snapshot: { priceSets: [priceSet], salesItemPrices: [reviewPrice] },
+  });
+  renderPage({ pricing });
+
+  expect(screen.getByRole("heading", { name: "คิวรอเจ้าของอนุมัติ" })).toBeVisible();
+  expect(screen.getByText("1 รายการรอตรวจ")).toBeVisible();
+
+  fireEvent.click(screen.getByRole("button", { name: "เจ้าของอนุมัติราคา" }));
+  await waitFor(() => expect(execute).toHaveBeenCalledWith(expect.objectContaining({
+    kind: "approve_sales_item_price",
+    salesItemPriceId,
+    expectedRevision: 2,
+  })));
+
+  fireEvent.click(screen.getByRole("button", { name: "ถอนส่งตรวจ" }));
+  await waitFor(() => expect(execute).toHaveBeenCalledWith({
+    kind: "withdraw_sales_item_price_review",
+    salesItemPriceId,
+    expectedRevision: 2,
+  }));
+});
+
+test("shows an explicit empty approval inbox when no price is waiting", () => {
+  renderPage();
+
+  expect(screen.getByRole("heading", { name: "คิวรอเจ้าของอนุมัติ" })).toBeVisible();
+  expect(screen.getByText("ไม่มีราคาที่รอเจ้าของตรวจ")).toBeVisible();
+});
+
 test("activates a Price Set only after every non-retired linked item price is approved", async () => {
   const approvedPrice: ManagedSalesItemPrice = {
     ...salesItemPrice,

@@ -8,6 +8,7 @@ import {
   replacePriceSetDraftRoundingPolicy,
   setManualPriceOverride,
   submitSalesItemPriceForReview,
+  withdrawSalesItemPriceReview,
   type PriceSet,
   type PricingScenarioInput,
   type RoundingPolicy,
@@ -66,6 +67,7 @@ interface LocalPricingContextValue {
   updateScenario(scenario: PricingScenarioInput): void;
   setManualOverride(priceText: string, reason: string): void;
   submitForReview(): void;
+  withdrawReview(): void;
   approve(): void;
   activate(): void;
   reset(): void;
@@ -104,6 +106,9 @@ export function LocalPricingProvider({
     },
     submitForReview() {
       setSalesItemPrice((current) => submitSalesItemPriceForReview(current, AUTOMATION, clock()));
+    },
+    withdrawReview() {
+      setSalesItemPrice((current) => withdrawSalesItemPriceReview(current, OWNER, clock()));
     },
     approve() {
       setSalesItemPrice((current) => approveSalesItemPrice(current, OWNER, clock()));
