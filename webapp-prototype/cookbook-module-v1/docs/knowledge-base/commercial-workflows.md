@@ -1,5 +1,9 @@
 # Commercial Workflow Knowledge Base
 
+สำหรับลำดับอำนาจของสูตร วัตถุดิบ หน่วย purchase pack, yield และ Cost Snapshot ดู
+[`ingredient-food-cost-provenance.md`](./ingredient-food-cost-provenance.md). Commercial
+workflow ต้องรับ Food Cost เป็น snapshot และไม่มีสิทธิ์เขียนกลับไปแก้ Recipe/Ingredient.
+
 สถานะ: อธิบาย contract ที่ระบบใช้จริง ณ 2026-08-19 ไม่ใช่ข้อมูลสูตรอาหาร และไม่ใช่
 คู่มือบัญชีหรือคำรับรองว่าระบบถูก deploy แล้ว
 

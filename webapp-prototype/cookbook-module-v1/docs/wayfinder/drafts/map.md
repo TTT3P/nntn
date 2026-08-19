@@ -59,6 +59,11 @@ The R&D model may be prototyped locally before CP7, but production authority and
 - Recipe/Menu R&D remains local-only; promotion/campaign calculation, settlement/accounting,
   external marketplace APIs and production notification delivery remain later capabilities.
 
+Ingredient/Food Cost authority, purchase-pack, unit, yield, snapshot and legacy-reconciliation
+rules are recorded in
+[`../../knowledge-base/ingredient-food-cost-provenance.md`](../../knowledge-base/ingredient-food-cost-provenance.md).
+Legacy cost quantities remain evidence only and cannot overwrite current kitchen Recipe facts.
+
 ## Not yet specified
 
 - Final production persistence shape for the approved Ingredient Master and mappings.

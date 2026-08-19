@@ -8,6 +8,11 @@ The Cookbook can preserve and print recipes, but ingredient identity, cost prove
 
 Preserve source facts first; derive cost second. Cookbook owns culinary identity and Food Cost projection, while Stock remains the operational inventory owner.
 
+The operational source hierarchy, three distinct quantity notions, unit/yield evidence rules and
+legacy reconciliation boundary are maintained in
+[`../knowledge-base/ingredient-food-cost-provenance.md`](../knowledge-base/ingredient-food-cost-provenance.md).
+Current kitchen Recipe/SOP/portion facts outrank legacy cost-converted quantities.
+
 ## Target Outcome
 
 TINE can maintain Recipe Masters and Cookbook Ingredients, see reproducible batch/portion/menu cost, understand every missing input, export or restore data safely, and use a production-quality interface without Cookbook mutating Stock V1/V2.

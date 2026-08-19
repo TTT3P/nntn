@@ -100,6 +100,11 @@ V1 ใช้ organization เดียวคือ NNTN แต่:
 
 ## 6. Domain Model
 
+ลำดับอำนาจของข้อมูลและกฎแยก `kitchenSourceQuantity`, `servicePortion`, `costBasis`,
+purchase pack, conversion, yield และ Cost Snapshot อยู่ใน
+[`knowledge-base/ingredient-food-cost-provenance.md`](./knowledge-base/ingredient-food-cost-provenance.md).
+Recipe/SOP/portion ที่ครัวยืนยันล่าสุดเป็น source of truth; ข้อมูลต้นทุนเก่าห้ามเขียนทับ.
+
 ### `IngredientRef`
 
 อ้างวัตถุดิบ canonical ด้วย `ingredient_id` และชื่อสำหรับแสดงผล Prototype ใช้ fixture ID เดิม เมื่อเชื่อม Supabase ต้องชี้ไปยัง ingredient master เดียวกับ NNTN ห้ามสร้างรายการซ้ำเพราะชื่อสะกดต่างกัน
