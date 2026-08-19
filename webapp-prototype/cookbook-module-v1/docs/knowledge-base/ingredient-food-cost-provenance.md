@@ -109,8 +109,19 @@ Price Set หรือ Menu Version ที่เผยแพร่ไปแล�
 
 ## 7. Legacy reconciliation boundary
 
-ระบบ `cookingbook` เดิมถูก drop จาก production เมื่อ 2026-08-18. หลักฐานเก่าอ่านจาก backup
-`hvrww-full-20260818T013433Z.sql` และ `CookingBook_NNTN_v9.0.xlsx` เท่านั้น.
+ต้องแยก Supabase สอง project ให้ชัด:
+
+- `hvrwwlhgwzueuglyjoxz` คือ **COOKBOOK MASTER ใหม่**. Legacy `cookingbook` schema ใน project
+  นี้ถูก drop เมื่อ 2026-08-18 และถูกแทนด้วย `cookbook_commercial` สำหรับ commercial stack.
+- `emjqulzikpxorvpaaiww` คือ **production ระบบเดิม** ที่ยังมี
+  `cookingbook.ingredients`, `recipes`, `bom_items`, `recipe_costs` และ `public.items`.
+  ข้อมูลนี้เป็น production-current สำหรับระบบเดิม แต่เป็น `legacy-current-cost` สำหรับ
+  Cookbook ใหม่: อ่านเพื่อสร้าง versioned Cost Snapshot ได้ แต่ห้ามเขียนกลับหรือถือเป็น
+  Kitchen Recipe SOT.
+
+หลักฐาน frozen สำหรับการตรวจย้อนหลังคือ backup `hvrww-full-20260818T013433Z.sql` และ
+`CookingBook_NNTN_v9.0.xlsx`. การอ่าน live legacy project ต้องบันทึก project ref, as-of time,
+source rows/hash และห้ามแทนที่ frozen evidence โดยไม่มี reconciliation.
 
 Seam ที่นำกลับมาใช้ได้:
 
