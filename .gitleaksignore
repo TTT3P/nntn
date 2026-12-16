@@ -1,0 +1,31 @@
+# gitleaks allowlist — 2026-12-16 (TINE Discord #croo 1582606670989762622 ผ่าน croo)
+# jwt = Supabase anon key (role=anon, ref emjqulzikpxorvpaaiww) ที่อยู่บน main/Pages สาธารณะอยู่แล้ว
+# generic-api-key = ค่าปลอมในไฟล์ test (sb_publishable_ + ตัวเลข 20 หลัก, UUID ตัวอย่าง) ไม่ตรงคีย์/ผู้ใช้จริง
+08da898a70cf73207124e97c592acce0a25abfcd:webapp-prototype/cookbook-module-v1/src/features/branches/ManagedCommercialFoundationEditor.test.tsx:generic-api-key:13
+513f660f42330c98400a2be4c823eca69b0f2646:webapp-prototype/cookbook-module-v1/src/data/commercial/SupabaseCommercialFoundationClient.test.ts:generic-api-key:88
+513f660f42330c98400a2be4c823eca69b0f2646:webapp-prototype/cookbook-module-v1/src/data/commercial/SupabaseCommercialTransport.test.ts:generic-api-key:47
+513f660f42330c98400a2be4c823eca69b0f2646:webapp-prototype/cookbook-module-v1/src/domain/sales/commercialFoundation.test.ts:generic-api-key:51
+695b25aea99695715e854266b1ea96d71431279b:admin-bom.html:jwt:197
+695b25aea99695715e854266b1ea96d71431279b:admin-items.html:jwt:309
+695b25aea99695715e854266b1ea96d71431279b:cookbook.html:jwt:237
+695b25aea99695715e854266b1ea96d71431279b:count-log.html:jwt:83
+695b25aea99695715e854266b1ea96d71431279b:count-sheet-live-meat.html:jwt:215
+695b25aea99695715e854266b1ea96d71431279b:hub-delivery.html:jwt:476
+695b25aea99695715e854266b1ea96d71431279b:index.html:jwt:348
+695b25aea99695715e854266b1ea96d71431279b:meeting.html:jwt:301
+695b25aea99695715e854266b1ea96d71431279b:po-receive.html:jwt:618
+695b25aea99695715e854266b1ea96d71431279b:stock-dispense.html:jwt:538
+695b25aea99695715e854266b1ea96d71431279b:stock-form.html:jwt:275
+695b25aea99695715e854266b1ea96d71431279b:wireframes/admin-sop.html:jwt:327
+695b25aea99695715e854266b1ea96d71431279b:wireframes/print-recipe.html:jwt:286
+695b25aea99695715e854266b1ea96d71431279b:wireframes/sop-review.html:jwt:258
+a1b6076870996c988cd75b9531e1f17ff33a1c14:webapp-prototype/cookbook-module-v1/src/app/App.test.tsx:generic-api-key:139
+a1b6076870996c988cd75b9531e1f17ff33a1c14:webapp-prototype/cookbook-module-v1/src/data/commercial/SupabaseCommercialConfig.test.ts:generic-api-key:8
+a1b6076870996c988cd75b9531e1f17ff33a1c14:webapp-prototype/cookbook-module-v1/src/data/commercial/SupabaseCommercialTransport.test.ts:generic-api-key:41
+a1b6076870996c988cd75b9531e1f17ff33a1c14:webapp-prototype/cookbook-module-v1/src/features/branches/ManagedCommercialFoundationProvider.test.tsx:generic-api-key:15
+a1b6076870996c988cd75b9531e1f17ff33a1c14:webapp-prototype/cookbook-module-v1/src/features/modules/CookbookModulePages.test.tsx:generic-api-key:13
+da2f7cfd54c2e7dac6a18cf4a10e9fcfa4f1855c:webapp-prototype/cookbook-module-v1/src/data/commercial/SupabaseCommercialSessionClient.test.ts:generic-api-key:20
+da2f7cfd54c2e7dac6a18cf4a10e9fcfa4f1855c:webapp-prototype/cookbook-module-v1/src/features/auth/ManagedOwnerAuthBoundary.test.tsx:generic-api-key:12
+eb874683cbedef8d997c7693e56ef5d7ebb5592f:webapp-prototype/cookbook-module-v1/src/domain/sales/commercialFoundation.test.ts:generic-api-key:14
+eb874683cbedef8d997c7693e56ef5d7ebb5592f:webapp-prototype/cookbook-module-v1/src/domain/sales/commercialFoundation.test.ts:generic-api-key:54
+eb874683cbedef8d997c7693e56ef5d7ebb5592f:webapp-prototype/cookbook-module-v1/src/domain/sales/commercialFoundation.test.ts:generic-api-key:77

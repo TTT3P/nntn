@@ -1,0 +1,3754 @@
+{
+  "schemaVersion": "cookbook-owner-recipe-decisions-v1",
+  "decisionSetId": "owner-origin-review-decisions-2026-08-15",
+  "policy": {
+    "sourceLed": true,
+    "dryRunOnly": true,
+    "v6Mutation": false,
+    "databaseWrite": false,
+    "publication": false,
+    "deployment": false
+  },
+  "decisions": [
+    {
+      "decisionId": "owner-2026-08-15-rcp-011-current-composition",
+      "recipeCodes": [
+        "RCP-011",
+        "SRCP-020"
+      ],
+      "kind": "supersession",
+      "ownerConfirmation": "ถูกต้อง rcp026 ไข่ 2 ฟอง รสดีครึ่งช้อนชา; ยืนยันวิธีผสม SRCP-020 ถูกทั้งหมด",
+      "recordedIn": "docs/handoffs/2026-08-14-origin-scan-visual-review.md",
+      "evidenceRefs": [
+        "source-eeea0af805f1bd254041:page:4",
+        "owner-conversation:2026-08-15:fish-sauce-minced-beef"
+      ],
+      "selectedValue": {
+        "menuComposition": {
+          "mincedBeef": "75 g ต่อเสิร์ฟ",
+          "softEggComponent": "RCP-026 จำนวน 1 เสิร์ฟ"
+        },
+        "component": "SRCP-020",
+        "componentName": "เครื่องปรุงข้าวเนื้อสับคั่วน้ำปลา (30 เสิร์ฟ)",
+        "batch": {
+          "fishSauce": "150 g",
+          "whiteSugar": "60 g",
+          "darkSoySauce": "30 g",
+          "msg": "120 g",
+          "finalVolume": "300 ml"
+        },
+        "serviceUsage": "2 ช้อนชา (10 ml) ต่อเสิร์ฟ",
+        "method": [
+          "ชั่งน้ำปลา น้ำตาลทรายขาว ซีอิ๊วดำ และผงชูรสลงภาชนะตวง",
+          "คนจนน้ำตาลและผงชูรสละลายหมด หากไม่ละลายให้อุ่นไฟอ่อนโดยห้ามเดือด",
+          "เติมน้ำเปล่าจนปริมาตรรวม 300 ml แล้วคนให้เข้ากัน",
+          "ใส่ขวด ปิดฝา และติดวันที่ผสม",
+          "เขย่าขวดก่อนตักใช้ทุกครั้ง"
+        ]
+      },
+      "losingEvidence": [
+        "old direct per-serving fish sauce, sugar, dark soy sauce, and MSG lines"
+      ],
+      "decidedAt": "2026-08-15"
+    },
+    {
+      "decisionId": "owner-2026-08-15-rcp-026-soft-egg",
+      "recipeCodes": [
+        "RCP-026",
+        "RCP-011"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "ไข่ข้นก็มีสูตรของมัน",
+      "recordedIn": "docs/handoffs/2026-08-14-origin-scan-visual-review.md",
+      "evidenceRefs": [
+        "source-eeea0af805f1bd254041:page:47",
+        "owner-conversation:2026-08-15:soft-egg"
+      ],
+      "selectedValue": {
+        "yield": "1 portion",
+        "ingredients": [
+          {
+            "name": "ไข่ไก่",
+            "quantity": "2 ฟอง"
+          },
+          {
+            "name": "รสดีก๋วยเตี๋ยวเข้มข้น",
+            "quantity": "1/2 ช้อนชา",
+            "costEvidence": "2 g",
+            "ingredientIdentityState": "owner_confirmed"
+          },
+          {
+            "name": "น้ำมันพืช",
+            "quantity": "1/2 ช้อนโต๊ะ"
+          }
+        ],
+        "method": [
+          "ปรุงไข่กับรสดีก๋วยเตี๋ยวเข้มข้น 1/2 ช้อนชา",
+          "ตั้งกระทะไฟอ่อนและใส่น้ำมัน",
+          "เทไข่และใช้ส้อมคนรวบจนได้ที่",
+          "ปิดไฟและวางบนข้าว"
+        ]
+      },
+      "losingEvidence": [
+        "RosDee 1 g owner DOCX candidate",
+        "RosDee 2.5 g legacy-derived candidate"
+      ],
+      "decidedAt": "2026-08-15"
+    },
+    {
+      "decisionId": "owner-2026-08-15-rcp-011-station-method",
+      "recipeCodes": [
+        "RCP-011"
+      ],
+      "kind": "method",
+      "ownerConfirmation": "ถูก",
+      "recordedIn": "docs/handoffs/2026-08-14-origin-scan-visual-review.md",
+      "evidenceRefs": [
+        "owner-conversation:2026-08-15:fish-sauce-minced-beef-method"
+      ],
+      "selectedValue": {
+        "ingredients": [
+          {
+            "name": "กระเทียมปั่น",
+            "quantity": "1 ช้อนชา"
+          },
+          {
+            "name": "พริกแดงจินดา",
+            "quantity": "1/2 ช้อนชา",
+            "costEvidence": "2.5 g"
+          },
+          {
+            "name": "พริกเขียวจินดา",
+            "quantity": "1/2 ช้อนชา",
+            "costEvidence": "2.5 g"
+          }
+        ],
+        "method": [
+          "ผัดกระเทียมปั่นจนสุกเป็นสีน้ำตาลแล้วตักพัก",
+          "รวนเนื้อสับจนสุก",
+          "ใส่กระเทียมกลับลงผัด",
+          "ใส่ SRCP-020 แล้วผัดให้เข้ากัน",
+          "ใส่พริกแดงและพริกเขียวแล้วผัดให้เข้ากัน"
+        ]
+      },
+      "losingEvidence": [
+        "SRCP-005 กระเทียมเจียว 5 g as current component"
+      ],
+      "decidedAt": "2026-08-15"
+    },
+    {
+      "decisionId": "owner-2026-08-16-rcp-008-009-intentional-salt-variants",
+      "recipeCodes": [
+        "RCP-008",
+        "RCP-009"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "ใช่ครับ ให้ความเค็มมันต่างกัน; ยืนยันว่าใช้วิธีหมักและตากเดียวกัน",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "source-eeea0af805f1bd254041:page:34",
+        "source-eeea0af805f1bd254041:page:35",
+        "owner-conversation:2026-08-16:rcp-008-009-salt-variants"
+      ],
+      "selectedValue": {
+        "sharedBatchBasis": "เนื้อสันนอกดิบ 1000 g ต่อสูตร",
+        "sharedIngredients": [
+          {
+            "name": "สันนอก (ดิบ)",
+            "quantity": "1000 g"
+          },
+          {
+            "name": "รสดีก๋วยเตี๋ยวเข้มข้น",
+            "quantity": "10 g"
+          },
+          {
+            "name": "น้ำตาลทรายไม่ขัดสี",
+            "quantity": "20 g"
+          },
+          {
+            "name": "ผงชูรส (อายิโนะโมะโต๊ะ)",
+            "quantity": "20 g"
+          },
+          {
+            "name": "ซอสหอยนางรม (ไฮนซ์)",
+            "quantity": "80 g"
+          },
+          {
+            "name": "พริกไทยดำเม็ด (ง่วนสูน)",
+            "quantity": "4 g"
+          }
+        ],
+        "variants": {
+          "RCP-008": {
+            "usage": "เนื้อแดด (กับแกล้ม)",
+            "seaSalt": "2 g"
+          },
+          "RCP-009": {
+            "usage": "เนื้อแดด (ข้าวขยำ)",
+            "seaSalt": "4 g"
+          }
+        },
+        "sharedMethod": [
+          "หมักเนื้อตามสูตร 1 ชั่วโมง",
+          "หากแดดแรง ตาก 1 ชั่วโมง จากนั้นกลับด้านและตากต่ออีก 30 นาที",
+          "หากแดดไม่แรง ตากต่อเนื่อง 3 ชั่วโมงโดยไม่ต้องกลับด้าน"
+        ]
+      },
+      "losingEvidence": [
+        "Any deduplication that collapses RCP-008 and RCP-009 into one formula",
+        "Compiled batch 1000 g labels remain unapproved as final yield because 1000 g is the raw beef basis"
+      ],
+      "decidedAt": "2026-08-16"
+    },
+    {
+      "decisionId": "owner-2026-08-16-rcp-003-current-one-kilogram-formula",
+      "recipeCodes": [
+        "RCP-003"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "ตอนนี้ใช้เป็นเนื้อสะโพก; ยืนยันแบตช์เนื้อ 1 กก. ตาม V3; ของเหลว 60 ml ใช้น้ำแข็ง ถ้าไม่มีใช้น้ำเย็น; ยืนยันวิธีหมัก 4 ขั้นตอน",
+      "recordedIn": "docs/handoffs/2026-08-14-origin-source-identity-review.md",
+      "evidenceRefs": [
+        "source-eeea0af805f1bd254041:page:73",
+        "owner-conversation:2026-08-16:rcp-003-current-formula"
+      ],
+      "selectedValue": {
+        "batchBasis": "เนื้อสะโพก 1 kg",
+        "ingredients": [
+          {
+            "name": "เนื้อสะโพกก้อน (ดิบ)",
+            "quantity": "1000 g"
+          },
+          {
+            "name": "โชยุ (ARO)",
+            "quantity": "40 ml"
+          },
+          {
+            "name": "ซอสหอยนางรม (ไฮนซ์)",
+            "quantity": "40 g"
+          },
+          {
+            "name": "น้ำตาลทรายไม่ขัดสี",
+            "quantity": "8 g"
+          },
+          {
+            "name": "ผงเบนลี่",
+            "quantity": "1 ซอง"
+          },
+          {
+            "name": "น้ำมันปาล์ม",
+            "quantity": "40 g"
+          },
+          {
+            "name": "น้ำแข็ง",
+            "quantity": "60 ml",
+            "fallback": "ถ้าไม่มีใช้น้ำเย็น 60 ml"
+          }
+        ],
+        "method": [
+          "คลี่เนื้อสะโพกที่หั่นแล้วไม่ให้ชิ้นเนื้อติดกัน",
+          "ใส่โชยุ ซอสหอยนางรม น้ำตาลทรายไม่ขัดสี ผงเบนลี่ น้ำมันปาล์ม และน้ำแข็ง หากไม่มีน้ำแข็งให้ใช้น้ำเย็นแทน",
+          "ขยำจนเครื่องปรุงซึมเข้าเนื้อและเนื้อมีลักษณะเนียนนุ่ม",
+          "บรรจุถุงละ 1 กิโลกรัม แล้วเก็บรักษาความเย็น"
+        ]
+      },
+      "losingEvidence": [
+        "owner DOCX 5 kg เนื้อลูกมะพร้าว formula retained as earlier lineage",
+        "V3 น้ำเปล่า 60 ml wording superseded by owner-confirmed ice-first operation",
+        "compiled batch 1081 g yield label remains unapproved because ingredient totals do not establish that yield"
+      ],
+      "decidedAt": "2026-08-16"
+    },
+    {
+      "decisionId": "owner-2026-08-15-rcp-029-beef-stock",
+      "recipeCodes": [
+        "RCP-029",
+        "RCP-027"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "1 ช้อนโต๊ะครับ พูนๆ 20 กรัมนั่นแหละ",
+      "recordedIn": "docs/handoffs/2026-08-14-origin-scan-visual-review.md",
+      "evidenceRefs": [
+        "source-eeea0af805f1bd254041:page:72",
+        "ufs-product:68556265",
+        "owner-conversation:2026-08-15:beef-stock"
+      ],
+      "selectedValue": {
+        "product": {
+          "name": "ซุปรสเนื้อ ตราคนอร์ 1.5 กิโลกรัม",
+          "productCode": "68556265",
+          "cu": "8850144068105"
+        },
+        "preparation": {
+          "powder": "1 ช้อนโต๊ะพูน ๆ (20 g)",
+          "boilingWater": "1 L"
+        },
+        "rcp027ServiceUsage": "4 ช้อนโต๊ะ (60 ml) prepared stock"
+      },
+      "losingEvidence": [
+        "คนอร์ซุปรสเนื้อชนิดก้อน 15 g identity",
+        "45 ml RCP-027 usage",
+        "RosDee product identity"
+      ],
+      "decidedAt": "2026-08-15"
+    },
+    {
+      "decisionId": "owner-2026-08-15-rcp-027-station-measures",
+      "recipeCodes": [
+        "RCP-027"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "นอกนั้นตามคุณว่า; ยืนยันเนื้อเสือร้องไห้ออส 75 กรัม ข้าวสุก 180 กรัมจากข้าวดิบ 80 กรัม คงข้าวคั่ว/ผักชีฝรั่ง/พริกป่นเป็นกรัมตาม DOCX และเนื้อสไลซ์มาแล้วให้หั่นพอดีคำก่อนย่าง",
+      "recordedIn": "docs/handoffs/2026-08-14-origin-scan-visual-review.md",
+      "evidenceRefs": [
+        "source-f9797389ceb9d47351db:text:1:line:29",
+        "source-f9797389ceb9d47351db:text:1:line:95",
+        "source-f9797389ceb9d47351db:text:1:line:96",
+        "source-f9797389ceb9d47351db:text:1:line:97",
+        "source-f9797389ceb9d47351db:text:1:line:98"
+      ],
+      "selectedValue": {
+        "mainComponents": [
+          {
+            "name": "เนื้อเสือร้องไห้ออส",
+            "quantity": "75 g ต่อเสิร์ฟ"
+          },
+          {
+            "name": "ข้าวหอมมะลิหุงสุก",
+            "quantity": "180 g ต่อเสิร์ฟ",
+            "costEvidence": "ข้าวหอมมะลิดิบ 80 g"
+          }
+        ],
+        "supportingIngredients": [
+          {
+            "name": "ข้าวคั่ว",
+            "quantity": "5 g"
+          },
+          {
+            "name": "ผักชีฝรั่ง",
+            "quantity": "5 g"
+          },
+          {
+            "name": "พริกป่น",
+            "quantity": "4 g"
+          }
+        ],
+        "stationMeasures": [
+          {
+            "name": "ผงลาบรสดี",
+            "quantity": "1 ช้อนชา"
+          },
+          {
+            "name": "น้ำปลา",
+            "quantity": "1 ช้อนชา"
+          },
+          {
+            "name": "ผงชูรส",
+            "quantity": "1/2 ช้อนชา"
+          },
+          {
+            "name": "RCP-020 น้ำยำ",
+            "quantity": "1 ช้อนชา"
+          },
+          {
+            "name": "น้ำมะนาวสด",
+            "quantity": "1 ช้อนชา"
+          },
+          {
+            "name": "หอมแดง",
+            "quantity": "1 หัว"
+          },
+          {
+            "name": "น้ำสต๊อกเนื้อที่ผสมแล้ว",
+            "quantity": "4 ช้อนโต๊ะ"
+          }
+        ],
+        "method": [
+          "หั่นเนื้อเสือร้องไห้ออสที่สไลซ์มาแล้วเป็นชิ้นพอดีคำ แล้วนำไปย่างจนสุก",
+          "ต้มน้ำสต๊อกเนื้อที่ผสมแล้ว 4 ช้อนโต๊ะให้เดือด แล้วเทลงอ่างผสม",
+          "ใส่เนื้อย่าง ผงลาบรสดี น้ำปลา ผงชูรส RCP-020 น้ำยำ น้ำมะนาวสด และพริกป่น แล้วคลุกให้เข้ากัน",
+          "ใส่หอมแดง ผักชีฝรั่ง และข้าวคั่ว โดยแบ่งผักชีฝรั่งและข้าวคั่วบางส่วนจากปริมาณรวมไว้ตกแต่ง แล้วคลุกเบา ๆ",
+          "ตักราดบนข้าวหอมมะลิหุงสุก 180 กรัม แล้วตกแต่งด้วยผักชีฝรั่งและข้าวคั่วที่แบ่งไว้"
+        ]
+      },
+      "losingEvidence": [
+        "หอมแขก 10 g",
+        "45 ml prepared stock"
+      ],
+      "decidedAt": "2026-08-15"
+    },
+    {
+      "decisionId": "owner-2026-08-16-rcp-014-current-fish-sauce-formula",
+      "recipeCodes": [
+        "RCP-014"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "น้ำต้มสุก 50 ml; ใช้น้ำมะนาวขวดฟ้าไทย; น้ำปลาทิพรสชั่ง 250 กรัม; ยืนยันวิธี 4 ขั้นตอน",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "source-02836e13da15b06087d3:paragraph:493..end",
+        "source-eeea0af805f1bd254041:page:57",
+        "owner-conversation:2026-08-16:rcp-014-current-formula"
+      ],
+      "selectedValue": {
+        "ingredients": [
+          {
+            "name": "พริกขี้หนู",
+            "quantity": "60 g"
+          },
+          {
+            "name": "กระเทียมจีน",
+            "quantity": "160 g"
+          },
+          {
+            "name": "น้ำปลาทิพรส",
+            "quantity": "250 g",
+            "measurementMethod": "ชั่ง"
+          },
+          {
+            "name": "น้ำต้มสุก",
+            "quantity": "50 ml"
+          },
+          {
+            "name": "น้ำมะนาวขวดฟ้าไทย",
+            "quantity": "15 ml"
+          },
+          {
+            "name": "น้ำตาลทรายไม่ขัดสี",
+            "quantity": "15 g"
+          },
+          {
+            "name": "ผงชูรส (อายิโนะโมะโต๊ะ)",
+            "quantity": "5 g"
+          }
+        ],
+        "method": [
+          "หั่นพริกขี้หนูและกระเทียมจีนเป็นชิ้นบาง ๆ",
+          "ใส่น้ำมะนาวขวดฟ้าไทย ผงชูรส และน้ำตาลทรายไม่ขัดสี แล้วคลุกจนน้ำตาลและผงชูรสละลาย",
+          "เทน้ำปลาทิพรสและน้ำต้มสุกลงโหล แล้วคนให้เข้ากัน",
+          "ใส่พริกขี้หนูและกระเทียมจีนที่คลุกเครื่องปรุงไว้ลงในโหล แล้วคนให้เข้ากัน"
+        ]
+      },
+      "losingEvidence": [
+        "Owner DOCX typo น้ำเปล่าต้มสุก 50 ล.",
+        "Compiled น้ำปลาทิพรส 250 ml",
+        "Older น้ำมะนาว ARO (Frozen Tahiti) identity",
+        "Compiled batch 555 g label remains unapproved as final yield"
+      ],
+      "decidedAt": "2026-08-16"
+    },
+    {
+      "decisionId": "owner-2026-08-16-rcp-015-current-multipurpose-sauce",
+      "recipeCodes": [
+        "RCP-015"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "ใช้ซอสหอยนางรมแม่ครัว น้ำตาลทรายไม่ขัดสี ฝาเขียวภูเขาทอง เหล้าจีนชั่ง ผงชูรส ARO คนอร์ไก่ฮ่องกงตัวเดิม; ยืนยันวิธีและการเก็บ",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "source-02836e13da15b06087d3:paragraph:178..paragraph:193",
+        "source-eeea0af805f1bd254041:page:58",
+        "owner-conversation:2026-08-16:rcp-015-current-formula"
+      ],
+      "selectedValue": {
+        "ingredients": [
+          {
+            "name": "ซอสหอยนางรม (แม่ครัว)",
+            "quantity": "500 g"
+          },
+          {
+            "name": "น้ำตาลทรายไม่ขัดสี",
+            "quantity": "75 g"
+          },
+          {
+            "name": "ซอสปรุงรสฝาเขียว (ภูเขาทอง)",
+            "quantity": "38 g"
+          },
+          {
+            "name": "คนอร์ไก่ฮ่องกง",
+            "quantity": "60 g"
+          },
+          {
+            "name": "พริกไทยขาวป่น",
+            "quantity": "2.5 g"
+          },
+          {
+            "name": "เหล้าจีน (ตราเจดีย์)",
+            "quantity": "25 g",
+            "measurementMethod": "ชั่ง"
+          },
+          {
+            "name": "ผงชูรส ARO",
+            "quantity": "50 g"
+          }
+        ],
+        "method": [
+          "ใส่ส่วนผสมทั้งหมดลงในหม้อสำหรับทำซอส",
+          "คนจนส่วนผสมละลายและเข้ากันดี",
+          "เปิดไฟอ่อนและเคี่ยวจนซอสเริ่มเดือด",
+          "เมื่อซอสเดือดทั่วให้ปิดไฟและพักให้เย็น",
+          "บรรจุในภาชนะสะอาด ปิดฝาให้สนิท แล้วนำเข้าแช่เย็น"
+        ],
+        "storage": {
+          "temperature": "0–5°C",
+          "shelfLife": "ประมาณ 1 เดือนหลังผลิต",
+          "container": "ภาชนะสะอาดปิดสนิท"
+        }
+      },
+      "losingEvidence": [
+        "Owner DOCX ซอสหอยนางรมตราแพนกวิน 3 ตัว",
+        "Compiled ซอสหอยนางรม Heinz",
+        "Owner DOCX น้ำตาลทรายมิตรผล",
+        "Compiled น้ำตาลทรายขาว",
+        "Compiled เหล้าจีน 25 ml",
+        "Compiled ผงชูรสอายิโนะโมะโต๊ะ",
+        "Compiled batch 750 g label remains unapproved because confirmed ingredient amounts total 750.5 g"
+      ],
+      "decidedAt": "2026-08-16"
+    },
+    {
+      "decisionId": "owner-2026-08-16-rcp-016-current-fried-rice-powder",
+      "recipeCodes": [
+        "RCP-016"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "ผงชูรสใช้ ARO น้ำตาลทรายไม่ขัดสี และผงปรุงรสฮ่องกงกับคนอร์ไก่ฮ่องกงเป็นสองวัตถุดิบแยกกัน; ยืนยันขั้นตอน",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "source-02836e13da15b06087d3:paragraph:96..paragraph:111",
+        "source-eeea0af805f1bd254041:page:78",
+        "owner-conversation:2026-08-16:rcp-016-current-formula"
+      ],
+      "selectedValue": {
+        "ingredients": [
+          {
+            "name": "เกลือสมุทร",
+            "quantity": "10 g"
+          },
+          {
+            "name": "ผงปรุงรสฮ่องกง",
+            "quantity": "20 g"
+          },
+          {
+            "name": "ผงชูรส ARO",
+            "quantity": "20 g"
+          },
+          {
+            "name": "คนอร์ไก่ฮ่องกง",
+            "quantity": "40 g"
+          },
+          {
+            "name": "น้ำตาลทรายไม่ขัดสี",
+            "quantity": "60 g"
+          }
+        ],
+        "formulaWeight": "150 g",
+        "method": [
+          "ใส่ส่วนผสมทั้งหมดลงในเครื่องปั่นแบบใช้มือกด",
+          "ปั่นให้ละเอียดที่สุด ระหว่างปั่นใช้ช้อนคนและตักตรวจเพื่อไม่ให้ส่วนผสมจับตัวเป็นก้อน",
+          "เมื่อได้ผงละเอียดแล้ว ให้เก็บใส่กล่องที่มีฝาปิดสนิท"
+        ],
+        "storage": {
+          "condition": "เก็บในภาชนะปิดสนิท ป้องกันความชื้น วางในที่แห้งและไม่โดนแสงแดดโดยตรง",
+          "shelfLife": "ใช้ให้หมดภายใน 1 เดือนหลังผลิต"
+        }
+      },
+      "losingEvidence": [
+        "Compiled ผงชูรสอายิโนะโมะโต๊ะ",
+        "Compiled น้ำตาลทรายขาว",
+        "Any ingredient merge between ผงปรุงรสฮ่องกง 20 g and คนอร์ไก่ฮ่องกง 40 g",
+        "Formula weight 150 g is not treated as measured post-production yield"
+      ],
+      "decidedAt": "2026-08-16"
+    },
+    {
+      "decisionId": "owner-2026-08-15-rcp-018-service-measures",
+      "recipeCodes": [
+        "RCP-018"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "กระเทียมปั่น; ยืนยันส่วนผสมและวิธีเต็ม RCP-018",
+      "recordedIn": "docs/handoffs/2026-08-14-origin-scan-visual-review.md",
+      "evidenceRefs": [
+        "source-f9797389ceb9d47351db:text:1:line:106",
+        "source-f9797389ceb9d47351db:text:1:line:107",
+        "source-f9797389ceb9d47351db:text:1:line:108"
+      ],
+      "selectedValue": {
+        "menuComposition": [
+          {
+            "name": "เนื้อตุ๋น (เนื้อชายโครง)",
+            "quantity": "75 g"
+          },
+          {
+            "name": "RCP-015 ซอสอเนกประสงค์",
+            "quantity": "1/2 ช้อนโต๊ะ"
+          },
+          {
+            "name": "แตงกวา",
+            "quantity": "3 ชิ้น"
+          },
+          {
+            "name": "RCP-014 พริกน้ำปลา",
+            "quantity": "1 ช้อนโต๊ะ"
+          }
+        ],
+        "stationMeasures": [
+          {
+            "name": "กระเทียมปั่น",
+            "quantity": "1 ช้อนโต๊ะ",
+            "costEvidence": "15 g"
+          },
+          {
+            "name": "น้ำมันพืช",
+            "quantity": "1 ช้อนโต๊ะ",
+            "costEvidence": "15 ml"
+          },
+          {
+            "name": "กระเทียมเจียว",
+            "quantity": "1/2 ช้อนชา",
+            "costEvidence": "3 g"
+          }
+        ],
+        "method": [
+          "ตั้งกระทะไฟกลาง ใส่น้ำมันพืช 1 ช้อนโต๊ะ แล้วทอดเนื้อตุ๋น 75 กรัมจนเริ่มมีสีเข้ม",
+          "ใส่กระเทียมปั่น 1 ช้อนโต๊ะ แล้วผัดจนสุกเหลืองและมีกลิ่นหอม",
+          "ใส่ RCP-015 ซอสอเนกประสงค์ 1/2 ช้อนโต๊ะ แล้วผัดจนซอสเคลือบเนื้อและแห้งดี",
+          "ตักใส่จานแล้วโรยกระเทียมเจียว 1/2 ช้อนชา",
+          "เสิร์ฟพร้อมแตงกวา 3 ชิ้นและ RCP-014 พริกน้ำปลา 1 ช้อนโต๊ะ"
+        ]
+      },
+      "losingEvidence": [
+        "กระเทียมป่น ingredient wording"
+      ],
+      "decidedAt": "2026-08-15"
+    },
+    {
+      "decisionId": "owner-2026-08-15-rcp-070-service-measures",
+      "recipeCodes": [
+        "RCP-070"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "กระเทียมปั่น นอกนั้นตามคุณสรุป",
+      "recordedIn": "docs/handoffs/2026-08-14-origin-scan-visual-review.md",
+      "evidenceRefs": [
+        "source-f9797389ceb9d47351db:text:1:line:109",
+        "source-f9797389ceb9d47351db:text:1:line:110",
+        "source-f9797389ceb9d47351db:text:1:line:111"
+      ],
+      "selectedValue": {
+        "stationMeasures": [
+          {
+            "name": "พริกแดงจินดา",
+            "quantity": "1 ช้อนชา"
+          },
+          {
+            "name": "ต้นหอมซอย",
+            "quantity": "1 ช้อนชา"
+          },
+          {
+            "name": "กระเทียมปั่น",
+            "quantity": "1 ช้อนชา"
+          },
+          {
+            "name": "SRCP-018 ผงคั่วพริกเกลือ",
+            "quantity": "1 ช้อนโต๊ะ"
+          }
+        ]
+      },
+      "losingEvidence": [
+        "กระเทียมป่น ingredient wording",
+        "old direct oyster sauce, Maggi, sugar, and MSG annotations"
+      ],
+      "decidedAt": "2026-08-15"
+    },
+    {
+      "decisionId": "owner-2026-08-15-rcp-039-distinct-maggi-components",
+      "recipeCodes": [
+        "RCP-039",
+        "RCP-035",
+        "SRCP-021"
+      ],
+      "kind": "relationship",
+      "ownerConfirmation": "ok ตามนั้นเลยครับ; ยืนยันสูตรและวิธีผสม SRCP-021 ทั้ง 30 เสิร์ฟ",
+      "recordedIn": "docs/handoffs/2026-08-14-origin-scan-visual-review.md",
+      "evidenceRefs": [
+        "source-f9797389ceb9d47351db:text:1:line:41",
+        "source-f9797389ceb9d47351db:text:1:line:42",
+        "owner-conversation:2026-08-15:maggi-marination-versus-finishing-sauce"
+      ],
+      "selectedValue": {
+        "marinatedBeef": {
+          "component": "RCP-035",
+          "componentName": "เนื้อแม็กกี้ (หมัก)",
+          "batch": {
+            "beef": "1000 g",
+            "thaiGreenCapMaggi": "10 ml",
+            "bentleyPowder": "1 ช้อนโต๊ะ"
+          },
+          "serviceUsage": "75 g ต่อเสิร์ฟ"
+        },
+        "finishingSauce": {
+          "component": "SRCP-021",
+          "componentName": "ซอสข้าวเนื้อแม็กกี้ (30 เสิร์ฟ)",
+          "batch": {
+            "oysterSauceMaeKrua": "150 g",
+            "thaiGreenCapMaggi": "225 ml",
+            "unrefinedSugar": "120 g",
+            "msg": "60 g",
+            "finalVolume": "600 ml"
+          },
+          "batchYield": "600 ml / 30 เสิร์ฟ",
+          "serviceUsage": "1 ช้อนโต๊ะ + 1 ช้อนชา",
+          "costEvidence": "20 ml ต่อเสิร์ฟ",
+          "method": [
+            "ชั่งหรือตวงซอสหอยนางรมแม่ครัว ซอสแม็กกี้ฝาเขียว น้ำตาลทรายไม่ขัดสี และผงชูรสลงภาชนะตวง",
+            "คนจนน้ำตาลและผงชูรสละลายหมด หากไม่ละลายให้อุ่นไฟอ่อนโดยห้ามเดือด",
+            "เติมน้ำเปล่าจนปริมาตรรวม 600 ml แล้วคนให้เข้ากัน",
+            "ใส่ขวด ปิดฝา และติดวันที่ผสม",
+            "เขย่าขวดก่อนตักใช้ทุกครั้ง",
+            "ตรวจล็อตแรกให้ได้ 600 ml หรือ 30 เสิร์ฟ หากเหลือหรือขาดให้ปรับเฉพาะปริมาณน้ำ"
+          ]
+        },
+        "methodBoundary": "ทอดเนื้อหมักก่อน แล้วใส่ SRCP-021 และคลุกด้วยไฟอ่อนมาก"
+      },
+      "losingEvidence": [
+        "treating RCP-035 marination and SRCP-021 finishing sauce as one component",
+        "showing 20 ml as the primary cook-facing measure"
+      ],
+      "decidedAt": "2026-08-15"
+    },
+    {
+      "decisionId": "owner-2026-08-15-srcp-019-five-serving-production",
+      "recipeCodes": [
+        "SRCP-019",
+        "RCP-071"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "ถูก",
+      "recordedIn": "docs/handoffs/2026-08-14-origin-scan-visual-review.md",
+      "evidenceRefs": [
+        "source-da5b7ef6124b4b21b889:paragraph:4",
+        "source-da5b7ef6124b4b21b889:paragraph:25",
+        "source-f9797389ceb9d47351db:text:1:line:68"
+      ],
+      "selectedValue": {
+        "yield": "5 ถุง / 5 เสิร์ฟ",
+        "beef": "375 g",
+        "pieceTarget": "ประมาณ 10 g ต่อชิ้น",
+        "liquidBase": {
+          "retainedRiceCookerBroth": "1 L",
+          "water": "1 L"
+        },
+        "seasonings": [
+          {
+            "name": "MAGGI Seasoning Hong Kong",
+            "quantity": "1 ช้อนโต๊ะ"
+          },
+          {
+            "name": "เหล้าจีน",
+            "quantity": "1 ช้อนโต๊ะ"
+          },
+          {
+            "name": "ซีอิ๊วขาว Amoy",
+            "quantity": "1 ช้อนโต๊ะ"
+          },
+          {
+            "name": "น้ำตาลทรายไม่ขัดสี",
+            "quantity": "1 ช้อนโต๊ะ"
+          },
+          {
+            "name": "ผงชูรส",
+            "quantity": "1 ช้อนโต๊ะ"
+          }
+        ],
+        "slurry": {
+          "hongKongTapiocaStarch": "1 ช้อนโต๊ะ",
+          "cornstarch": "1 ช้อนโต๊ะ",
+          "water": "120 ml"
+        },
+        "timing": {
+          "braise": "45 นาที",
+          "afterThickening": "5 นาที"
+        },
+        "method": [
+          "หั่นเนื้อตุ๋น 375 กรัมเป็นชิ้นประมาณ 10 กรัม",
+          "ใส่น้ำซุปจากหม้อหุงข้าว 1 ลิตรและน้ำเปล่า 1 ลิตรลงหม้อ",
+          "ใส่เนื้อแล้วตุ๋นต่อ 45 นาที",
+          "ใส่ซีอิ๊วขาว Amoy, MAGGI Seasoning Hong Kong, น้ำตาลทรายไม่ขัดสี และผงชูรสอย่างละ 1 ช้อนโต๊ะ แล้วคนให้เข้ากัน",
+          "เร่งไฟจนเดือดแล้วใส่เหล้าจีน 1 ช้อนโต๊ะ",
+          "ผสมแป้งมันฮ่องกง 1 ช้อนโต๊ะและแป้งข้าวโพด 1 ช้อนโต๊ะกับน้ำ 120 ml",
+          "ขณะน้ำเดือด ค่อย ๆ เติมน้ำแป้งและคนตลอดเวลา",
+          "เมื่อข้นแล้วลดเป็นไฟกลางค่อนอ่อนและตุ๋นต่อ 5 นาที",
+          "แบ่งบรรจุ 5 ถุงสำหรับ 5 เสิร์ฟ"
+        ]
+      },
+      "losingEvidence": [
+        "ผงชูรส 1 ช้อนชา DOCX value",
+        "แป้งอย่างละ 2 ช้อนโต๊ะ ambiguity",
+        "Thai green-cap MAGGI identity"
+      ],
+      "decidedAt": "2026-08-15"
+    },
+    {
+      "decisionId": "owner-2026-08-15-rcp-071-channel-service",
+      "recipeCodes": [
+        "RCP-071"
+      ],
+      "kind": "service",
+      "ownerConfirmation": "ครับ",
+      "recordedIn": "docs/handoffs/2026-08-14-origin-scan-visual-review.md",
+      "evidenceRefs": [
+        "source-eeea0af805f1bd254041:page:19",
+        "owner-conversation:2026-08-15:braised-beef-service"
+      ],
+      "selectedValue": {
+        "common": [
+          "วางเนื้อบนข้าว",
+          "โรยผักชี",
+          "เสิร์ฟน้ำจิ้มซีฟู้ด"
+        ],
+        "delivery": "แยกน้ำเนื้อตุ๋นใส่ถ้วย",
+        "dineIn": "ราดน้ำเนื้อตุ๋นลงบนข้าว",
+        "branchReheat": "ฉีกถุงเทลงหม้อตุ๋น",
+        "centralKitchenReheat": "ไมโครเวฟไฟแรง 2 นาทีต่อถุง"
+      },
+      "losingEvidence": [
+        "microwave every service path"
+      ],
+      "decidedAt": "2026-08-15"
+    },
+    {
+      "decisionId": "owner-2026-08-16-cooked-japanese-rice-current-formula",
+      "recipeCodes": [
+        "candidate:prepared:ข้าวญี่ปุ่นหุงสุก"
+      ],
+      "kind": "supersession",
+      "ownerConfirmation": "อัปเดตสูตรข้าวญี่ปุ่นตามข้อความล่าสุด: ซาซานิชิกิ 500 กรัม น้ำสะอาด 700 กรัม น้ำมัน 10 กรัม ล้าง 6–8 รอบ พัก 10 นาที หุง 35 นาที ซุยข้าว และเก็บในกล่องพลาสติกแช่ตู้เย็นช่องธรรมดา; ยังไม่ได้ให้น้ำหนักผลผลิตหลังหุง",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "owner-conversation:2026-08-17:cooked-japanese-rice-current-formula-and-storage"
+      ],
+      "selectedValue": {
+        "batch": {
+          "rice": "500 g",
+          "riceIdentity": "ข้าวญี่ปุ่นพันธุ์ซาซานิชิกิ",
+          "water": "700 g",
+          "oil": "10 g",
+          "oilChoice": "น้ำมันรำข้าวหรือน้ำมันถั่วเหลือง"
+        },
+        "method": [
+          "นำข้าวมาซาวหรือล้างข้าว 6–8 รอบ",
+          "เมื่อล้างข้าวเสร็จ ใส่น้ำมันรำข้าวหรือน้ำมันถั่วเหลือง 10 กรัม แล้วคลุกเคล้าให้เข้ากัน จากนั้นเติมน้ำสะอาด 700 กรัม และพักทิ้งไว้ 10 นาทีก่อนนำไปหุง",
+          "เมื่อครบเวลาพัก นำข้าวไปหุง 35 นาที",
+          "เมื่อหุงครบเวลา ใช้ไม้พายซุยข้าวเพื่อไม่ให้ข้าวแฉะเกินไป จากนั้นพักไว้ในหม้อ"
+        ],
+        "storage": {
+          "container": "กล่องพลาสติก",
+          "condition": "แช่ตู้เย็นช่องธรรมดา"
+        },
+        "yieldState": "ยังไม่ได้ชั่งผลผลิตหลังหุง"
+      },
+      "losingEvidence": [
+        "สูตร candidate เดิม: ข้าวสารญี่ปุ่นดิบ 1500 ml + น้ำ 2100 ml + น้ำมันรำข้าว 1 ช้อนโต๊ะ",
+        "วิธีล้างข้าวเดิม 2 รอบ",
+        "การคำนวณผลผลิตจากผลรวมวัตถุดิบโดยไม่มีการชั่งหลังหุง",
+        "รายละเอียดการเก็บแบบอ้างอิงภายนอกที่เกินกว่าข้อความล่าสุดของเจ้าของ"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-16-rcp-017-current-basil-menu-family",
+      "recipeCodes": [
+        "RCP-017A",
+        "RCP-017B",
+        "RCP-017C",
+        "RCP-017D",
+        "RCP-017E"
+      ],
+      "kind": "supersession",
+      "ownerConfirmation": "ยืนยันชุดเมนูกะเพราปัจจุบันทั้งหมด: ข้าวสุก 180 กรัม, ใบกะเพราผสมแดง–ขาว 1:1 จำนวน 15 กรัม, พริกน้ำปลา 20 กรัมในถ้วย 1 oz, RCP-017C เปลี่ยนจากสามชั้นตุ๋นเป็นเนื้อตุ๋น, เสือร้องไห้ผัดตรงไม่ย่างและเติมสต๊อก",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "source-02836e13da15b06087d3:paragraph:72",
+        "source-02836e13da15b06087d3:paragraph:75",
+        "source-02836e13da15b06087d3:paragraph:80",
+        "source-02836e13da15b06087d3:paragraph:85",
+        "owner-conversation:2026-08-16:rcp-017-current-basil-menu-family",
+        "owner-conversation:2026-08-16:mixed-red-white-basil-policy"
+      ],
+      "selectedValue": {
+        "common": {
+          "cookedJasmineRice": "180 g ต่อจาน",
+          "vegetableOil": "1 ช้อนชา",
+          "mixedBasil": {
+            "quantity": "15 g",
+            "ratio": "กะเพราแดง:กะเพราขาว 1:1",
+            "kitchenUsage": "ผสมรวมก่อนใช้ ไม่แยกชั่งสองชนิดต่อจาน",
+            "purchasingExample": "ซื้อวันละอย่างละครึ่งกิโลกรัม"
+          },
+          "side": "RCP-014 พริกน้ำปลา 20 g ใส่ถ้วย 1 oz"
+        },
+        "sauceModes": {
+          "normal": "SRCP-009 ซอสกะเพราเผ็ดปกติ 1 ช้อนโต๊ะ",
+          "mild": "SRCP-009 ซอสกะเพราเผ็ดปกติ 1/2 ช้อนโต๊ะ",
+          "noChili": "RCP-015 ซอสอเนกประสงค์ 1 ช้อนโต๊ะ + น้ำตาลทรายไม่ขัดสี 1/2 ช้อนชา",
+          "retired": "SRCP-008 ซอสกะเพราเผ็ดน้อยเลิกผลิตแล้ว"
+        },
+        "menus": {
+          "RCP-017A": {
+            "name": "ข้าวกะเพราเนื้อโคขุนสับ",
+            "protein": "เนื้อโคขุนสับ 75 g",
+            "stock": "ไม่ใส่"
+          },
+          "RCP-017B": {
+            "name": "ข้าวกะเพราเนื้อนุ่ม",
+            "protein": "RCP-003 เนื้อสดหมักนุ่ม 75 g",
+            "preCook": "ลวกน้ำร้อนประมาณ 10 วินาทีและคนไม่ให้เนื้อติดกัน",
+            "stock": "RCP-029 น้ำสต๊อกเนื้อ 1 ช้อนโต๊ะ"
+          },
+          "RCP-017C": {
+            "name": "ข้าวกะเพราเนื้อตุ๋น",
+            "protein": "เนื้อตุ๋น 75 g",
+            "stock": "RCP-029 น้ำสต๊อกเนื้อ 1 ช้อนโต๊ะ"
+          },
+          "RCP-017D": {
+            "name": "ข้าวกะเพราเนื้อน่องลายตุ๋น",
+            "protein": "เนื้อน่องลายตุ๋น 75 g",
+            "stock": "RCP-029 น้ำสต๊อกเนื้อ 1 ช้อนโต๊ะ"
+          },
+          "RCP-017E": {
+            "name": "ข้าวกะเพราเสือร้องไห้",
+            "protein": "เนื้อเสือร้องไห้ออส 75 g",
+            "preCook": "ผัดในกระทะโดยตรง ไม่ย่างก่อน",
+            "stock": "RCP-029 น้ำสต๊อกเนื้อ 1 ช้อนโต๊ะ"
+          }
+        },
+        "service": "ตักกะเพราราดข้าวหอมมะลิหุงสุก 180 g และเสิร์ฟ RCP-014 พริกน้ำปลา 20 g แยกในถ้วย 1 oz"
+      },
+      "losingEvidence": [
+        "ตารางหัวข้อ DOCX ที่ระบุซอสกะเพรา 2 ช้อนโต๊ะ น้ำสต๊อก 2 ช้อนโต๊ะ และน้ำมัน 1 ช้อนโต๊ะ",
+        "SRCP-008 ซอสกะเพราเผ็ดน้อย 30 g ซึ่งเลิกผลิตแล้ว",
+        "การแยกใบกะเพราแดง 10 g และใบกะเพราขาว 5 g ต่อจาน",
+        "RCP-017C สามชั้นตุ๋น 75 g ในสูตรเก่า",
+        "ข้าวญี่ปุ่น/ข้าวดิบ 72 g เป็นรายการหน้างาน",
+        "RCP-014 พริกน้ำปลา 15 g ใน compiled Food Cost",
+        "ย่างเนื้อเสือร้องไห้ก่อนผัด"
+      ],
+      "decidedAt": "2026-08-16"
+    },
+    {
+      "decisionId": "owner-2026-08-16-rcp-019-current-gyudon",
+      "recipeCodes": [
+        "RCP-019",
+        "candidate:prepared:ข้าวญี่ปุ่นหุงสุก"
+      ],
+      "kind": "supersession",
+      "ownerConfirmation": "กิวด้งใช้เสือร้องไห้ออส 75 กรัมแบ่งถุงใหม่, ต้นหอมครึ่งช้อนชา, ขิงดองแดง 5 กรัม, พริกป่นญี่ปุ่น 2.5 กรัมโรยหรือแยกเสิร์ฟ, น้ำมันพืชทั่วไป และยังใส่ขิงสด 2 กรัม",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "source-02836e13da15b06087d3:paragraph:193",
+        "source-02836e13da15b06087d3:paragraph:195",
+        "source-02836e13da15b06087d3:paragraph:204",
+        "owner-conversation:2026-08-16:rcp-019-current-gyudon"
+      ],
+      "selectedValue": {
+        "main": {
+          "beef": "เนื้อเสือร้องไห้ออส 75 g แบ่งบรรจุถุงสำหรับกิวด้ง",
+          "cookedJapaneseRice": "180 g",
+          "onion": "30 g",
+          "vegetableOil": "1/2 ช้อนชา"
+        },
+        "seasoning": [
+          {
+            "name": "ซีอิ๊วญี่ปุ่น Kikkoman",
+            "quantity": "1 ช้อนโต๊ะ"
+          },
+          {
+            "name": "มิริน",
+            "quantity": "1 ช้อนชา"
+          },
+          {
+            "name": "ชิโรดาชิ Kikkoman",
+            "quantity": "1 ช้อนชา"
+          },
+          {
+            "name": "ฮอนสึยุ Kikkoman",
+            "quantity": "1 ช้อนชา"
+          },
+          {
+            "name": "สาเกญี่ปุ่น",
+            "quantity": "1 ช้อนชา"
+          },
+          {
+            "name": "น้ำตาลทรายไม่ขัดสี",
+            "quantity": "1 ช้อนชา"
+          },
+          {
+            "name": "น้ำสะอาด",
+            "quantity": "80 ml"
+          },
+          {
+            "name": "ขิงสด",
+            "quantity": "2 g"
+          }
+        ],
+        "garnish": [
+          {
+            "name": "ต้นหอมซอย",
+            "quantity": "1/2 ช้อนชา"
+          },
+          {
+            "name": "ขิงดองแดง",
+            "quantity": "5 g"
+          },
+          {
+            "name": "พริกป่นญี่ปุ่น",
+            "quantity": "2.5 g",
+            "usage": "โรยหรือแยกเสิร์ฟ ไม่ใส่ลงผัด"
+          }
+        ],
+        "method": [
+          "ตั้งกระทะไฟอ่อน ใส่น้ำมันพืช 1/2 ช้อนชาและเกลี่ยให้เคลือบกระทะ",
+          "ใส่หอมหัวใหญ่ 30 กรัม ผัดจนเริ่มนิ่มและมีกลิ่นหอม",
+          "วางเนื้อเสือร้องไห้ออส 75 กรัมทีละชิ้น ไม่ให้ติดกัน แล้วผัดให้สุกทั่วถึง",
+          "ใส่ซีอิ๊วญี่ปุ่น Kikkoman 1 ช้อนโต๊ะ ชิโรดาชิ Kikkoman 1 ช้อนชา ฮอนสึยุ Kikkoman 1 ช้อนชา และมิริน 1 ช้อนชา",
+          "เร่งไฟแรง ใส่สาเกญี่ปุ่น 1 ช้อนชาที่ขอบกระทะ แล้วผัดจนซอสเข้าเนื้อและเริ่มเดือด",
+          "ใส่น้ำตาลทรายไม่ขัดสี 1 ช้อนชา น้ำสะอาด 80 ml และขิงสด 2 กรัม แล้วผัดให้เข้ากัน",
+          "รอให้ซอสเดือดทั่วประมาณ 1 นาทีแล้วปิดไฟ"
+        ],
+        "service": "ราดเนื้อและซอสบนข้าวญี่ปุ่นหุงสุก 180 g โรยต้นหอมซอย 1/2 ช้อนชา วางขิงดองแดง 5 g และให้พริกป่นญี่ปุ่น 2.5 g สำหรับโรยหรือแยกเสิร์ฟ"
+      },
+      "losingEvidence": [
+        "เนื้อกิวด้งที่ไม่ระบุชนิด",
+        "น้ำมันมะกอก 1/2 ช้อนชาในข้อความวิธีทำ",
+        "พริกป่นญี่ปุ่น 5 g ใส่ลงผัด",
+        "พริกป่นญี่ปุ่น 2 g สำหรับเสิร์ฟ",
+        "ขิงดองแดง 20 g หรือ 1 ถ้วย",
+        "ข้าวญี่ปุ่นดิบ 72 g เป็นปริมาณหน้างาน"
+      ],
+      "decidedAt": "2026-08-16"
+    },
+    {
+      "decisionId": "owner-2026-08-16-srcp-016-water-quantity",
+      "recipeCodes": [
+        "SRCP-016"
+      ],
+      "kind": "supersession",
+      "ownerConfirmation": "น้ำเปล่า 120",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "source-4f9c3050723f7f7da789:paragraph:28..paragraph:46",
+        "owner-conversation:2026-08-16:srcp-016-water-quantity"
+      ],
+      "selectedValue": {
+        "water": "120 g",
+        "correctedMethodStep": "พอส่วนผสมทุกอย่างเข้ากัน นำน้ำพริกและกระเทียมที่ปั่นไว้มาเทผสมรวมกัน จากนั้นเติมน้ำต้มสุก 120 กรัม"
+      },
+      "losingEvidence": [
+        "ขั้นตอนใน DOCX ระบุน้ำต้มสุก 100 กรัม"
+      ],
+      "decidedAt": "2026-08-16"
+    },
+    {
+      "decisionId": "owner-2026-08-16-rcp-007b-spice-bag-method",
+      "recipeCodes": [
+        "RCP-007B"
+      ],
+      "kind": "method",
+      "ownerConfirmation": "ทุกอย่างและขั้นตอนให้เหมือนเครื่องเทศ+เครื่องปรุง-ห้ามแก้ไข.docx; ใช้กับสูตรอัปเดทโดยไม่ย้อนปริมาณวัตถุดิบ",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "source-37008549a3d60cf69417:paragraph:1..paragraph:17",
+        "owner-conversation:2026-08-16:rcp-007b-spice-bag-method",
+        "owner-conversation:2026-08-16:rcp-007b-pound-aromatics",
+        "owner-conversation:2026-08-16:origin-noodle-components-follow-docx-methods"
+      ],
+      "selectedValue": {
+        "methodSteps": [
+          "สับข่าเหลืองหยาบ แล้วโขลกหยาบ",
+          "คั่วข่าเหลืองที่โขลกแล้วจนแห้ง",
+          "บุบอบเชยพอหยาบ แล้วคั่วจนหอมโดยไม่ให้ไหม้",
+          "คั่วโป๊ยกั๊กจนหอม",
+          "คั่วพริกไทยดำเม็ด",
+          "โขลกกระเทียมจีนหยาบ",
+          "โขลกรากผักชีทั้งรากหยาบ",
+          "ใส่กระเทียมจีน รากผักชี เครื่องเทศที่คั่วไว้ทั้ง 4 ชนิด และเครื่องเทศอื่นทั้งหมดตามสูตรลงในถุงผ้าสำหรับต้ม แล้วมัดปากถุงให้แน่น",
+          "แบ่งใช้ 1 ถุงต่อหม้อเบอร์ 50; สามารถทำเป็นถุงไว้และเก็บในช่องแช่แข็งได้"
+        ],
+        "remainingMethodState": "ต้นฉบับไม่ระบุเวลาและอุณหภูมิการคั่ว รวมถึงอายุเก็บในช่องแช่แข็ง"
+      },
+      "losingEvidence": [
+        "เทเครื่องเทศทั้งหมดลงหม้อน้ำซุปโดยตรง",
+        "ข้อความเดิมที่ระบุว่ายังไม่ยืนยันการคั่ว บด หรือการเก็บ"
+      ],
+      "decidedAt": "2026-08-16"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-020-current-batch",
+      "recipeCodes": [
+        "RCP-020"
+      ],
+      "kind": "supersession",
+      "ownerConfirmation": "ตามใบลายมือ RCP-020 batch 505.0 g; รวมวัตถุดิบได้เท่าไหร่ให้ใช้เท่านั้น ไม่สร้างผลผลิตอื่นเพิ่ม",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "source-eeea0af805f1bd254041:page:59",
+        "source-f9797389ceb9d47351db:text:1:line:143..line:146",
+        "owner-conversation:2026-08-17:rcp-020-batch-505-sheet"
+      ],
+      "selectedValue": {
+        "batch": "505 g",
+        "batchMeaning": "ผลรวมวัตถุดิบตามใบสูตร ไม่ใช่น้ำหนักผลผลิตหลังเคี่ยวที่ชั่งจริง",
+        "ingredients": [
+          {
+            "name": "น้ำตาลทรายไม่ขัดสี",
+            "quantity": "100 g"
+          },
+          {
+            "name": "น้ำปลาทิพรส",
+            "quantity": "100 g"
+          },
+          {
+            "name": "น้ำตาลมะพร้าว",
+            "quantity": "55 g"
+          },
+          {
+            "name": "น้ำเปล่า",
+            "quantity": "250 g"
+          }
+        ],
+        "method": [
+          "ใส่น้ำปลาลงหม้อ ตั้งไฟกลาง รอให้เริ่มเดือดปุด ๆ และมีกลิ่นหอม",
+          "เบาไฟ ใส่น้ำตาลและน้ำเปล่า คนให้น้ำตาลละลาย",
+          "เร่งไฟกลางให้เดือด แล้วเบาไฟเคี่ยวต่ออีก 5 นาที"
+        ]
+      },
+      "losingEvidence": [
+        "batch 755 g",
+        "น้ำตาลทรายขาว 100 g",
+        "การสร้างค่าน้ำหนักผลผลิตหลังเคี่ยวโดยไม่มีการชั่งจริง"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-021-service-seasoning",
+      "recipeCodes": [
+        "RCP-021"
+      ],
+      "kind": "service",
+      "ownerConfirmation": "น้ำมะนาวสดและผงชูรสใส่เพิ่มทีหลังตอนจัดจาน: น้ำมะนาวสด 1 ช้อนชา; ใช้ RCP-020 น้ำยำ 1 ช้อนโต๊ะ; คงชื่อวัตถุดิบในระบบเป็นหอมอินเดีย 10 กรัม; หน้าร้านราดน้ำยำและโรยกระเทียมกรอบบนจาน ส่วนเดลิเวอรีแยกน้ำยำและกระเทียมกรอบ",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "source-eeea0af805f1bd254041:page:7",
+        "source-f9797389ceb9d47351db:text:1:line:54",
+        "owner-conversation:2026-08-17:rcp-021-service-seasoning",
+        "owner-conversation:2026-08-17:rcp-021-indian-onion-preserved",
+        "owner-conversation:2026-08-17:rcp-021-channel-service"
+      ],
+      "selectedValue": {
+        "base": {
+          "component": "RCP-020",
+          "quantity": "1 ช้อนโต๊ะ"
+        },
+        "addedAtService": [
+          {
+            "name": "น้ำมะนาวสด",
+            "quantity": "1 ช้อนชา"
+          },
+          {
+            "name": "ผงชูรส",
+            "quantity": "ปลายช้อน"
+          }
+        ],
+        "method": [
+          "ตัก RCP-020 น้ำยำ 1 ช้อนโต๊ะ แล้วเติมน้ำมะนาวสด 1 ช้อนชาและผงชูรสปลายช้อน",
+          "คนให้ละลายและเข้ากันก่อนนำไปจัดเสิร์ฟกับข้าวขยำเนื้อแดดเดียว"
+        ],
+        "preservedIngredient": {
+          "name": "หอมอินเดีย",
+          "quantity": "10 g"
+        },
+        "channelService": {
+          "commonAssembly": "จัดข้าว ผัก และเนื้อแดดเดียวบนจานหรือในกล่อง โดยยังไม่ใส่กระเทียมกรอบ",
+          "dineIn": "ราดน้ำยำที่ผสมแล้วลงบนข้าว และโรยกระเทียมกรอบบนจาน",
+          "delivery": "ใส่น้ำยำที่ผสมแล้วในถ้วยแยก และใส่กระเทียมกรอบในถุงซิปแยก"
+        }
+      },
+      "losingEvidence": [
+        "น้ำมะนาวสด 1 ช้อนโต๊ะ",
+        "การใส่น้ำมะนาวสดหรือผงชูรสลงใน batch RCP-020",
+        "การคัดลอกสูตร batch RCP-020 เป็นขั้นตอนของ RCP-021"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-16-rcp-022-current-picanha-fried-rice-family",
+      "recipeCodes": [
+        "RCP-022",
+        "RCP-022-M",
+        "RCP-023",
+        "RCP-023-M",
+        "RCP-055",
+        "RCP-055-M",
+        "RCP-069",
+        "RCP-069-M",
+        "SRCP-014",
+        "SRCP-015"
+      ],
+      "kind": "policy",
+      "ownerConfirmation": "ยืนยันพิคานย่าทุกเมนูใช้โมเดลเดียวกัน: SOP แยกตามจานแต่ไม่แยกตามไทย/ออสหรือ 100/200 กรัม; ชนิดและขนาดเนื้อเป็นตัวเลือกของสูตรและรายการขาย ส่วนสาขาเลือกเฉพาะรายการที่ขาย",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "source-02836e13da15b06087d3:paragraph:1..paragraph:34",
+        "source-eeea0af805f1bd254041:page:8",
+        "source-eeea0af805f1bd254041:page:87",
+        "owner-conversation:2026-08-16:rcp-022-current-picanha-fried-rice-family",
+        "owner-conversation:2026-08-16:picanha-shared-sop-and-sales-configuration-policy",
+        "owner-conversation:2026-08-16:rcp-023-basil-sauce-modes",
+        "owner-conversation:2026-08-16:rcp-023-cooked-rice-quantity",
+        "owner-conversation:2026-08-16:rcp-023-basil-quantities",
+        "owner-conversation:2026-08-16:mixed-red-white-basil-policy",
+        "owner-conversation:2026-08-16:rcp-023-mixed-basil-rice-method",
+        "owner-conversation:2026-08-16:rcp-023-current-service",
+        "owner-conversation:2026-08-16:rcp-055-garlic-confit-service",
+        "owner-conversation:2026-08-16:rcp-055-galangal-dip-service",
+        "owner-conversation:2026-08-16:garlic-confit-preparation-method",
+        "owner-conversation:2026-08-16:garlic-confit-storage-two-days",
+        "owner-conversation:2026-08-16:garlic-confit-refrigerated-submerged-service-use",
+        "owner-conversation:2026-08-16:garlic-confit-and-oil-service-quantities",
+        "owner-conversation:2026-08-16:picanha-garlic-oil-finish-modes",
+        "owner-conversation:2026-08-16:rcp-069-picanha-configuration-and-finish-mode",
+        "owner-conversation:2026-08-16:rcp-069-yakiniku-sauce",
+        "owner-conversation:2026-08-16:rcp-069-cooked-japanese-rice",
+        "owner-conversation:2026-08-16:rcp-069-stir-fried-vegetables",
+        "owner-conversation:2026-08-16:rcp-069-seafood-dip-service",
+        "owner-conversation:2026-08-16:srcp-014-water-confirmation",
+        "owner-conversation:2026-08-16:srcp-015-vegetable-quantities",
+        "owner-conversation:2026-08-16:srcp-015-microwave-blanch-wording",
+        "owner-conversation:2026-08-16:srcp-015-stir-fry-seasoning",
+        "owner-conversation:2026-08-16:srcp-015-soybean-oil-selection"
+      ],
+      "selectedValue": {
+        "identity": {
+          "canonicalRecipes": [
+            {
+              "recipeCode": "RCP-022",
+              "name": "ข้าวผัดเนื้อพิคานย่า"
+            },
+            {
+              "recipeCode": "RCP-023",
+              "name": "ข้าวคลุกกะเพราเนื้อพิคานย่า"
+            },
+            {
+              "recipeCode": "RCP-055",
+              "name": "สเต๊กเนื้อพิคานย่า"
+            },
+            {
+              "recipeCode": "RCP-069",
+              "name": "ข้าวหน้าเนื้อพิคานย่ายากินิกุ"
+            }
+          ],
+          "legacyMirrors": [
+            {
+              "legacyCode": "RCP-022-M",
+              "canonicalRecipeCode": "RCP-022"
+            },
+            {
+              "legacyCode": "RCP-023-M",
+              "canonicalRecipeCode": "RCP-023"
+            },
+            {
+              "legacyCode": "RCP-055-M",
+              "canonicalRecipeCode": "RCP-055"
+            },
+            {
+              "legacyCode": "RCP-069-M",
+              "canonicalRecipeCode": "RCP-069"
+            }
+          ],
+          "legacyMirrorPolicy": "เก็บรหัส -M/[GLASS] เพื่อ lineage เท่านั้น; ห้ามสร้าง Recipe Master หรือ SOP ซ้ำ"
+        },
+        "recipeConfiguration": {
+          "proteinOrigin": [
+            "พิคานย่าไทย",
+            "พิคานย่าออส"
+          ],
+          "proteinSize": [
+            "100 g",
+            "200 g"
+          ],
+          "rule": "ตัวเลือกต้องระบุวัตถุดิบและปริมาณที่แน่นอนเพื่อคำนวณต้นทุน แต่ไม่ทำสำเนาวิธีทำ"
+        },
+        "sharedProcedurePolicy": "เก็บวิธีซับ จี่ วัดอุณหภูมิ พัก และหั่นพิคานย่าเป็นวิธีปฏิบัติร่วมหนึ่งชุด; SOP ของแต่ละจานอ้างวิธีร่วมและเก็บเฉพาะขั้นตอนประกอบจานของตน",
+        "picanhaFinishModes": {
+          "servedOnRice": "ระหว่างกลับเนื้อ ราดน้ำมันกระเทียม 1 ช้อนโต๊ะลงบนเนื้อ; ไม่ใช้กระเทียมกงฟีเป็นกลีบ",
+          "steakPlate": "ใส่น้ำมันกระเทียม 1 ช้อนโต๊ะและกระเทียมกงฟี 3–5 กลีบลงกระทะเพื่ออุ่น แล้วจัดเสิร์ฟคู่สเต๊ก; ถ้ากลีบใหญ่และสวยใช้ 3 กลีบ"
+        },
+        "salesItemPolicy": "รายการขายผูก Recipe Master เดียวกับตัวเลือกชนิดและขนาดเนื้อที่แน่นอน จึงตั้งชื่อ ต้นทุน และราคาแยกได้โดยไม่คัดลอก SOP",
+        "branchPolicy": "สาขาเลือก Sales Item ที่ขายและพิมพ์ชุด SOP ที่ตัดสูตรซ้ำแล้ว; สาขาไม่เป็นส่วนหนึ่งของอัตลักษณ์สูตร",
+        "printPolicy": "ระบบเก็บวิธีร่วมครั้งเดียว แต่เอกสารครัวสามารถแทรกวิธีนั้นใน SOP ของแต่ละจานให้อ่านจบในใบเดียว",
+        "componentRecipes": {
+          "candidate:prepared:กระเทียมจีนกงฟี": {
+            "name": "กระเทียมจีนกงฟี",
+            "batchState": "ไม่กำหนดน้ำหนัก batch; ทำตามจำนวนกระเทียมที่ต้องใช้ในรอบนั้น",
+            "ingredients": [
+              {
+                "name": "กระเทียมจีน",
+                "quantity": "ตามรอบการผลิต"
+              },
+              {
+                "name": "น้ำมันรำข้าว",
+                "quantity": "ราดให้ท่วมกระเทียม"
+              },
+              {
+                "name": "โรสแมรี่",
+                "quantity": "3–4 กิ่งต่อรอบ"
+              }
+            ],
+            "method": [
+              "ใส่กระเทียมจีนลงภาชนะสำหรับตุ๋น",
+              "ราดน้ำมันรำข้าวให้ท่วมกระเทียม แล้วใส่โรสแมรี่ 3–4 กิ่ง",
+              "ตุ๋นด้วยไฟอ่อน 6–7 นาที"
+            ],
+            "outputs": {
+              "garlicCloves": "กระเทียมกงฟี 3–5 กลีบต่อจาน; ถ้ากลีบใหญ่และสวยใช้ 3 กลีบ",
+              "garlicOil": "น้ำมันกระเทียม 1 ช้อนโต๊ะต่อจาน",
+              "relationship": "เป็นผลผลิตร่วมจากรอบกงฟีเดียวกัน; ห้ามคิดต้นทุนวัตถุดิบ batch ซ้ำให้แต่ละผลผลิต"
+            },
+            "yieldState": "ยังไม่ได้กำหนดผลผลิตต่อรอบ",
+            "storage": {
+              "shelfLife": "ใช้ให้หมดภายใน 2 วันหลังผลิต",
+              "container": "ภาชนะใส่อาหารสะอาดมีฝาปิด เช่น กล่องพลาสติกหรือแก้ว; ไม่บังคับชนิดภาชนะ",
+              "temperature": "ตู้เย็นช่องธรรมดา",
+              "condition": "เก็บกระเทียมให้จมอยู่ในน้ำมันตลอดเวลา"
+            },
+            "serviceHandling": "ตักปริมาณที่จะใช้จากตู้เย็นแล้วนำลงกระทะในขั้นตอนปรุงได้เลย; ไม่ต้องต้มกระเทียมซ้ำแยกต่างหาก"
+          }
+        },
+        "dishPolicies": {
+          "RCP-022": {
+            "picanhaFinishMode": "servedOnRice"
+          },
+          "RCP-023": {
+            "picanhaFinishMode": "servedOnRice",
+            "cookedJasmineRice": "180 g ต่อจาน",
+            "basil": {
+              "mixedQuantity": "20 g",
+              "ratio": "กะเพราแดง:กะเพราขาว 1:1",
+              "kitchenUsage": "ตักจากกะเพราที่ผสมรวมแล้ว ไม่แยกชั่งสองชนิดต่อจาน"
+            },
+            "riceMethod": [
+              "ตั้งกระทะ ใส่น้ำมันพืช 1 ช้อนชาและรอให้ร้อน",
+              "ใส่ข้าวหอมมะลิหุงสุก 180 กรัมแล้วผัดให้กระจายทั่ว",
+              "ใส่ซอสตามระดับความเผ็ดที่เลือกแล้วผัดให้เคลือบข้าว",
+              "ใส่ใบกะเพราผสมแดง–ขาว 1:1 จำนวน 20 กรัม ผัดเร็ว ๆ ให้ใบสลดและมีกลิ่นหอม",
+              "ปิดไฟแล้วตักข้าวคลุกกะเพราใส่จาน"
+            ],
+            "service": "วางพิคานย่าที่จี่ พัก และหั่นแล้วด้านข้างข้าวคลุกกะเพรา เสิร์ฟ RCP-014 พริกน้ำปลา 20 g แยกในถ้วย 1 oz โดยไม่ใส่แตงกวา",
+            "sauceModes": {
+              "normal": "SRCP-009 ซอสกะเพราเผ็ดปกติ 1 ช้อนโต๊ะ",
+              "mild": "SRCP-009 ซอสกะเพราเผ็ดปกติ 1/2 ช้อนโต๊ะ",
+              "noChili": "RCP-015 ซอสอเนกประสงค์ 1 ช้อนโต๊ะ + น้ำตาลทรายไม่ขัดสี 1/2 ช้อนชา",
+              "retired": "SRCP-008 ซอสกะเพราเผ็ดน้อยเลิกผลิตแล้ว"
+            }
+          },
+          "RCP-055": {
+            "picanhaFinishMode": "steakPlate",
+            "garlicConfit": {
+              "name": "กระเทียมจีนกงฟี",
+              "componentRecipeId": "candidate:prepared:กระเทียมจีนกงฟี",
+              "garlicCloves": "3–5 กลีบ; ถ้ากลีบใหญ่และสวยใช้ 3 กลีบ",
+              "garlicOil": "1 ช้อนโต๊ะ"
+            },
+            "galangalDip": {
+              "name": "น้ำจิ้มข่า",
+              "quantity": "20 g",
+              "container": "ถ้วย 1 oz",
+              "service": "แยกเสิร์ฟ"
+            },
+            "service": "อุ่นน้ำมันกระเทียม 1 ช้อนโต๊ะและกระเทียมจีนกงฟี 3–5 กลีบในกระทะ (ถ้ากลีบใหญ่และสวยใช้ 3 กลีบ) แล้วจัดพร้อมพิคานย่าที่จี่ พัก และหั่น กับน้ำจิ้มข่า 20 g แยกในถ้วย 1 oz"
+          },
+          "RCP-069": {
+            "picanhaFinishMode": "servedOnRice",
+            "yakinikuSauce": {
+              "componentRecipeId": "SRCP-014",
+              "quantity": "3 ช้อนโต๊ะ",
+              "usage": "ราดให้ทั่วพิคานย่าและผัก",
+              "water": "100 g ต่อสูตรผลิต"
+            },
+            "cookedJapaneseRice": "180 g ต่อจาน",
+            "stirFriedVegetables": {
+              "componentRecipeId": "SRCP-015",
+              "quantity": "1 ชุดตามสูตร",
+              "placement": "วางข้างพิคานย่าบนข้าว",
+              "vegetables": [
+                {
+                  "name": "กะหล่ำปลี",
+                  "quantity": "25 g"
+                },
+                {
+                  "name": "แครอทหั่นเส้น",
+                  "quantity": "25 g"
+                }
+              ],
+              "preCookLabel": "ลวกผักด้วยไมโครเวฟ",
+              "preCookMethod": [
+                "ใส่กะหล่ำปลีและแครอทลงในภาชนะ เติมน้ำสะอาดให้พอท่วมผัก",
+                "นำเข้าไมโครเวฟไฟสูง 2 นาที จากนั้นเทน้ำทิ้งและพักให้สะเด็ดน้ำก่อนนำไปผัด"
+              ],
+              "stirFrySeasoning": [
+                {
+                  "name": "น้ำมันถั่วเหลือง",
+                  "quantity": "1 ช้อนชา"
+                },
+                {
+                  "name": "RCP-015 ซอสอเนกประสงค์",
+                  "quantity": "1 ช้อนชา"
+                },
+                {
+                  "name": "โชยุ",
+                  "quantity": "1 g"
+                },
+                {
+                  "name": "น้ำมันงา",
+                  "quantity": "1 g"
+                },
+                {
+                  "name": "งาขาวคั่ว",
+                  "quantity": "1 g"
+                }
+              ]
+            },
+            "seafoodDip": {
+              "quantity": "20 g",
+              "container": "ถ้วย 1 oz",
+              "service": "แยกเสิร์ฟ"
+            }
+          }
+        },
+        "sizeOptions": {
+          "protein": [
+            "100 g",
+            "200 g"
+          ],
+          "rule": "เปลี่ยนเฉพาะปริมาณเนื้อ; ข้าว ไข่ เครื่องปรุง และเครื่องเคียงคงเดิม"
+        },
+        "commonIngredients": [
+          {
+            "name": "ข้าวหอมมะลิหุงสุก",
+            "quantity": "180 g",
+            "componentRecipeId": "candidate:prepared:ข้าวหอมมะลิหุงสุก"
+          },
+          {
+            "name": "ไข่ไก่",
+            "quantity": "1 ฟอง"
+          },
+          {
+            "name": "กระเทียมปั่น",
+            "quantity": "1 ช้อนชา"
+          },
+          {
+            "name": "ผงข้าวผัด",
+            "quantity": "1 ช้อนโต๊ะ",
+            "costEvidence": "10 g",
+            "componentRecipeId": "RCP-016"
+          },
+          {
+            "name": "ซีอิ๊วขาว Amoy",
+            "quantity": "1/2 ช้อนชา"
+          },
+          {
+            "name": "น้ำมันพืช",
+            "quantity": "1 ช้อนโต๊ะ"
+          },
+          {
+            "name": "ต้นหอมซอย",
+            "quantity": "1 ช้อนชา"
+          },
+          {
+            "name": "เกลือ",
+            "quantity": "ไม่กำหนด",
+            "usage": "โรยบาง ๆ ให้ทั่วเนื้อทั้งสองด้าน"
+          },
+          {
+            "name": "พริกไทย",
+            "quantity": "ไม่กำหนด",
+            "usage": "โรยบาง ๆ ให้ทั่วเนื้อทั้งสองด้าน"
+          }
+        ],
+        "sides": [
+          {
+            "name": "มะนาว",
+            "quantity": "1 ชิ้น"
+          },
+          {
+            "name": "แตงกวา",
+            "quantity": "3 ชิ้น"
+          },
+          {
+            "name": "พริกน้ำปลา",
+            "quantity": "20 g",
+            "container": "ถ้วย 1 oz",
+            "componentRecipeId": "RCP-014"
+          }
+        ],
+        "steakMethod": [
+          "นำเนื้อขนาด 100 หรือ 200 กรัมออกจากบรรจุภัณฑ์",
+          "ใช้กระดาษทิชชูสำหรับอาหารแบบใช้ครั้งเดียวกดซับเนื้อทุกด้านจนผิวแห้ง แล้วทิ้งทันที",
+          "โรยเกลือและพริกไทยบาง ๆ ให้ทั่วทั้งสองด้านโดยไม่กำหนดปริมาณ",
+          "ตั้งกระทะไฟแรงจนร้อนจัด",
+          "วางด้านมันลงก่อน จี่จนไขมันออกและผิวเป็นสีน้ำตาล แล้วจี่ด้านอื่นประมาณด้านละ 30–40 วินาที",
+          "วัดอุณหภูมิตรงกลางส่วนที่หนาที่สุดและนำออกตามตารางระดับความสุก",
+          "พักเนื้อ 3 นาทีแล้ววัดซ้ำ หากต่ำกว่าเป้าหมายให้นำกลับไปจี่ต่อ",
+          "หั่นเนื้อเป็นชิ้นพอดีคำ"
+        ],
+        "donenessTable": {
+          "columns": [
+            "ระดับความสุก",
+            "ยกออกจากกระทะ",
+            "เป้าหมายหลังพัก 3 นาที"
+          ],
+          "rows": [
+            [
+              "Rare",
+              "48–50°C",
+              "50–52°C"
+            ],
+            [
+              "Medium rare",
+              "50–52°C",
+              "52–55°C"
+            ],
+            [
+              "Medium",
+              "56–58°C",
+              "58–60°C"
+            ],
+            [
+              "Medium well",
+              "60–62°C",
+              "อย่างน้อย 63°C"
+            ],
+            [
+              "Well done",
+              "68–70°C",
+              "อย่างน้อย 71°C"
+            ]
+          ],
+          "notes": [
+            "วัดตรงกลางส่วนที่หนาที่สุด",
+            "อุณหภูมิอาจเพิ่มไม่เท่ากันระหว่างเนื้อ 100 และ 200 กรัม จึงต้องวัดซ้ำหลังพัก",
+            "ค่าต่ำกว่า 63°C เป็นระดับความสุกต่ำกว่าค่าความปลอดภัยขั้นต่ำ USDA สำหรับเนื้อวัวชิ้นเต็ม"
+          ]
+        },
+        "friedRiceMethod": [
+          "ตั้งกระทะสำหรับผัดข้าวแยกจากการจี่เนื้อ; ไม่นำไขมันหรือน้ำมันจากการจี่เนื้อมาใช้",
+          "ใส่น้ำมันพืช 1 ช้อนโต๊ะและผัดกระเทียมปั่น 1 ช้อนชาจนหอม",
+          "ใส่ไข่ไก่ 1 ฟองแล้วขยี้ให้สุก",
+          "ใส่ข้าวหอมมะลิหุงสุก 180 กรัมและผงข้าวผัด RCP-016 จำนวน 1 ช้อนโต๊ะ แล้วผัดให้ทั่ว",
+          "ราดซีอิ๊วขาว Amoy 1/2 ช้อนชาที่ขอบกระทะ แล้วผัดจนข้าวแห้ง",
+          "ปิดไฟ ใส่ต้นหอมซอย 1 ช้อนชา แล้วคลุกด้วยความร้อนคงเหลือ"
+        ],
+        "service": "ตักข้าวผัดใส่จาน วางพิคานย่าที่หั่นแล้ว และเสิร์ฟมะนาว 1 ชิ้น แตงกวา 3 ชิ้น กับ RCP-014 พริกน้ำปลา 20 g แยกในถ้วย 1 oz"
+      },
+      "losingEvidence": [
+        "การตีความ RCP-022-M/[GLASS] เป็นสูตรเฉพาะสาขา",
+        "การแยกไทยและออสเป็นคนละ Recipe Master หรือคนละ SOP",
+        "การแยก 100 และ 200 กรัมเป็นคนละ SOP",
+        "RCP-023 ใบกะเพราแดง 15 g โดยไม่มีใบกะเพราขาว",
+        "RCP-023 แตงกวา 3 ชิ้นในสูตรเก่า",
+        "RCP-055 กระเทียมจีนดิบ 15 g โดยไม่ระบุวิธีใช้",
+        "สูตรต้นทางพิคานย่า 75 g และข้าวสวย 150 g",
+        "กระเทียมสับ 1 กลีบ",
+        "น้ำมันพืช 2 ช้อนโต๊ะในตารางต้นฉบับ",
+        "การนำไขมันจากการจี่เนื้อมาใช้ผัดข้าว",
+        "ผงข้าวผัดแสดงเฉพาะ 10 g โดยไม่มีหน่วยตักหน้าครัว",
+        "Well done 60–63°C"
+      ],
+      "decidedAt": "2026-08-16"
+    },
+    {
+      "decisionId": "owner-2026-08-15-measurement-presentation-policy",
+      "recipeCodes": [
+        "RCP-011",
+        "RCP-018",
+        "RCP-027",
+        "RCP-039",
+        "RCP-070",
+        "RCP-071",
+        "SRCP-019",
+        "SRCP-020",
+        "SRCP-021"
+      ],
+      "kind": "policy",
+      "ownerConfirmation": "ถูก ไปต่อเลย",
+      "recordedIn": "docs/handoffs/2026-08-14-origin-scan-visual-review.md",
+      "evidenceRefs": [
+        "owner-conversation:2026-08-15:measurement-policy"
+      ],
+      "selectedValue": {
+        "batchPreparation": "ใช้กรัม มิลลิลิตร หรือลิตรตามหลักฐาน",
+        "stationCooking": "แสดงช้อนโต๊ะ ช้อนชา หรืออุปกรณ์ที่คนทำใช้จริง",
+        "foodCost": "เก็บค่าเทียบหลังบ้านเมื่อมีหลักฐานเฉพาะวัตถุดิบ",
+        "prohibition": "ห้ามสร้างตารางแปลงกรัมเป็นช้อนแบบสากล"
+      },
+      "losingEvidence": [],
+      "decidedAt": "2026-08-15"
+    },
+    {
+      "decisionId": "owner-2026-08-16-srcp-004-origin-method",
+      "recipeCodes": [
+        "SRCP-004"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "ยืนยันสูตรพริกน้ำส้มปัจจุบัน สูตรดั้งเดิม และดอง 5 วันตามข้อมูลครัวล่าสุด",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "owner-conversation:2026-08-17:current-pickled-chili-vinegar-formula-and-original-lineage",
+        "source-37008549a3d60cf69417:paragraph:18..paragraph:30",
+        "owner-conversation:2026-08-16:origin-noodle-components-follow-docx-methods"
+      ],
+      "selectedValue": {
+        "currentBatch": {
+          "ingredients": [
+            {
+              "name": "พริกแดงจินดา",
+              "quantity": "500 g"
+            },
+            {
+              "name": "พริกเขียวจินดา",
+              "quantity": "500 g"
+            },
+            {
+              "name": "กระเทียมทั้งเปลือก",
+              "quantity": "200 g"
+            },
+            {
+              "name": "รากผักชี",
+              "quantity": "50 g"
+            },
+            {
+              "name": "น้ำส้มสายชู",
+              "quantity": "5 L"
+            }
+          ]
+        },
+        "methodSteps": [
+          "คั่วพริกจินดาแดง พริกจินดาเขียว และกระเทียมทั้งเปลือกจนหอม",
+          "ใส่รากผักชี พริก และกระเทียมที่คั่วไว้ลงในเครื่องปั่น",
+          "ปั่นส่วนผสมจนละเอียด",
+          "ตักใส่โถ แล้วเติมน้ำส้มสายชูให้ท่วมส่วนผสม",
+          "ปิดฝาและดองไว้ 5 วันก่อนนำมารับประทานหรือใช้งาน"
+        ],
+        "yieldState": "ยังไม่ยืนยันปริมาณผลผลิตหลังปั่นและดอง",
+        "originalLineage": {
+          "ingredients": [
+            {
+              "name": "พริกแดงจินดา",
+              "quantity": "1 kg"
+            },
+            {
+              "name": "พริกเขียวจินดา",
+              "quantity": "1 kg"
+            },
+            {
+              "name": "กระเทียมจีน",
+              "quantity": "400 g"
+            },
+            {
+              "name": "รากผักชี",
+              "quantity": "90 g"
+            },
+            {
+              "name": "น้ำส้มสายชู",
+              "quantity": "10 L",
+              "addition": "ใส่ 2 รอบ"
+            }
+          ],
+          "secondVinegarAdditionTiming": "ยังไม่ยืนยันจังหวะการเติมน้ำส้มสายชูรอบที่สอง",
+          "comparisonState": "ห้ามสรุปว่าสูตรปัจจุบันเป็นครึ่งหนึ่งของสูตรดั้งเดิม เพราะปริมาณรากผักชีไม่เป็นสัดส่วนเดียวกัน"
+        }
+      },
+      "losingEvidence": [
+        "สถานะเดิมที่รับรองเฉพาะวิธีทำโดยไม่มีปริมาณ",
+        "การอนุมานว่าสูตรปัจจุบันเป็นครึ่งหนึ่งของสูตรดั้งเดิม"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-16-srcp-005-origin-method",
+      "recipeCodes": [
+        "SRCP-005"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "ยืนยันสูตรกระเทียมเจียวปัจจุบัน 5 กิโลกรัมต่อน้ำมันปาล์ม 5000 ml และเก็บสูตรดั้งเดิม 2 ขวดไว้เป็น lineage",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "owner-conversation:2026-08-17:current-fried-garlic-formula-and-original-lineage",
+        "source-37008549a3d60cf69417:paragraph:31..paragraph:37",
+        "owner-conversation:2026-08-16:origin-noodle-components-follow-docx-methods"
+      ],
+      "selectedValue": {
+        "currentBatch": {
+          "ingredients": [
+            {
+              "name": "กระเทียมจีนทั้งเปลือก",
+              "quantity": "5 kg"
+            },
+            {
+              "name": "น้ำมันปาล์ม",
+              "quantity": "5000 ml"
+            }
+          ]
+        },
+        "methodSteps": [
+          "ปั่นกระเทียมจีนทั้งเปลือก",
+          "ตั้งน้ำมันปาล์มให้ร้อน",
+          "เมื่อน้ำมันร้อน ใส่กระเทียมแล้วคนตลอดเวลา",
+          "เมื่อกระเทียมเหลืองและลอยตัวขึ้น ใช้กระชอนตักออกแล้วพักให้สะเด็ดน้ำมัน"
+        ],
+        "productionRun": {
+          "outputs": [
+            "SRCP-005 กระเทียมเจียว",
+            "SRCP-007 น้ำมันกระเทียมเจียว"
+          ],
+          "costPolicy": "วัตถุดิบเป็นของรอบผลิตเดียวกัน ห้ามบันทึก BOM และต้นทุนซ้ำในผลผลิตทั้งสองรายการ"
+        },
+        "yieldState": "ยังไม่ยืนยันปริมาณกระเทียมเจียวและน้ำมันกระเทียมเจียวที่ได้ต่อรอบ",
+        "originalLineage": {
+          "palmOil": "น้ำมันปาล์มขนาดธรรมดา 2 ขวด",
+          "volumeState": "ยังไม่ทราบปริมาตรต่อขวด จึงห้ามคำนวณอัตราขยาย batch"
+        }
+      },
+      "losingEvidence": [
+        "สถานะเดิมที่รับรองเฉพาะวิธีทำโดยไม่มีปริมาณ",
+        "การอนุมานปริมาตรของน้ำมันปาล์ม 2 ขวดในสูตรดั้งเดิม"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-16-srcp-006-origin-method",
+      "recipeCodes": [
+        "SRCP-006"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "ยืนยันสูตรพริกผัดปัจจุบัน รวมกะปิ 30 กรัม และทำต่อจากกระเทียมเจียวโดยใช้น้ำมันผลผลิตร่วม SRCP-007",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "owner-conversation:2026-08-17:current-stir-fried-chili-formula-shrimp-paste-30g",
+        "source-37008549a3d60cf69417:paragraph:38..paragraph:50",
+        "owner-conversation:2026-08-16:origin-noodle-components-follow-docx-methods"
+      ],
+      "selectedValue": {
+        "currentBatch": {
+          "ingredients": [
+            {
+              "name": "หอมแดงปอกเปลือก",
+              "quantity": "200 g"
+            },
+            {
+              "name": "กระเทียมจีนปอกเปลือก",
+              "quantity": "200 g"
+            },
+            {
+              "name": "กะปิ",
+              "quantity": "30 g"
+            },
+            {
+              "name": "น้ำมะขามเปียก",
+              "quantity": "200 g"
+            },
+            {
+              "name": "น้ำมันกระเทียมเจียว",
+              "quantity": "300 g",
+              "componentRecipeId": "SRCP-007"
+            },
+            {
+              "name": "พริกป่น",
+              "quantity": "1 kg"
+            }
+          ]
+        },
+        "methodSteps": [
+          "ทำพริกผัดต่อทันทีหลังทำกระเทียมเจียว ขณะที่น้ำมันกระเทียมเจียวยังร้อน",
+          "ใส่น้ำมันกระเทียมเจียว 300 กรัมลงในกระทะ",
+          "ใส่กระเทียมจีนปอกเปลือกและหอมแดงปอกเปลือกลงในกระทะ",
+          "ละลายกะปิในน้ำมะขามเปียก",
+          "เทส่วนผสมกะปิและน้ำมะขามเปียกลงในกระทะ แล้วตุ๋นกระเทียมกับหอมแดงจนนิ่ม",
+          "ตักส่วนผสมทั้งหมดใส่เครื่องปั่นโดยไม่นำน้ำมันไปปั่น แล้วปั่นจนละเอียด",
+          "เทพริกป่นลงในกระทะที่มีน้ำมัน เทส่วนผสมที่ปั่นแล้วกลับลงไป และคลุกเคล้าให้เข้ากัน",
+          "ถ้าส่วนผสมแห้งเกินไป ให้เติมน้ำมันกระเทียมเจียวเพิ่มตามความเหมาะสม โดยยังไม่กำหนดปริมาณ"
+        ],
+        "adjustment": "ถ้าแห้งสามารถเติมน้ำมันกระเทียมเจียวเพิ่มได้ โดยยังไม่ยืนยันปริมาณ",
+        "yieldState": "ยังไม่ยืนยันปริมาณผลผลิตหลังผัด"
+      },
+      "losingEvidence": [
+        "สถานะเดิมที่รับรองเฉพาะวิธีทำโดยไม่มีปริมาณ",
+        "การใส่น้ำมันกระเทียมเจียวเพิ่มโดยเดาปริมาณ"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-058-dumpling-system",
+      "recipeCodes": [
+        "RCP-024",
+        "RCP-058",
+        "RCP-024A",
+        "candidate:prepared:ไส้เกี๊ยวเนื้อสับ"
+      ],
+      "kind": "relationship",
+      "ownerConfirmation": "ยืนยัน RCP-058 เป็นเมนูหลัก ไส้เกี๊ยวเป็นสูตรเตรียมแยก ใช้ไส้รวม 14 กรัมต่อเกี๊ยว 7 ชิ้น น้ำจิ้ม 15 กรัม ห่อสามเหลี่ยมแล้วทอดทันที และน้ำมันหม้อทอดใช้หมุนเวียน",
+      "recordedIn": "docs/handoffs/2026-08-14-origin-source-identity-review.md",
+      "evidenceRefs": [
+        "source-02836e13da15b06087d3:paragraph:146..paragraph:178",
+        "source-b6a1f96581daaee35a30:page:1",
+        "owner-conversation:2026-08-17:dumpling-identity-filling-assembly-and-frying"
+      ],
+      "selectedValue": {
+        "identity": {
+          "canonicalSellable": {
+            "recipeCode": "RCP-058",
+            "name": "เกี๊ยวทอดเนื้อสับ"
+          },
+          "legacyAlias": {
+            "recipeCode": "RCP-024",
+            "name": "เกี๊ยว 7 ชิ้น + น้ำจิ้ม",
+            "canonicalRecipeCode": "RCP-058"
+          },
+          "dip": {
+            "recipeCode": "RCP-024A",
+            "name": "น้ำจิ้มเกี๊ยว"
+          },
+          "filling": {
+            "recipeId": "candidate:prepared:ไส้เกี๊ยวเนื้อสับ",
+            "name": "ไส้เกี๊ยวเนื้อสับ",
+            "kind": "prepared_recipe"
+          }
+        },
+        "fillingBatch": {
+          "ingredients": [
+            {
+              "name": "เนื้อวัวบดละเอียด",
+              "quantity": "100 g"
+            },
+            {
+              "name": "รสดี",
+              "quantity": "3 g"
+            },
+            {
+              "name": "ผงชูรส",
+              "quantity": "2 g"
+            },
+            {
+              "name": "ผงหมักเนื้อ Bentley",
+              "quantity": "1/2 ช้อนชา"
+            },
+            {
+              "name": "น้ำแข็งก้อนเล็ก",
+              "quantity": "3 ก้อน"
+            }
+          ],
+          "method": "ผสมเนื้อกับเครื่องปรุงและน้ำแข็งจนส่วนผสมเหนียวเด้ง",
+          "storage": {
+            "container": "กระปุกสะอาดมีฝาปิด",
+            "refrigerated": "ตู้เย็นช่องธรรมดา ไม่เกิน 2 วัน",
+            "frozen": "ไม่เกิน 1 สัปดาห์"
+          }
+        },
+        "sellableAssembly": {
+          "wrappers": "7 แผ่น",
+          "filling": "14 g รวมทั้ง 7 ชิ้น (ประมาณ 2 g ต่อแผ่น)",
+          "wrapping": "ทาน้ำเปล่าที่ขอบ พับเป็นรูปสามเหลี่ยม และกดขอบให้สนิท",
+          "productionMode": "ตักไส้จากกระปุก ห่อแล้วทอดทันที; ไม่เก็บเกี๊ยวที่ห่อแล้ว",
+          "frying": "ทอดในหม้อทอดจนแผ่นเกี๊ยวมีสีเหลืองทองทั่วกันและไส้สุก โดยไม่กำหนดเวลาและอุณหภูมิตายตัว",
+          "dip": "RCP-024A น้ำจิ้มเกี๊ยว 15 g แยกถ้วยเล็ก"
+        },
+        "fryerOil": {
+          "classification": "shared_process_consumable",
+          "instruction": "น้ำมันอยู่ในหม้อทอดและใช้หมุนเวียนหลายออเดอร์; ไม่ตวง 30 ml ต่อชุด",
+          "costing": "เฉลี่ยจากการเติมและเปลี่ยนน้ำมันจริงเทียบกับจำนวนชุดในรอบ; ยังไม่กำหนดอัตราต่อชุด"
+        },
+        "integrationState": "deferred_missing_recipe_master",
+        "deferredRecipeIds": [
+          "RCP-058"
+        ]
+      },
+      "losingEvidence": [
+        "การใช้ RCP-024 และ RCP-058 เป็นสองเมนูขายที่ทำสูตรซ้ำกัน",
+        "ไส้เนื้อ 70 g ต่อเกี๊ยว 7 ชิ้น",
+        "การตีความไส้ 14 g ต่อเกี๊ยวหนึ่งชิ้น",
+        "น้ำมันทอด 30 ml เป็นวัตถุดิบที่พนักงานต้องตวงต่อออเดอร์",
+        "การฝังสูตรไส้ดิบซ้ำไว้ในเมนูขายแทนการสร้าง prepared component"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-025-current-soup",
+      "recipeCodes": [
+        "RCP-025"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "ยืนยันว่าซุปไข่สดชื่นยังใช้สูตรต้นฉบับทั้งหมด",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "source-7b1fc407de8b80e3e58f:page:1",
+        "source-02836e13da15b06087d3:paragraph:303..paragraph:324",
+        "owner-conversation:2026-08-17:rcp-025-current-formula"
+      ],
+      "selectedValue": {
+        "ingredients": [
+          {
+            "name": "หอมแดง",
+            "quantity": "2 ลูก"
+          },
+          {
+            "name": "มะเขือเทศ",
+            "quantity": "1/2 ลูก",
+            "preparation": "หั่น 4 ชิ้น"
+          },
+          {
+            "name": "ผักชีไทยและต้นหอม",
+            "quantity": "15 g รวม"
+          },
+          {
+            "name": "พริกแดงจินดา",
+            "quantity": "ตามระดับความเผ็ด",
+            "levels": {
+              "none": "0 เม็ด",
+              "spicy": "1 เม็ด",
+              "verySpicy": "2 เม็ด"
+            }
+          },
+          {
+            "name": "ไข่ไก่",
+            "quantity": "1 ฟอง"
+          },
+          {
+            "name": "คนอร์",
+            "quantity": "1/2 ช้อนชา"
+          },
+          {
+            "name": "น้ำปลา",
+            "quantity": "1 ช้อนชา"
+          },
+          {
+            "name": "ซีอิ๊วขาว",
+            "quantity": "1 ช้อนชา"
+          },
+          {
+            "name": "น้ำตาล",
+            "quantity": "1/2 ช้อนชา"
+          },
+          {
+            "name": "ผงชูรส",
+            "quantity": "1/2 ช้อนชา"
+          },
+          {
+            "name": "น้ำเปล่า",
+            "quantity": "300 g"
+          }
+        ],
+        "method": [
+          "เติมน้ำเปล่าลงหม้อ เปิดไฟแรงจนเดือด ใส่คนอร์ แล้วใส่หอมแดง",
+          "ใส่น้ำปลา ซีอิ๊วขาว น้ำตาล ผงชูรส และพริกแดงจินดาตามระดับความเผ็ด แล้วใส่มะเขือเทศ",
+          "ลดไฟก่อนใส่ไข่ จากนั้นเปิดไฟแรงกลับขึ้นมา แล้วค่อย ๆ ใช้ทัพพีตะล่อมไข่ไม่ให้แตก",
+          "ใส่ผักชีไทยและต้นหอม ต้มจนไข่สุก แล้วตักใส่ภาชนะสำหรับเสิร์ฟ"
+        ],
+        "heatLevels": {
+          "none": "พริกแดงจินดา 0 เม็ด",
+          "spicy": "พริกแดงจินดา 1 เม็ด",
+          "verySpicy": "พริกแดงจินดา 2 เม็ด"
+        },
+        "yieldState": "หนึ่งชุดตามสูตร; ไม่รับรองค่า batch 129 g จากเอกสารต้นทุน"
+      },
+      "losingEvidence": [
+        "batch 129 g ซึ่งน้อยกว่าน้ำเปล่า 300 g และไม่ใช่น้ำหนักผลผลิตที่ยืนยันโดยเจ้าของ",
+        "การบังคับแปลงหน่วยตักหน้างานทั้งหมดเป็นกรัมใน SOP",
+        "การกำหนดพริกแดงจินดา 5 g ตายตัวโดยไม่รักษาตัวเลือกระดับความเผ็ด"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-024a-current-dumpling-dip",
+      "recipeCodes": [
+        "RCP-024A"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "ยืนยันน้ำจิ้มเกี๊ยวยังใช้น้ำจิ้มโอชา 250 กรัม งาขาวคั่ว 15 กรัม และพริกแห้งคั่วป่นหยาบ 25 กรัม เก็บเย็น 7 วัน",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "source-02836e13da15b06087d3:paragraph:147..paragraph:165",
+        "source-eeea0af805f1bd254041:page:60",
+        "owner-conversation:2026-08-17:rcp-024a-current-dumpling-dip"
+      ],
+      "selectedValue": {
+        "ingredients": [
+          {
+            "name": "น้ำจิ้มโอชา",
+            "quantity": "250 g"
+          },
+          {
+            "name": "งาขาวคั่ว",
+            "quantity": "15 g"
+          },
+          {
+            "name": "พริกแห้งคั่วป่นหยาบ",
+            "quantity": "25 g"
+          }
+        ],
+        "batch": "290 g (ผลรวมวัตถุดิบ)",
+        "method": [
+          "คั่วงาขาวด้วยไฟอ่อนจนมีกลิ่นหอม แล้วตักแยกพักไว้",
+          "คั่วพริกแห้งด้วยไฟอ่อนจนมีกลิ่นหอม แล้วตำหรือปั่นให้หยาบ",
+          "ใส่พริกแห้งคั่วป่นหยาบและงาขาวคั่วลงในน้ำจิ้มโอชา แล้วคนให้เข้ากัน",
+          "ชิมให้ได้ความเผ็ดและกลิ่นหอมตามต้องการ"
+        ],
+        "storage": {
+          "container": "ขวดสะอาดปิดฝาสนิท",
+          "temperature": "ตู้เย็นช่องธรรมดา",
+          "shelfLife": "ประมาณ 7 วัน"
+        },
+        "serving": "15 g ต่อเกี๊ยวทอด 7 ชิ้น แยกถ้วยเล็ก"
+      },
+      "losingEvidence": [],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-030-current-chrysanthemum-drink",
+      "recipeCodes": [
+        "RCP-030"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "ยืนยันน้ำเก๊กฮวยยังใช้ดอกเก๊กฮวยรวมเม็ดพุด 1 ถุง น้ำ 2 แกลลอน น้ำตาลทรายขาว 1.4 กิโลกรัม ใบเตย 1 มัด และได้ประมาณ 53 ขวด ขวดละ 220 ml",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "source-02836e13da15b06087d3:paragraph:437..paragraph:450",
+        "source-eeea0af805f1bd254041:page:49",
+        "owner-conversation:2026-08-17:rcp-030-current-formula"
+      ],
+      "selectedValue": {
+        "ingredients": [
+          {
+            "name": "ดอกเก๊กฮวยรวมเม็ดพุด",
+            "quantity": "1 ถุง"
+          },
+          {
+            "name": "น้ำเปล่า",
+            "quantity": "2 แกลลอน"
+          },
+          {
+            "name": "น้ำตาลทรายขาว",
+            "quantity": "1.4 kg"
+          },
+          {
+            "name": "ใบเตย",
+            "quantity": "1 มัด"
+          }
+        ],
+        "method": [
+          "ตั้งน้ำ ใส่ใบเตย และเมื่อน้ำใกล้เดือดให้ใส่ดอกเก๊กฮวยรวมเม็ดพุด",
+          "เมื่อน้ำเดือด ลดไฟ ปิดฝา และต้มต่อ 15 นาที",
+          "ใส่น้ำตาลทรายขาว คนให้ละลาย ชิม แล้วปิดไฟ"
+        ],
+        "yield": {
+          "quantity": "ประมาณ 53 ขวด",
+          "container": "ขวดพลาสติก 220 ml"
+        },
+        "unitPolicy": "คงหน่วย 1 ถุงและ 2 แกลลอนตามหน้างานจนกว่าจะมีน้ำหนักหรือปริมาตรที่ชั่งยืนยัน"
+      },
+      "losingEvidence": [
+        "การเดาน้ำหนักดอกเก๊กฮวยรวมเม็ดพุดหนึ่งถุง",
+        "การแปลง 2 แกลลอนเป็นลิตรโดยไม่มีสเปกภาชนะจริง"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-031-current-roselle-drink",
+      "recipeCodes": [
+        "RCP-031"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "ยืนยันสูตรและวิธีทำน้ำกระเจี๊ยบตามต้นฉบับ",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "source-02836e13da15b06087d3:paragraph:450..paragraph:464",
+        "owner-conversation:2026-08-17:rcp-031-current-formula-and-method"
+      ],
+      "selectedValue": {
+        "ingredients": [
+          {
+            "name": "กระเจี๊ยบแห้ง",
+            "quantity": "1 ถุง"
+          },
+          {
+            "name": "พุทราจีน",
+            "quantity": "1 ถุง"
+          },
+          {
+            "name": "น้ำเปล่า",
+            "quantity": "2 แกลลอน"
+          },
+          {
+            "name": "ใบเตย",
+            "quantity": "1 มัด"
+          },
+          {
+            "name": "น้ำตาลทรายไม่ขัดสี",
+            "quantity": "1.4 kg"
+          },
+          {
+            "name": "เกลือสมุทร",
+            "quantity": "30 g"
+          }
+        ],
+        "method": [
+          "ตั้งน้ำพร้อมใบเตย เมื่อน้ำใกล้เดือดให้ใส่พุทราจีน แล้วต้ม 10 นาที",
+          "ใส่กระเจี๊ยบ รอให้น้ำเดือด ลดเป็นไฟกลาง แล้วต้มต่อ 15 นาที",
+          "ใส่น้ำตาลทรายไม่ขัดสีและเกลือสมุทร คนให้ละลาย ชิม แล้วปิดไฟ"
+        ],
+        "yield": {
+          "quantity": "ประมาณ 53 ขวด",
+          "container": "ขวดพลาสติก 220 ml"
+        },
+        "unitPolicy": "คงหน่วยถุงและแกลลอนตามหน้างานจนกว่าจะมีน้ำหนักหรือปริมาตรที่ชั่งยืนยัน"
+      },
+      "losingEvidence": [
+        "การเดาน้ำหนักกระเจี๊ยบหรือพุทราจีนหนึ่งถุง",
+        "การแปลง 2 แกลลอนเป็นลิตรโดยไม่มีสเปกภาชนะจริง"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-032-current-lemongrass-drink",
+      "recipeCodes": [
+        "RCP-032"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "ยืนยันน้ำตะไคร้ใช้น้ำตาลทรายขาว 1.3 กิโลกรัม ไม่ใช่ 13 กิโลกรัม และยืนยันวิธีทำตามต้นฉบับ",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "source-02836e13da15b06087d3:paragraph:464..paragraph:476",
+        "owner-conversation:2026-08-17:rcp-032-current-formula-and-method"
+      ],
+      "selectedValue": {
+        "ingredients": [
+          {
+            "name": "ตะไคร้",
+            "quantity": "2 ถุง"
+          },
+          {
+            "name": "ใบเตย",
+            "quantity": "1 มัด"
+          },
+          {
+            "name": "น้ำเปล่า",
+            "quantity": "2 แกลลอน"
+          },
+          {
+            "name": "น้ำตาลทรายขาว",
+            "quantity": "1.3 kg"
+          }
+        ],
+        "method": [
+          "ตั้งน้ำพร้อมใบเตย เมื่อน้ำใกล้เดือดให้ใส่ตะไคร้",
+          "รอให้น้ำเดือด ลดเป็นไฟกลาง แล้วต้มต่อ 15 นาที",
+          "ใส่น้ำตาลทรายขาว คนให้ละลาย ชิม ปล่อยให้เดือดอีกครั้ง แล้วปิดไฟ"
+        ],
+        "yield": {
+          "quantity": "ประมาณ 53 ขวด",
+          "container": "ขวดพลาสติก 220 ml"
+        },
+        "unitPolicy": "คงหน่วยถุงและแกลลอนตามหน้างานจนกว่าจะมีน้ำหนักหรือปริมาตรที่ชั่งยืนยัน"
+      },
+      "losingEvidence": [
+        "น้ำตาลทรายขาว 13 กิโลกรัม",
+        "การเดาน้ำหนักตะไคร้หนึ่งถุง",
+        "การแปลง 2 แกลลอนเป็นลิตรโดยไม่มีสเปกภาชนะจริง"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-033-current-bael-drink",
+      "recipeCodes": [
+        "RCP-033"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "ยืนยันสูตรและวิธีทำน้ำมะตูมตามต้นฉบับ",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "source-02836e13da15b06087d3:paragraph:476..paragraph:493",
+        "owner-conversation:2026-08-17:rcp-033-current-formula-and-method"
+      ],
+      "selectedValue": {
+        "ingredients": [
+          {
+            "name": "มะตูมแห้ง",
+            "quantity": "1 ถุง"
+          },
+          {
+            "name": "ใบเตย",
+            "quantity": "1 มัด"
+          },
+          {
+            "name": "น้ำเปล่า",
+            "quantity": "2 แกลลอน"
+          },
+          {
+            "name": "น้ำตาลทรายไม่ขัดสี",
+            "quantity": "1.4 kg"
+          }
+        ],
+        "method": [
+          "ตั้งน้ำพร้อมใบเตย เมื่อน้ำใกล้เดือดให้ใส่มะตูมแห้ง",
+          "รอให้น้ำเดือด ลดเป็นไฟกลาง แล้วต้มต่อ 30 นาทีจนมะตูมแตก",
+          "ใส่น้ำตาลทรายไม่ขัดสี คนให้ละลาย เร่งไฟให้น้ำเดือด แล้วปิดไฟ"
+        ],
+        "yield": {
+          "quantity": "ประมาณ 53 ขวด",
+          "container": "ขวดพลาสติก 220 ml",
+          "equivalent": "11660 ml ตามจำนวนขวด"
+        },
+        "unitPolicy": "คงหน่วยถุงและแกลลอนตามหน้างานจนกว่าจะมีน้ำหนักหรือปริมาตรที่ชั่งยืนยัน"
+      },
+      "losingEvidence": [
+        "การเดาน้ำหนักมะตูมหนึ่งถุง",
+        "การแปลง 2 แกลลอนเป็นลิตรโดยไม่มีสเปกภาชนะจริง"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-034-separate-braised-beef-seasoning",
+      "recipeCodes": [
+        "RCP-034",
+        "RCP-002",
+        "SRCP-001V2"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "ยืนยันว่า RCP-034 เป็นเครื่องปรุงเพิ่มสำหรับสามชั้นตุ๋นแยก ไม่ใช่ชุดปรุงรอบ 2 ของน้ำซุป: นำสามชั้นที่ตุ๋นในน้ำซุปก๋วยเตี๋ยว V3 มาหั่นชิ้นละประมาณ 10 กรัม ปริมาณสามชั้นใช้ตามรอบผลิต ตักน้ำซุป V3 ใส่หม้อหุงข้าวให้ท่วมเนื้อ เติม RCP-034 แล้วตุ๋นต่อประมาณ 45 นาที",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "legacy-cookbook-raw:bom_items:1405..1408",
+        "source-856c9313cb8a5e8eba40:ซุปก๋วยเตี๋ยว-v3",
+        "owner-conversation:2026-08-17:rcp-034-separate-braise-relationship"
+      ],
+      "selectedValue": {
+        "identity": "เครื่องปรุงเพิ่มสำหรับตุ๋นสามชั้นแยกจากหม้อน้ำซุปก๋วยเตี๋ยว V3",
+        "ingredients": [
+          {
+            "name": "ซอสลับสำหรับซุป V3",
+            "componentRecipeId": "SRCP-001V2",
+            "quantity": "100 ml"
+          },
+          {
+            "name": "รสดี ผงปรุงรสเนื้อ",
+            "quantity": "50 g"
+          },
+          {
+            "name": "ซีอิ๊วดำ ฉลากส้ม",
+            "quantity": "15 g"
+          },
+          {
+            "name": "น้ำตาลกรวด",
+            "quantity": "120 g"
+          }
+        ],
+        "usageRelationship": {
+          "sourceSoup": "RCP-002 น้ำซุปก๋วยเตี๋ยว V3",
+          "sourceProtein": "สามชั้นที่ตุ๋นในน้ำซุปก๋วยเตี๋ยว V3",
+          "proteinQuantity": "ตามรอบการผลิต",
+          "pieceTarget": "ประมาณ 10 g ต่อชิ้น",
+          "soupQuantity": "เติมให้ท่วมเนื้อ",
+          "equipment": "หม้อหุงข้าว",
+          "additionalBraiseTime": "ประมาณ 45 นาที",
+          "method": [
+            "นำสามชั้นที่ตุ๋นในน้ำซุปก๋วยเตี๋ยว V3 มาหั่นเป็นชิ้น ชิ้นละประมาณ 10 กรัม",
+            "ใส่สามชั้นที่หั่นแล้วลงหม้อหุงข้าว แล้วเติมน้ำซุปก๋วยเตี๋ยว V3 ให้ท่วมเนื้อ",
+            "เติม RCP-034 ทั้งชุด แล้วตุ๋นต่อในหม้อหุงข้าวประมาณ 45 นาที"
+          ]
+        },
+        "remainingMethodState": "ไม่มีตัวเลขปริมาณสามชั้นหรือน้ำซุปตายตัว: ใช้สามชั้นตามรอบผลิตและเติมน้ำซุปให้ท่วมเนื้อ"
+      },
+      "losingEvidence": [
+        "การรวม RCP-034 เข้ากับ SRCP-017 ชุดปรุงรอบ 2",
+        "การอ้างว่าซีอิ๊วดำใน RCP-034 เป็นส่วนของชุดปรุงรอบ 2",
+        "การกำหนดน้ำหนักสามชั้นหรือปริมาตรน้ำซุปตายตัว",
+        "การเปลี่ยนเวลาประมาณ 45 นาทีให้เป็นเวลาตายตัว"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-037-current-satay-marinade",
+      "recipeCodes": [
+        "RCP-037"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "ยืนยันสูตรหมักเนื้อสะเต๊ะตามต้นฉบับ รวมถึงน้ำเปล่า 220 กรัมที่ตกหล่นจากฐานข้อมูลปัจจุบัน",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "source-02836e13da15b06087d3:paragraph:339..paragraph:355",
+        "legacy-cookbook-raw:bom_items:1419..1428",
+        "owner-conversation:2026-08-17:rcp-037-water-220g-confirmed"
+      ],
+      "selectedValue": {
+        "batchBasis": "เนื้อสะโพกก้อนดิบ 1000 g",
+        "ingredients": [
+          {
+            "name": "เนื้อสะโพกก้อน (ดิบ)",
+            "quantity": "1000 g"
+          },
+          {
+            "name": "มันเนื้อออสเตรเลีย",
+            "quantity": "300 g"
+          },
+          {
+            "name": "รสดี ผงปรุงรสเนื้อ",
+            "quantity": "4 ช้อนชา",
+            "costBasis": "16 g"
+          },
+          {
+            "name": "โยเกิร์ต ดัชชี่ รสออริจินัล",
+            "quantity": "1 ถ้วย",
+            "costBasis": "80 g"
+          },
+          {
+            "name": "ผงเบนลี่",
+            "quantity": "1 ช้อนชา",
+            "costBasis": "1 ซอง"
+          },
+          {
+            "name": "พริกไทยขาวป่น",
+            "quantity": "1/2 ช้อนชา",
+            "costBasis": "2 g"
+          },
+          {
+            "name": "ผงกะหรี่ (ปืนไขว้)",
+            "quantity": "4 ช้อนชา",
+            "costBasis": "16 g"
+          },
+          {
+            "name": "ขมิ้นป่น ตรามือที่ 1",
+            "quantity": "2 ช้อนชา",
+            "costBasis": "8 g"
+          },
+          {
+            "name": "น้ำเปล่า",
+            "quantity": "220 g"
+          },
+          {
+            "name": "เนยจืด ออร์คิด",
+            "quantity": "60 g"
+          },
+          {
+            "name": "น้ำตาลทรายไม่ขัดสี",
+            "quantity": "2 ช้อนชา",
+            "costBasis": "8 g"
+          }
+        ],
+        "method": [
+          "นำเนยจืดไปอุ่นในไมโครเวฟจนละลาย",
+          "เทส่วนผสมทั้งหมดรวมกัน แล้วคนให้เป็นเนื้อเดียวกัน",
+          "นำเนื้อและมันเนื้อออสเตรเลียลงคลุกกับส่วนผสมให้ทั่วและเข้าเนื้อ"
+        ],
+        "yieldState": "ป้าย batch 1000 g หมายถึงฐานเนื้อดิบ 1000 g ไม่ใช่น้ำหนักผลผลิตหลังหมัก"
+      },
+      "losingEvidence": [
+        "สูตรฐานข้อมูลที่ไม่มีน้ำเปล่า 220 กรัม",
+        "การรวมยอดวัตถุดิบแล้วตั้งเป็นผลผลิตสำเร็จโดยไม่มีการชั่งหลังหมัก",
+        "การแทนหน่วยช้อนใน SOP ด้วยกรัมเพียงอย่างเดียว"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-038-current-ajad",
+      "recipeCodes": [
+        "RCP-038"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "ยืนยันสูตรอาจาดตามต้นฉบับ: คืนน้ำเปล่า 50 กรัมที่ตกหล่นจากฐานข้อมูล และใช้พริกชี้ฟ้าเม็ดใหญ่สีแดงครึ่งเม็ดกับสีเขียวครึ่งเม็ด",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "source-02836e13da15b06087d3:paragraph:359..paragraph:370",
+        "legacy-cookbook-raw:bom_items:1429..1433",
+        "owner-conversation:2026-08-17:rcp-038-water-and-two-chilies-confirmed"
+      ],
+      "selectedValue": {
+        "ingredients": [
+          {
+            "name": "น้ำตาลทรายไม่ขัดสี",
+            "quantity": "200 g"
+          },
+          {
+            "name": "น้ำส้มสายชูกลั่น 5%",
+            "quantity": "150 g"
+          },
+          {
+            "name": "น้ำเปล่า",
+            "quantity": "50 g"
+          },
+          {
+            "name": "หอมแขกอินเดีย",
+            "quantity": "1 ลูก",
+            "costBasis": "ฐานข้อมูลเดิม 150 g"
+          },
+          {
+            "name": "แตงกวา",
+            "quantity": "1 ลูก",
+            "costBasis": "ฐานข้อมูลเดิม 200 g"
+          },
+          {
+            "name": "พริกชี้ฟ้าแดงเม็ดใหญ่",
+            "quantity": "1/2 เม็ด"
+          },
+          {
+            "name": "พริกชี้ฟ้าเขียวเม็ดใหญ่",
+            "quantity": "1/2 เม็ด"
+          }
+        ],
+        "method": [
+          "ตั้งหม้อไฟอ่อน ใส่น้ำตาลทรายไม่ขัดสีและน้ำเปล่า 50 กรัม",
+          "คนจนน้ำตาลเริ่มละลาย ใส่น้ำส้มสายชู ใช้ไฟกลางจนเดือด แล้วลดไฟอ่อนต้มต่อ 5 นาที จากนั้นปิดไฟ",
+          "หั่นหอมแขกอินเดียและแตงกวาเป็นชิ้นหนา แล้วเตรียมพริกชี้ฟ้าเม็ดใหญ่สีแดงครึ่งเม็ดและสีเขียวครึ่งเม็ด"
+        ],
+        "yieldState": "ไม่รับป้าย batch 680 g เป็นน้ำหนักผลผลิต เพราะยอดวัตถุดิบและหน่วยผักสดไม่รองรับ"
+      },
+      "losingEvidence": [
+        "สูตรฐานข้อมูลที่ไม่มีน้ำเปล่า 50 กรัม",
+        "การบันทึกพริกชี้ฟ้าแดงเพียงสีเดียว 60 กรัม",
+        "การเดาแบ่งน้ำหนักพริก 60 กรัมระหว่างสีแดงและสีเขียว",
+        "การใช้ป้าย batch 680 g เป็นผลผลิตสำเร็จโดยไม่ชั่งยืนยัน"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-040-current-satay-dip",
+      "recipeCodes": [
+        "RCP-040"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "ยืนยันใช้สูตรน้ำจิ้มสะเต๊ะจากต้นฉบับหน้าแรก ใช้น้ำมันทั่วไปเป็นน้ำมันถั่วเหลือง และกะทิอร่อยดีชั่ง 150 กรัม",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "source-02836e13da15b06087d3:paragraph:372..paragraph:397",
+        "owner-conversation:2026-08-17:rcp-040-soybean-oil-and-coconut-weight-confirmed"
+      ],
+      "selectedValue": {
+        "ingredients": [
+          {
+            "name": "ถั่วลิสงลายเสือคั่ว",
+            "quantity": "80 g"
+          },
+          {
+            "name": "ถั่วทองคั่ว",
+            "quantity": "50 g"
+          },
+          {
+            "name": "หอมแขกอินเดียปอกเปลือก",
+            "quantity": "160 g"
+          },
+          {
+            "name": "กระเทียมไทยปอก",
+            "quantity": "60 g"
+          },
+          {
+            "name": "พริกแกงมัสมั่น",
+            "quantity": "300 g"
+          },
+          {
+            "name": "น้ำตาลทรายไม่ขัดสี",
+            "quantity": "120 g"
+          },
+          {
+            "name": "น้ำเปล่า",
+            "quantity": "500 g"
+          },
+          {
+            "name": "กะทิอร่อยดี",
+            "quantity": "150 g",
+            "measurement": "ชั่ง"
+          },
+          {
+            "name": "เกลือสมุทร",
+            "quantity": "5 g"
+          },
+          {
+            "name": "ผงชูรส",
+            "quantity": "5 g"
+          },
+          {
+            "name": "น้ำมันถั่วเหลืองสำหรับเจียวหอมและกระเทียม",
+            "quantity": "1 ทัพพี"
+          },
+          {
+            "name": "น้ำมันถั่วเหลืองสำหรับผัดพริกแกง",
+            "quantity": "1 ช้อนโต๊ะ"
+          }
+        ],
+        "method": [
+          "หั่นหอมแขกอินเดียและกระเทียมไทยเป็นชิ้นไม่บางมาก เจียวด้วยน้ำมันถั่วเหลือง 1 ทัพพีจนหอมและนุ่ม แล้วปั่นให้ละเอียด",
+          "คั่วถั่วลิสงลายเสือและถั่วทองแยกกัน",
+          "ตำถั่วทองให้ละเอียด และตำถั่วลิสงให้หยาบ",
+          "ตั้งกระทะไฟอ่อน ใส่น้ำมันถั่วเหลือง 1 ช้อนโต๊ะ ผัดพริกแกงมัสมั่นจนเข้าที่ แล้วใส่หอมและกระเทียมที่ปั่นไว้ คนให้เข้ากัน",
+          "เติมกะทิครึ่งหนึ่งรอบขอบกระทะ แล้วใส่ถั่วและเครื่องปรุงที่เหลือลงไป",
+          "เร่งเป็นไฟกลาง คนให้เข้ากัน เติมกะทิที่เหลือรอบขอบกระทะ แล้วเติมน้ำทีละครึ่ง",
+          "ลดเป็นไฟอ่อน รอให้เดือด 5 นาที; ต้นฉบับจบด้วยข้อความ ‘จากนั้นเบาไฟ’ โดยยังไม่ระบุขั้นตอนปิดไฟ"
+        ],
+        "yieldState": "ไม่รับป้าย batch 1300 g เป็นน้ำหนักผลผลิต เพราะวัตถุดิบที่ชั่งรวมกัน 1430 g ก่อนรวมน้ำมัน และยังไม่มีการชั่งผลผลิตหลังปรุง"
+      },
+      "losingEvidence": [
+        "สูตรอีกหน้าที่มีปริมาณ 40/20/80/30/70/400/60/7/150/5 ซึ่งเจ้าของไม่ได้เลือกเป็นสูตรปัจจุบัน",
+        "ค่ากะทิ 150 ml จากฐานข้อมูลที่แปลงหน่วยแล้ว",
+        "การรวมปริมาณน้ำมันสองขั้นตอนโดยไม่มีค่าการแปลงทัพพีเป็นช้อนหรือกรัม",
+        "การเติมคำสั่งปิดไฟเอง ทั้งที่ต้นฉบับยังไม่ระบุ",
+        "การใช้ป้าย batch 1300 g เป็นผลผลิตสำเร็จโดยไม่ชั่งยืนยัน"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-041-current-satay-set",
+      "recipeCodes": [
+        "RCP-041",
+        "RCP-037",
+        "RCP-040",
+        "RCP-038"
+      ],
+      "kind": "relationship",
+      "ownerConfirmation": "ยืนยันเนื้อสะเต๊ะ 1 ชุดมี 10 ไม้ ใช้เนื้อหมัก RCP-037 รวม 150 กรัม น้ำจิ้มสะเต๊ะ RCP-040 จำนวน 70 กรัม และอาจาด RCP-038 จำนวน 1 เสิร์ฟ",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "legacy-cookbook-raw:bom_items:1593..1595",
+        "owner-conversation:2026-08-17:rcp-041-set-composition-confirmed"
+      ],
+      "selectedValue": {
+        "setSize": "1 ชุด (10 ไม้)",
+        "components": [
+          {
+            "name": "หมักเนื้อสะเต๊ะ",
+            "componentRecipeId": "RCP-037",
+            "quantity": "150 g",
+            "servingNote": "แบ่งเป็นเนื้อสะเต๊ะ 10 ไม้"
+          },
+          {
+            "name": "น้ำจิ้มสะเต๊ะ",
+            "componentRecipeId": "RCP-040",
+            "quantity": "70 g"
+          },
+          {
+            "name": "อาจาด",
+            "componentRecipeId": "RCP-038",
+            "quantity": "1 เสิร์ฟ"
+          }
+        ],
+        "relationshipPolicy": "RCP-041 อ้างสูตรส่วนประกอบทั้งสามรายการโดยตรง ไม่คัดลอกสูตรวัตถุดิบหรือวิธีทำซ้ำเข้าชุดขาย",
+        "methodState": "ยังไม่ยืนยันวิธีเสียบไม้และย่าง จึงยังไม่สร้างขั้นตอนจากการคาดเดา"
+      },
+      "losingEvidence": [
+        "การตีความ 150 กรัมเป็นน้ำหนักต่อไม้แทนน้ำหนักรวม 10 ไม้",
+        "การคำนวณน้ำจิ้ม 70 กรัมจากผลผลิต batch 1300 กรัมที่ยังไม่ผ่านการชั่ง; 70 กรัมนี้ได้รับการยืนยันเป็นปริมาณเสิร์ฟโดยตรงเท่านั้น",
+        "การคัดลอกวัตถุดิบของ RCP-037, RCP-040 หรือ RCP-038 เข้ามาใน RCP-041",
+        "การแต่งขั้นตอนเสียบไม้หรือย่างโดยเจ้าของยังไม่ยืนยัน"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-043-current-braised-tongue-noodle-bowl",
+      "recipeCodes": [
+        "RCP-043",
+        "RCP-002"
+      ],
+      "kind": "relationship",
+      "ownerConfirmation": "ยืนยันก๋วยเตี๋ยวลิ้นวัวตุ๋นหนึ่งชามใช้ลิ้นสุก 4 ชิ้น ชิ้นละประมาณ 20 กรัม ลูกชิ้นเนื้อ 3 ลูก น้ำซุป RCP-002 จำนวน 250 ml และชุดเครื่องก๋วยเตี๋ยวมาตรฐาน",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "legacy-cookbook-raw:recipes:49,bom_items:rcp-043",
+        "owner-conversation:2026-08-17:rcp-043-current-portion-composition-confirmed"
+      ],
+      "selectedValue": {
+        "portion": {
+          "braisedTongue": "4 ชิ้น ชิ้นละประมาณ 20 g (รวมประมาณ 80 g สุก)",
+          "beefBalls": "3 ลูก",
+          "soup": {
+            "componentRecipeId": "RCP-002",
+            "quantity": "250 ml"
+          },
+          "standardNoodleKit": "1 ชุด"
+        },
+        "standardNoodleKitPolicy": "ชุดเครื่องก๋วยเตี๋ยวมาตรฐานเป็นองค์ประกอบร่วมของตระกูลก๋วยเตี๋ยว ไม่คัดลอกค่ากรัมจาก Food Cost มาเป็น SOP ของ RCP-043; ต้องนิยามหน่วยหน้างานและความสัมพันธ์ร่วมแยกต่างหาก",
+        "methodState": "ยืนยันองค์ประกอบต่อชามแล้ว แต่ยังไม่ยืนยันลำดับลวกเส้น อุ่นเนื้อ และประกอบชาม จึงยังไม่สร้างขั้นตอน"
+      },
+      "losingEvidence": [
+        "การตีความลิ้นสุก 80 กรัมเป็น 80 กรัมต่อชิ้นแทนยอดรวมประมาณ 4 ชิ้น",
+        "การแตกเส้น 36 กรัม ถั่วงอก 5 กรัม ผักบุ้ง 10 กรัม และเครื่องปรุงกรัมจากฐาน Food Cost มาเป็นหน่วย SOP โดยอัตโนมัติ",
+        "การคัดลอกสูตรน้ำซุป RCP-002 เข้ามาในสูตรขาย RCP-043",
+        "การแต่งลำดับประกอบชามโดยเจ้าของยังไม่ยืนยัน"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-044-to-047-braised-beef-noodle-size-configuration",
+      "recipeCodes": [
+        "RCP-044",
+        "RCP-045",
+        "RCP-046",
+        "RCP-047",
+        "RCP-002"
+      ],
+      "kind": "policy",
+      "ownerConfirmation": "ยืนยันว่า S/M/L/XL เป็นตัวเลือกจำนวนชิ้นเนื้อตุ๋นของเมนูก๋วยเตี๋ยวเดียวกัน: S 3 ชิ้น, M 5 ชิ้น, L 6 ชิ้น, XL 8 ชิ้น; ใช้น้ำซุป 250 ml และชุดเครื่องก๋วยเตี๋ยวมาตรฐานเหมือนกัน",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "legacy-cookbook-raw:recipes:rcp-044..rcp-047,bom_items:portion-rows",
+        "owner-conversation:2026-08-17:rcp-044-to-047-size-choice-confirmed"
+      ],
+      "selectedValue": {
+        "canonicalRecipe": {
+          "identity": "ก๋วยเตี๋ยวเนื้อตุ๋น",
+          "rule": "ใช้ Recipe Master และวิธีประกอบร่วมหนึ่งชุด; ขนาดเนื้อเป็น Recipe Configuration/Sales Item choice ไม่ใช่สูตรครัวคนละสูตร"
+        },
+        "sharedComposition": {
+          "soup": {
+            "componentRecipeId": "RCP-002",
+            "quantity": "250 ml"
+          },
+          "standardNoodleKit": "1 ชุด"
+        },
+        "sizeOptions": [
+          {
+            "size": "S",
+            "legacyRecipeCode": "RCP-044",
+            "braisedBeefPieces": "3 ชิ้น",
+            "costBasis": "90 g รวม; ฐานเดิมเฉลี่ย 30 g ต่อชิ้น"
+          },
+          {
+            "size": "M",
+            "legacyRecipeCode": "RCP-045",
+            "braisedBeefPieces": "5 ชิ้น",
+            "costBasis": "150 g รวม; ฐานเดิมเฉลี่ย 30 g ต่อชิ้น"
+          },
+          {
+            "size": "L",
+            "legacyRecipeCode": "RCP-046",
+            "braisedBeefPieces": "6 ชิ้น",
+            "costBasis": "180 g รวม; ฐานเดิมเฉลี่ย 30 g ต่อชิ้น"
+          },
+          {
+            "size": "XL",
+            "legacyRecipeCode": "RCP-047",
+            "braisedBeefPieces": "8 ชิ้น",
+            "costBasis": "240 g รวม; ฐานเดิมเฉลี่ย 30 g ต่อชิ้น"
+          }
+        ],
+        "salesItemPolicy": "ลูกค้าเลือกขนาดเนื้อ และแต่ละตัวเลือกต้องผูกจำนวนชิ้นกับฐานต้นทุนที่แน่นอนเพื่อคำนวณราคาได้ โดยไม่คัดลอก SOP",
+        "legacyCodePolicy": "เก็บ RCP-044 ถึง RCP-047 เป็น lineage และการแม็ปรายการขาย/ราคาเดิม ห้ามใช้เป็นเหตุให้สร้าง Recipe Master หรือ SOP ซ้ำสี่ชุด",
+        "printPolicy": "เอกสารครัวพิมพ์วิธีประกอบร่วมหนึ่งครั้ง พร้อมตารางตัวเลือก S/M/L/XL และจำนวนชิ้น"
+      },
+      "losingEvidence": [
+        "การสร้างวิธีประกอบก๋วยเตี๋ยวซ้ำสี่ชุดตามรหัสเดิม",
+        "การตีความตัวเลข 3u/5u/6u/8u เป็นกรัมแทนจำนวนชิ้น",
+        "การให้ขนาดเปลี่ยนน้ำซุปหรือชุดเครื่องก๋วยเตี๋ยวโดยไม่มีคำยืนยัน",
+        "การตั้งราคาหรือเปลี่ยนรายการขายจริงในขั้น dry-run นี้"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-048-braised-beef-broth-bowl-configuration",
+      "recipeCodes": [
+        "RCP-048",
+        "RCP-045",
+        "RCP-002"
+      ],
+      "kind": "policy",
+      "ownerConfirmation": "ยืนยันว่าเกาเหลาเนื้อตุ๋น RCP-048 เป็นตัวเลือกไม่ใส่เส้นของเมนูเดียวกัน ใช้เนื้อขนาด M จำนวน 5 ชิ้น น้ำซุป 250 ml และเพิ่มชุดผักสำหรับเกาเหลา",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "legacy-cookbook-raw:recipes:rcp-048,bom_items:broth-bowl-rows",
+        "owner-conversation:2026-08-17:rcp-048-broth-bowl-configuration-confirmed"
+      ],
+      "selectedValue": {
+        "canonicalRecipe": "ก๋วยเตี๋ยวเนื้อตุ๋น",
+        "configuration": {
+          "mode": "เกาเหลา / ไม่ใส่เส้น",
+          "proteinSize": "M",
+          "braisedBeefPieces": "5 ชิ้น",
+          "costBasis": "150 g รวม; ฐานเดิมเฉลี่ย 30 g ต่อชิ้น",
+          "soup": {
+            "componentRecipeId": "RCP-002",
+            "quantity": "250 ml"
+          },
+          "noodle": "ไม่ใส่",
+          "vegetables": "ชุดผักสำหรับเกาเหลา"
+        },
+        "standardKitPolicy": "ใช้เครื่องประกอบมาตรฐานของตระกูลก๋วยเตี๋ยวโดยตัดเส้นออกและใช้ชุดผักเกาเหลา; ยังไม่ยกค่าถั่วงอกและผักบุ้ง 15 g จาก Food Cost เป็นหน่วย SOP จนกว่าจะยืนยันหน่วยหน้างาน",
+        "legacyCodePolicy": "เก็บ RCP-048 เป็น lineage และการแม็ปรายการขาย/ราคาเดิม ไม่สร้าง Recipe Master หรือ SOP แยกจากตระกูลก๋วยเตี๋ยวเนื้อตุ๋น",
+        "printPolicy": "เอกสารครัวแสดงเกาเหลาเป็นตัวเลือกไม่ใส่เส้นในตาราง configuration ของวิธีประกอบร่วม"
+      },
+      "losingEvidence": [
+        "การสร้าง Recipe Master และ SOP เกาเหลาซ้ำทั้งชุด",
+        "การใส่เส้นใน RCP-048",
+        "การใช้ขนาดเนื้ออื่นแทน M 5 ชิ้นโดยไม่มีคำสั่งใหม่",
+        "การยกถั่วงอก 15 g และผักบุ้ง 15 g จากฐาน Food Cost เป็นหน่วย SOP โดยอัตโนมัติ"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-049-current-egg-fried-rice",
+      "recipeCodes": [
+        "RCP-049",
+        "RCP-022",
+        "RCP-016",
+        "RCP-014"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "ยืนยันข้าวผัดไข่ใช้ฐานข้าวผัดเดียวกับข้าวผัดพิคานย่าแต่ไม่ใส่เนื้อ: ข้าวสุก 180 กรัม ไข่ 1 ฟอง น้ำมัน 1 ช้อนโต๊ะ กระเทียมปั่น 1 ช้อนชา ผงข้าวผัด 1 ช้อนโต๊ะ ซีอิ๊วขาว Amoy ครึ่งช้อนชา ปิดไฟแล้วใส่ต้นหอม 1 ช้อนชา และเสิร์ฟพร้อมแตงกวา มะนาว และพริกน้ำปลา",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "legacy-cookbook-raw:recipes:rcp-049,bom_items:rcp-049,sop_steps:41",
+        "owner-conversation:2026-08-17:rcp-049-current-formula-and-shared-procedure-confirmed"
+      ],
+      "selectedValue": {
+        "ingredients": [
+          {
+            "name": "ข้าวหอมมะลิหุงสุก",
+            "componentRecipeId": "candidate:prepared:ข้าวหอมมะลิหุงสุก",
+            "quantity": "180 g"
+          },
+          {
+            "name": "ไข่ไก่",
+            "quantity": "1 ฟอง"
+          },
+          {
+            "name": "น้ำมันพืช",
+            "quantity": "1 ช้อนโต๊ะ"
+          },
+          {
+            "name": "กระเทียมปั่น",
+            "quantity": "1 ช้อนชา"
+          },
+          {
+            "name": "ผงข้าวผัด",
+            "componentRecipeId": "RCP-016",
+            "quantity": "1 ช้อนโต๊ะ",
+            "costBasis": "10 g"
+          },
+          {
+            "name": "ซีอิ๊วขาว Amoy",
+            "quantity": "1/2 ช้อนชา"
+          },
+          {
+            "name": "ต้นหอมซอย",
+            "quantity": "1 ช้อนชา",
+            "usage": "ปิดไฟแล้วใส่และคลุกด้วยความร้อนคงเหลือ"
+          }
+        ],
+        "sides": [
+          {
+            "name": "แตงกวา",
+            "quantity": "ยังไม่ยืนยัน"
+          },
+          {
+            "name": "มะนาว",
+            "quantity": "ยังไม่ยืนยัน"
+          },
+          {
+            "name": "พริกน้ำปลา",
+            "componentRecipeId": "RCP-014",
+            "quantity": "ยังไม่ยืนยัน",
+            "delivery": "แยกเสิร์ฟ"
+          }
+        ],
+        "method": [
+          "ตั้งกระทะสำหรับผัดข้าว ใส่น้ำมันพืช 1 ช้อนโต๊ะ",
+          "ใส่กระเทียมปั่น 1 ช้อนชา แล้วผัดจนหอม",
+          "ใส่ไข่ไก่ 1 ฟอง แล้วขยี้ให้สุก",
+          "ใส่ข้าวหอมมะลิหุงสุก 180 กรัมและผงข้าวผัด RCP-016 จำนวน 1 ช้อนโต๊ะ แล้วผัดให้ทั่ว",
+          "ราดซีอิ๊วขาว Amoy 1/2 ช้อนชาที่ขอบกระทะ แล้วผัดจนข้าวแห้ง",
+          "ปิดไฟ ใส่ต้นหอมซอย 1 ช้อนชา แล้วคลุกด้วยความร้อนคงเหลือ",
+          "ตักใส่จานและเสิร์ฟพร้อมแตงกวา มะนาว และพริกน้ำปลา; ปริมาณเครื่องเคียงยังไม่ยืนยัน"
+        ],
+        "sharedProcedurePolicy": "RCP-049 เป็นเจ้าของวิธีข้าวผัดพื้นฐาน; RCP-022 ข้าวผัดพิคานย่าอ้างวิธีนี้แล้วเพิ่มวิธีเตรียมและจัดวางพิคานย่า ห้ามคัดลอกวิธีข้าวผัดเป็นคนละชุด",
+        "yield": "1 จาน"
+      },
+      "losingEvidence": [
+        "ข้าวหอมมะลิดิบ 72 g ถูกใช้เป็นหน่วย SOP แทนข้าวสุก 180 g",
+        "น้ำมันพืช 30 ml จากสูตรเก่า",
+        "ซีอิ๊วขาว Amoy 2.5 ml ถูกใช้แทนหน่วยตัก 1/2 ช้อนชาใน SOP",
+        "การใส่ต้นหอมก่อนปิดไฟ",
+        "การกำหนดปริมาณแตงกวา มะนาว หรือพริกน้ำปลาโดยไม่ได้ถามยืนยัน",
+        "การคัดลอกวิธีข้าวผัดซ้ำใน RCP-022"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-051-gyudon-onsen-egg-sales-configuration",
+      "recipeCodes": [
+        "RCP-051",
+        "RCP-019",
+        "RCP-063"
+      ],
+      "kind": "policy",
+      "ownerConfirmation": "ยืนยันว่าข้าวหน้าเนื้อกิวด้งไข่ออนเซ็น RCP-051 คือ RCP-019 กิวด้งหนึ่งจาน เพิ่ม RCP-063 ไข่ออนเซ็นหนึ่งฟอง เป็นตัวเลือกเพิ่มไข่ ไม่ใช่สูตรกิวด้งใหม่",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "legacy-cookbook-raw:recipes:rcp-051,bom_items:gyudon-onsen",
+        "owner-conversation:2026-08-17:rcp-051-gyudon-onsen-egg-configuration-confirmed"
+      ],
+      "selectedValue": {
+        "canonicalRecipe": {
+          "componentRecipeId": "RCP-019",
+          "quantity": "1 จาน"
+        },
+        "addOn": {
+          "componentRecipeId": "RCP-063",
+          "name": "ไข่ออนเซ็น",
+          "quantity": "1 ฟอง"
+        },
+        "salesItemPolicy": "RCP-051 เป็นรายการขายหรือ configuration ที่ระบุ RCP-019 + RCP-063 อย่างแน่นอนเพื่อคำนวณต้นทุนและราคา โดยไม่สร้าง Recipe Master หรือ SOP กิวด้งซ้ำ",
+        "legacyCodePolicy": "เก็บ RCP-051 เป็น lineage และการแม็ปรายการขาย/ราคาเดิม",
+        "printPolicy": "SOP ใช้วิธีกิวด้ง RCP-019 และวิธีไข่ออนเซ็น RCP-063 อย่างละหนึ่งครั้ง แล้วแสดงขั้นตอนวางไข่เป็นการประกอบรายการขาย"
+      },
+      "losingEvidence": [
+        "การสร้างสูตรกิวด้งใหม่โดยคัดลอก RCP-019",
+        "การใช้ไข่ไก่ดิบหนึ่งฟองเป็นบรรทัดตรงแทนความสัมพันธ์กับ RCP-063",
+        "การคัดลอกวิธีทำไข่ออนเซ็นเข้า RCP-051",
+        "การเปลี่ยนราคาขายจริงในขั้น dry-run นี้"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-052-to-054-basil-side-dish-configurations",
+      "recipeCodes": [
+        "RCP-052",
+        "RCP-053",
+        "RCP-054",
+        "RCP-017A",
+        "RCP-017B",
+        "RCP-017C",
+        "SRCP-009",
+        "RCP-014"
+      ],
+      "kind": "policy",
+      "ownerConfirmation": "ยืนยันว่ากะเพราแบบกับข้าว RCP-052 ถึง RCP-054 ใช้ SOP เดียวกับเมนูกะเพราราดข้าวที่ตรงกัน แต่ไม่มีข้าว ใช้เนื้อ 150 กรัม และซอสกะเพราเผ็ดปกติ SRCP-009 จำนวน 2 ช้อนโต๊ะ; RCP-053 ใช้เนื้อตุ๋นปัจจุบัน ไม่ใช่สามชั้นดิบ",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "legacy-cookbook-raw:recipes:rcp-052..rcp-054,bom_items:side-dish-basil-rows",
+        "owner-conversation:2026-08-17:rcp-052-to-054-side-dish-configurations-confirmed"
+      ],
+      "selectedValue": {
+        "sharedRule": "ใช้ Recipe Master และ SOP ของกะเพราราดข้าวที่ตรงกัน แล้วใช้ configuration กับข้าว: ตัดข้าวออก ปรับโปรตีนเป็น 150 g และใช้ SRCP-009 ซอสกะเพราเผ็ดปกติ 2 ช้อนโต๊ะ",
+        "configurations": [
+          {
+            "legacyRecipeCode": "RCP-052",
+            "baseRecipeCode": "RCP-017A",
+            "name": "กะเพราเนื้อโคขุนสับ (กับข้าว)",
+            "protein": "เนื้อโคขุนสับ 150 g"
+          },
+          {
+            "legacyRecipeCode": "RCP-053",
+            "baseRecipeCode": "RCP-017C",
+            "name": "กะเพราเนื้อตุ๋น (กับข้าว)",
+            "protein": "เนื้อตุ๋นปัจจุบัน 150 g",
+            "supersedes": "สามชั้นดิบ 200 g ในฐานข้อมูลเดิม"
+          },
+          {
+            "legacyRecipeCode": "RCP-054",
+            "baseRecipeCode": "RCP-017B",
+            "name": "กะเพราเนื้อนุ่ม (กับข้าว)",
+            "protein": "RCP-003 เนื้อสดหมักนุ่ม 150 g"
+          }
+        ],
+        "confirmedOverrides": {
+          "cookedRice": "ไม่ใส่",
+          "proteinQuantity": "150 g",
+          "normalBasilSauce": "SRCP-009 จำนวน 2 ช้อนโต๊ะ"
+        },
+        "inheritedProcedure": "น้ำมัน วิธีเตรียมโปรตีน การใช้น้ำสต๊อก ใบกะเพราผสม และพริกน้ำปลา ให้ใช้ตาม SOP ของ base recipe ที่ตรงกัน",
+        "unconfirmedSauceModes": "ยังไม่อนุมานปริมาณเผ็ดน้อยหรือไม่ใส่พริกสำหรับ configuration กับข้าวจากสัดส่วนสูตรปกติ",
+        "legacyCodePolicy": "เก็บ RCP-052 ถึง RCP-054 เป็น lineage และการแม็ปรายการขาย/ราคาเดิม ไม่สร้าง Recipe Master หรือ SOP ซ้ำ",
+        "printPolicy": "เอกสารครัวพิมพ์วิธีกะเพราร่วมครั้งเดียวและแสดงตาราง configuration ราดข้าว/กับข้าว"
+      },
+      "losingEvidence": [
+        "การสร้าง SOP กะเพราซ้ำสำหรับ RCP-052, RCP-053 และ RCP-054",
+        "การใส่ข้าวใน configuration กับข้าว",
+        "RCP-053 สามชั้นดิบ 200 g จากฐานข้อมูลเดิม",
+        "SRCP-008 ซอสกะเพราเผ็ดน้อยที่เลิกผลิตแล้ว",
+        "การอนุมานซอสโหมดเผ็ดน้อยหรือไม่ใส่พริกเป็นสองเท่าโดยไม่มีคำยืนยัน"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-056-current-fried-dried-beef",
+      "recipeCodes": [
+        "RCP-056",
+        "RCP-008"
+      ],
+      "kind": "relationship",
+      "ownerConfirmation": "ยืนยันเนื้อแดดเดียวทอดหนึ่งจานใช้ RCP-008 จำนวน 75 กรัม ทอดในกระทะปกติด้วยน้ำมันพืชพอทอดโดยไม่กำหนดปริมาณ และทอดจนได้สีเหลืองตามต้องการ",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "legacy-cookbook-raw:recipes:rcp-056,bom_items:fried-dried-beef",
+        "owner-conversation:2026-08-17:rcp-056-pan-fry-and-unmeasured-oil-confirmed"
+      ],
+      "selectedValue": {
+        "portion": {
+          "componentRecipeId": "RCP-008",
+          "quantity": "75 g"
+        },
+        "oil": {
+          "name": "น้ำมันพืช",
+          "quantity": "พอทอด",
+          "measurementState": "ไม่กำหนดปริมาณ"
+        },
+        "equipment": "กระทะปกติ",
+        "method": [
+          "ตั้งกระทะปกติ ใส่น้ำมันพืชพอสำหรับทอดโดยไม่กำหนดปริมาณ แล้วทอด RCP-008 เนื้อแดด 75 กรัมจนได้สีเหลืองตามต้องการ"
+        ],
+        "yield": "1 จาน"
+      },
+      "losingEvidence": [
+        "การใช้หม้อทอด",
+        "น้ำมันปาล์ม 30 ml ต่อจานจากฐานข้อมูลเดิม",
+        "การเดาปริมาณน้ำมันใหม่เพื่อให้ Food Cost คำนวณได้",
+        "การคัดลอกสูตรหมัก RCP-008 เข้ามาใน RCP-056"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-057-current-grilled-meatball-set-portion",
+      "recipeCodes": [
+        "RCP-057",
+        "RCP-024A"
+      ],
+      "kind": "relationship",
+      "ownerConfirmation": "ยืนยันลูกชิ้นปิ้งในตำนานหนึ่งชุดมี 4 ไม้ ไม้ละ 3 ลูก รวม 12 ลูก; บั้งลูกชิ้นแล้วนำขึ้นย่างบนเตาย่างแก๊สทั่วไป และแยกน้ำจิ้ม RCP-024A สูตรเดียวกับน้ำจิ้มเกี๊ยว",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "legacy-cookbook-raw:recipes:rcp-057,bom_items:grilled-meatball-set",
+        "owner-conversation:2026-08-17:rcp-057-four-skewers-three-balls-confirmed",
+        "owner-conversation:2026-08-17:rcp-057-score-gas-grill-and-separate-dip-confirmed",
+        "owner-conversation:2026-08-17:rcp-057-dip-is-rcp-024a-confirmed"
+      ],
+      "selectedValue": {
+        "setSize": "1 ชุด",
+        "skewers": "4 ไม้",
+        "meatballsPerSkewer": "3 ลูก",
+        "totalMeatballs": "12 ลูก",
+        "ingredient": {
+          "name": "ลูกชิ้นเนื้อ",
+          "quantity": "12 ลูก"
+        },
+        "costBasisState": "ฐานข้อมูลเดิมระบุประมาณ 110 g ต่อ 12 ลูก แต่ยังไม่ยืนยันน้ำหนักจริงหรือ specification ต่อลูก",
+        "equipment": "เตาย่างแก๊สทั่วไป",
+        "method": [
+          "บั้งลูกชิ้นที่เสียบไม้แล้วก่อนย่าง",
+          "นำลูกชิ้นขึ้นเตาย่างแก๊สทั่วไป แล้วย่างจนพร้อมเสิร์ฟ; ยังไม่กำหนดเวลา ความร้อน หรือเกณฑ์สี"
+        ],
+        "dip": {
+          "name": "น้ำจิ้มเกี๊ยว",
+          "componentRecipeId": "RCP-024A",
+          "service": "แยกเสิร์ฟ",
+          "quantityState": "ยังไม่ยืนยันปริมาณ"
+        }
+      },
+      "losingEvidence": [
+        "การใช้ 110 g เป็นปริมาณ SOP แทน 12 ลูก",
+        "การอนุมานว่าลูกชิ้นหนึ่งลูกหนักประมาณ 9 g เป็น specification ที่ยืนยันแล้ว",
+        "การใช้เตาถ่านหรือเตาไฟฟ้าแทนเตาย่างแก๊สทั่วไป",
+        "การทาน้ำจิ้มระหว่างย่าง",
+        "การสร้างสูตรน้ำจิ้มลูกชิ้นซ้ำแทนการอ้าง RCP-024A",
+        "การเดาปริมาณน้ำจิ้ม เวลา ความร้อน หรือเกณฑ์สี",
+        "ตัวเลือก 2 ไม้ที่ฐานข้อมูลระบุว่าอาจเพิ่มภายหลัง"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-059-current-omelet",
+      "recipeCodes": [
+        "RCP-059"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "ยืนยันไข่เจียวหนึ่งจานใช้ไข่ไก่ 1 ฟอง น้ำปลาทิพรส 0.5 กรัม ผงชูรส 0.5 กรัม ตีรวมกัน แล้วทอดในกระทะด้วยน้ำมันพืชพอทอดโดยไม่กำหนดปริมาณ",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "legacy-cookbook-raw:recipes:rcp-059,bom_items:omelet",
+        "owner-conversation:2026-08-17:rcp-059-current-omelet-confirmed"
+      ],
+      "selectedValue": {
+        "yield": "1 จาน",
+        "ingredients": [
+          {
+            "name": "ไข่ไก่ ARO เบอร์ 2",
+            "quantity": "1 ฟอง"
+          },
+          {
+            "name": "น้ำปลาทิพรส",
+            "quantity": "0.5 กรัม"
+          },
+          {
+            "name": "ผงชูรส",
+            "quantity": "0.5 กรัม"
+          },
+          {
+            "name": "น้ำมันพืช",
+            "quantity": "พอทอด",
+            "measurementState": "ไม่กำหนดปริมาณ"
+          }
+        ],
+        "equipment": "กระทะ",
+        "method": [
+          "ตอกไข่ไก่ 1 ฟอง ใส่น้ำปลาทิพรส 0.5 กรัมและผงชูรส 0.5 กรัม แล้วตีให้เข้ากัน",
+          "ตั้งกระทะ ใส่น้ำมันพืชพอทอดโดยไม่กำหนดปริมาณ เทไข่ลงทอดจนพร้อมเสิร์ฟ"
+        ]
+      },
+      "losingEvidence": [
+        "น้ำมันพืช 30 ml ต่อจานจากฐานข้อมูลเดิมในฐานะปริมาณที่พนักงานต้องตวง",
+        "การเดาปริมาณน้ำมันใหม่เพื่อให้ Food Cost คำนวณได้",
+        "การเดาเวลา ความร้อน หรือเกณฑ์ความสุกที่เจ้าของยังไม่ได้กำหนด"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-current-egg-recipes-no-salt-policy",
+      "recipeCodes": [
+        "RCP-025",
+        "RCP-026",
+        "RCP-059",
+        "RCP-060",
+        "RCP-061",
+        "RCP-062",
+        "RCP-063"
+      ],
+      "kind": "policy",
+      "ownerConfirmation": "ยืนยันว่าสูตรไข่ทุกสูตรที่ใช้อยู่ใน Cookbook ปัจจุบันไม่มีสูตรใดใส่เกลือ",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "legacy-cookbook-raw:recipes:egg-category,bom_items:rcp-060-061-salt-rows",
+        "owner-conversation:2026-08-17:all-current-egg-recipes-use-no-salt"
+      ],
+      "selectedValue": {
+        "scope": "สูตรไข่ที่ใช้อยู่ใน Cookbook ปัจจุบัน",
+        "saltPolicy": "ไม่ใส่เกลือ",
+        "legacyRowsSuperseded": [
+          "RCP-060 เกลือสมุทร 1 g",
+          "RCP-061 เกลือสมุทร 1 g"
+        ],
+        "integrationRule": "ห้ามคัดลอกบรรทัดเกลือจากฐานข้อมูลเดิมเข้าสูตรไข่; สูตรอื่นที่ใช้รสดี น้ำปลา ซอสดอง หรือเครื่องปรุงเฉพาะยังคงตามสูตรที่ยืนยันแยกต่างหาก"
+      },
+      "losingEvidence": [
+        "RCP-060 เกลือสมุทร 1 g จากฐานข้อมูลเดิม",
+        "RCP-061 เกลือสมุทร 1 g จากฐานข้อมูลเดิม",
+        "การตีความคำว่าไม่ใส่เกลือเป็นไม่ใส่เครื่องปรุงรสอื่นทั้งหมด"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-060-061-fried-egg-doneness-configuration",
+      "recipeCodes": [
+        "RCP-060",
+        "RCP-061"
+      ],
+      "kind": "policy",
+      "ownerConfirmation": "ยืนยันว่าไข่ดาวไข่แดงเยิ้มและไข่ดาวไข่แดงสุกเป็นวิธีเดียวกัน ต่างกันเพียงระดับความสุก จึงใช้ Recipe Master และ SOP ร่วมกัน ไม่สร้างสูตรซ้ำ",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "legacy-cookbook-raw:recipes:rcp-060-061,bom_items:fried-eggs",
+        "owner-conversation:2026-08-17:rcp-060-061-shared-recipe-doneness-only"
+      ],
+      "selectedValue": {
+        "recipeMasterPolicy": "ไข่ดาวหนึ่ง Recipe Master และหนึ่ง SOP",
+        "sharedFormula": {
+          "egg": "ไข่ไก่ ARO เบอร์ 2 จำนวน 1 ฟอง",
+          "oil": "น้ำมันพืชพอทอดโดยไม่กำหนดปริมาณ",
+          "salt": "ไม่ใส่เกลือ"
+        },
+        "donenessOptions": [
+          {
+            "legacyRecipeCode": "RCP-060",
+            "label": "ไข่แดงเยิ้ม"
+          },
+          {
+            "legacyRecipeCode": "RCP-061",
+            "label": "ไข่แดงสุก"
+          }
+        ],
+        "configurationPolicy": "ระดับความสุกเป็นตัวเลือกของรายการขายหรือการผลิต ไม่ใช่ Recipe Master แยก",
+        "printPolicy": "พิมพ์วิธีไข่ดาวร่วมเพียงครั้งเดียว แล้วแสดงระดับความสุกที่เลือก",
+        "processControlState": "ยังไม่กำหนดเวลา ความร้อน หรือเกณฑ์สังเกตแต่ละระดับ"
+      },
+      "losingEvidence": [
+        "การสร้าง Recipe Master และ SOP ซ้ำสำหรับ RCP-060 กับ RCP-061",
+        "เกลือสมุทร 1 g ในสูตรไข่ดาวเดิม",
+        "น้ำมันพืช 30 ml เป็นปริมาณที่พนักงานต้องตวงต่อฟอง",
+        "การเดาเวลา ความร้อน หรือเกณฑ์สังเกตระดับความสุก"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-062-current-korean-soy-pickled-egg",
+      "recipeCodes": [
+        "RCP-062"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "ยืนยันไข่ดองซีอิ๊วเกาหลีใช้เฉพาะไข่แดงจากไข่ไก่ออร์แกนิก 1 ฟอง ใส่ลงในซอสเกาหลีสำหรับดอง Purefoods 20 กรัม ปิดฝาและดอง 30 นาที โดยไม่ใส่เกลือ",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "legacy-cookbook-raw:recipes:rcp-062,bom_items:korean-soy-pickled-egg",
+        "owner-conversation:2026-08-17:rcp-062-current-formula-confirmed",
+        "owner-conversation:2026-08-17:rcp-062-yolk-only-thirty-minute-method-confirmed"
+      ],
+      "selectedValue": {
+        "yield": "1 ไข่แดงดอง",
+        "ingredients": [
+          {
+            "name": "ไข่ไก่ออร์แกนิก SP-143",
+            "quantity": "1 ฟอง"
+          },
+          {
+            "name": "ซอสเกาหลีสำหรับดอง Purefoods",
+            "quantity": "20 กรัม"
+          }
+        ],
+        "salt": "ไม่ใส่เกลือ",
+        "eggHandling": {
+          "input": "ไข่ไก่ออร์แกนิก SP-143 จำนวน 1 ฟอง",
+          "usedPart": "ใช้เฉพาะไข่แดง 1 ฟอง",
+          "eggWhiteDispositionState": "ยังไม่ยืนยันการใช้หรือการจัดการไข่ขาว"
+        },
+        "method": [
+          "แยกไข่ไก่ออร์แกนิก 1 ฟอง ใช้เฉพาะไข่แดง",
+          "ใส่ไข่แดงลงในซอสเกาหลีสำหรับดอง Purefoods 20 กรัม",
+          "ปิดฝาภาชนะ แล้วดองไว้ 30 นาที"
+        ],
+        "methodState": "ยืนยันการแยกไข่แดงและดอง 30 นาที; อุณหภูมิและการจัดเก็บยังไม่ยืนยัน"
+      },
+      "losingEvidence": [
+        "การเพิ่มเกลือตามข้อมูลสูตรไข่อื่น",
+        "การต้มไข่ทั้งฟองก่อนดอง",
+        "การนำไข่ขาวลงดองรวมกับไข่แดง",
+        "การเดาอุณหภูมิหรืออายุการเก็บ",
+        "การเปลี่ยน 20 กรัมเป็นช้อนโดยไม่มี conversion ของผลิตภัณฑ์ที่อนุมัติ"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-063-current-onsen-egg",
+      "recipeCodes": [
+        "RCP-063"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "ยืนยันไข่ออนเซ็นหนึ่งเสิร์ฟใช้ไข่ไก่ ARO เบอร์ 2 จำนวน 1 ฟอง และทำตามกระบวนการของเครื่องต้มไข่ Seagull โดยไม่กำหนดอุณหภูมิหรือเวลาแยกจากเครื่อง",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "legacy-cookbook-raw:recipes:rcp-063,bom_items:onsen-egg",
+        "owner-conversation:2026-08-17:rcp-063-seagull-egg-cooker-confirmed"
+      ],
+      "selectedValue": {
+        "yield": "1 ฟอง",
+        "ingredient": {
+          "name": "ไข่ไก่ ARO เบอร์ 2",
+          "quantity": "1 ฟอง"
+        },
+        "salt": "ไม่ใส่เกลือ",
+        "equipment": "เครื่องต้มไข่ Seagull",
+        "method": [
+          "นำไข่ไก่ ARO เบอร์ 2 จำนวน 1 ฟองเข้าเครื่องต้มไข่ Seagull แล้วทำตามกระบวนการของเครื่องสำหรับไข่ออนเซ็นจนจบ"
+        ],
+        "processControlState": "รุ่นเครื่อง ปริมาณน้ำ ชื่อโปรแกรม อุณหภูมิ และเวลาไม่ระบุแยกจากกระบวนการของเครื่อง"
+      },
+      "losingEvidence": [
+        "การเดาอุณหภูมิหรือเวลาต้มไข่ออนเซ็น",
+        "การเขียนวิธีต้มในหม้อแทนเครื่องต้มไข่ Seagull",
+        "การเพิ่มเกลือหรือเครื่องปรุงที่เจ้าของไม่ได้ยืนยัน",
+        "การเดารุ่นเครื่อง ปริมาณน้ำ หรือชื่อโปรแกรม"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-064-to-066-promotion-skip-policy",
+      "recipeCodes": [
+        "RCP-064",
+        "RCP-065",
+        "RCP-066"
+      ],
+      "kind": "relationship",
+      "ownerConfirmation": "ยืนยันให้ข้ามรายการเซ็ตและโปรโมชัน RCP-064 ถึง RCP-066 จากงาน Recipe Master และ SOP แล้วเลื่อนไปจัดการใน Sales/Menu โดยไม่เดาองค์ประกอบจากชื่อรายการ",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "legacy-cookbook-raw:recipes:rcp-064-066,empty-bom-and-sop",
+        "owner-conversation:2026-08-17:promotion-entries-skip-confirmed"
+      ],
+      "selectedValue": {
+        "integrationState": "deferred_external_sales_layer",
+        "deferredRecipeIds": [
+          "RCP-064",
+          "RCP-065",
+          "RCP-066"
+        ],
+        "recordRole": "menu_config",
+        "configKind": null,
+        "classification": "sales_promotion_configuration",
+        "recipeMasterPolicy": "ไม่สร้าง Recipe Master หรือ SOP สำหรับรายการโปรโมชัน",
+        "migrationPolicy": "ข้ามจาก Cookbook origin migration; หากนำกลับมาใช้ให้ประกอบจากรายการขายและสูตรที่มีอยู่ในระบบ Sales/Menu Configuration",
+        "migrationTarget": "sales/menu promotion configuration",
+        "lineagePolicy": "คง record ใน V6 ชั่วคราวเพื่อ lineage; ห้ามสร้าง method/yield หรือเดา components",
+        "scopeState": "owner_confirmed_skip"
+      },
+      "losingEvidence": [
+        "การสร้างสูตรอาหารเปล่าสำหรับ RCP-064 ถึง RCP-066",
+        "การเดาองค์ประกอบของเซ็ตหรือเครื่องดื่มฟรีจากชื่อรายการ",
+        "การบังคับให้โปรโมชันมี BOM หรือ SOP เพื่อให้ผ่าน migration"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-rcp-068-cooked-jasmine-rice-sales-configuration",
+      "recipeCodes": [
+        "RCP-068",
+        "candidate:prepared:ข้าวหอมมะลิหุงสุก"
+      ],
+      "kind": "policy",
+      "ownerConfirmation": "ยืนยันข้าวหอมมะลิขายแยกหนึ่งรายการใช้ข้าวหอมมะลิหุงสุก 200 กรัม และอ้างสูตรหุงข้าวร่วมโดยไม่สร้าง Recipe Master หรือ SOP หุงข้าวซ้ำ",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "legacy-cookbook-raw:recipes:rcp-068,bom_items:cooked-jasmine-rice",
+        "owner-conversation:2026-08-17:rcp-068-current-200g-cooked-rice-confirmed"
+      ],
+      "selectedValue": {
+        "salesItem": {
+          "legacyRecipeCode": "RCP-068",
+          "name": "ข้าวหอมมะลิขายแยก",
+          "componentRecipeId": "candidate:prepared:ข้าวหอมมะลิหุงสุก",
+          "quantity": "200 กรัมสุก"
+        },
+        "recipeMasterPolicy": "ใช้ Recipe Master ข้าวหอมมะลิหุงสุกเดิม ไม่สร้างสูตรหุงหรือ SOP ซ้ำ",
+        "servicePolicy": "รายการขายระบุเพียงการตักข้าวหอมมะลิหุงสุก 200 กรัม",
+        "legacyCostBasisState": "ข้าวดิบ 88 กรัม → ข้าวสุก 200 กรัมเป็นหลักฐาน Food Cost เดิม; ยังไม่รับรองเป็น yield/conversion ของสูตรหุงปัจจุบัน"
+      },
+      "losingEvidence": [
+        "การสร้าง Recipe Master ข้าวหอมมะลิ M แยกจากสูตรข้าวหอมมะลิหุงสุก",
+        "การคัดลอกวิธีหุงข้าวซ้ำลงใน RCP-068",
+        "การรับรองข้าวดิบ 88 กรัมเป็น conversion ปัจจุบันโดยอัตโนมัติ",
+        "การเปลี่ยนปริมาณขายแยกเป็น 180 กรัมตามเมนูจานเดียว"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-srcp-002-current-dry-noodle-sauce",
+      "recipeCodes": [
+        "SRCP-002"
+      ],
+      "kind": "formula",
+      "ownerConfirmation": "ยืนยันว่าน้ำซอสก๋วยเตี๋ยวแห้ง SRCP-002 ยังใช้งานอยู่ ใช้สูตรต้นฉบับทั้ง 9 รายการตามปริมาณที่พิมพ์ไว้ และยอมรับวิธีเคี่ยวไฟอ่อนจนส่วนผสมละลายและเริ่มเดือดอ่อน ๆ จากนั้นเคี่ยวต่อ 2–3 นาที",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "source-eeea0af805f1bd254041:page:64",
+        "source-42ee89ecf22e7b1fdd7d:page:72",
+        "legacy-cookbook-raw:recipes:srcp-002,bom_items:dry-noodle-sauce",
+        "owner-conversation:2026-08-17:srcp-002-current-formula-confirmed",
+        "owner-conversation:2026-08-17:srcp-002-low-heat-simmer-method-confirmed",
+        "owner-conversation:2026-08-17:srcp-002-gentle-simmer-endpoint-accepted"
+      ],
+      "selectedValue": {
+        "ingredients": [
+          {
+            "name": "น้ำตาลทรายไม่ขัดสี",
+            "quantity": "450 กรัม"
+          },
+          {
+            "name": "โชยุ (ARO)",
+            "quantity": "180 กรัม"
+          },
+          {
+            "name": "ซอสหอยนางรม (ไฮนซ์)",
+            "quantity": "200 กรัม"
+          },
+          {
+            "name": "ซีอิ๊วหวาน",
+            "quantity": "100 กรัม"
+          },
+          {
+            "name": "น้ำส้มสายชูกลั่น 5%",
+            "quantity": "120 กรัม"
+          },
+          {
+            "name": "ฝาเขียว (ภูเขาทอง)",
+            "quantity": "50 กรัม"
+          },
+          {
+            "name": "รสดีก๋วยเตี๋ยวเข้มข้น",
+            "quantity": "10 กรัม"
+          },
+          {
+            "name": "ซีอิ๊วดำ ฉลากส้ม",
+            "quantity": "300 กรัม"
+          },
+          {
+            "name": "ผงชูรส (อายิโนะโมะโต๊ะ)",
+            "quantity": "15 กรัม"
+          }
+        ],
+        "ingredientInputTotal": "1425 กรัม",
+        "yieldState": "ยังไม่ยืนยันผลผลิตหลังทำ; ไม่ใช้หัวกระดาษ batch 1200 กรัมแทนผลผลิต",
+        "method": [
+          "ใส่ส่วนผสมทั้ง 9 รายการลงหม้อ แล้วคนให้กระจายก่อนเปิดไฟ",
+          "เปิดไฟอ่อน และคนก้นหม้อกับขอบหม้อเรื่อย ๆ เพื่อป้องกันน้ำตาลไหม้",
+          "เคี่ยวจนส่วนผสมละลายหมด ซอสเนียน และเริ่มมีฟองเล็ก ๆ รอบหม้อโดยไม่ให้เดือดพล่าน",
+          "เคี่ยวต่อ 2–3 นาที แล้วปิดไฟ"
+        ],
+        "methodState": "ยืนยันวิธีเคี่ยวและจุดสิ้นสุด; การพักเย็น การจัดเก็บ และผลผลิตหลังทำยังไม่ยืนยัน"
+      },
+      "losingEvidence": [
+        "หัวกระดาษ batch 1200 กรัมที่ไม่ตรงกับผลรวมวัตถุดิบ 1425 กรัม",
+        "การเดาการสูญเสีย 225 กรัมเพื่อบังคับให้ผลผลิตเหลือ 1200 กรัม",
+        "การใช้ไฟกลางหรือไฟแรงหรือปล่อยให้เดือดพล่าน",
+        "การเคี่ยวนานจนซอสข้นมาก",
+        "การเดาการพักเย็นหรือการจัดเก็บ",
+        "การแปลงกรัมเป็นช้อนหรือมิลลิลิตรโดยไม่มี conversion ที่อนุมัติ"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-srcp-017-second-seasoning-soup-integration",
+      "recipeCodes": [
+        "SRCP-017",
+        "RCP-002",
+        "SRCP-001V2"
+      ],
+      "kind": "relationship",
+      "ownerConfirmation": "ยืนยันว่าชุดปรุงรอบ 2 สำหรับซุป V3 ใช้ปั่นม้ามตุ๋น ใบเตย และข่ารวมกัน แล้วนำส่วนที่ปั่นพร้อมเครื่องปรุงที่เหลือทั้งชุดเทลงในหม้อน้ำซุป RCP-002 ไม่ได้ทำเป็นซอสหรือผลผลิตแยก",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "source-856c9313cb8a5e8eba40:owner-source-2026-08-14-srcp-017-v3:SRCP-017",
+        "owner-conversation:2026-08-17:srcp-017-pour-into-soup-confirmed"
+      ],
+      "selectedValue": {
+        "targetRecipeId": "RCP-002",
+        "ingredients": [
+          {
+            "name": "ซอสถั่วเหลืองคิคโคแมน",
+            "quantity": "20 ml"
+          },
+          {
+            "name": "ซอสลับสำหรับซุป V3",
+            "quantity": "150 ml",
+            "componentRecipeId": "SRCP-001V2"
+          },
+          {
+            "name": "น้ำตาลกรวด",
+            "quantity": "100 กรัม"
+          },
+          {
+            "name": "รสดี ผงปรุงรสเนื้อ",
+            "quantity": "70 กรัม"
+          },
+          {
+            "name": "เกลือ",
+            "quantity": "5 กรัม"
+          },
+          {
+            "name": "ม้ามตุ๋น",
+            "quantity": "50 กรัม"
+          },
+          {
+            "name": "ใบเตย",
+            "quantity": "3 ใบ"
+          },
+          {
+            "name": "ข่า",
+            "quantity": "2 แว่น"
+          }
+        ],
+        "method": [
+          "ปั่นม้ามตุ๋น 50 กรัม ใบเตย 3 ใบ และข่า 2 แว่นรวมกัน",
+          "เทส่วนผสมที่ปั่นแล้ว พร้อมซอสถั่วเหลืองคิคโคแมน 20 ml ซอสลับสำหรับซุป V3 150 ml น้ำตาลกรวด 100 กรัม รสดี ผงปรุงรสเนื้อ 70 กรัม และเกลือ 5 กรัม ลงในหม้อน้ำซุป RCP-002"
+        ],
+        "integrationState": "เทชุดปรุงทั้งหมดลงในหม้อน้ำซุป RCP-002; ไม่ใช่ซอสหรือผลผลิตแยก",
+        "yieldState": "ไม่มีผลผลิตแยก; ใช้ชุดปรุงทั้งหมดกับน้ำซุปหนึ่ง batch",
+        "remainingProcessState": "จังหวะที่เท ระยะเวลาคน และจุดสิ้นสุดหลังใส่ชุดปรุงยังไม่ยืนยัน"
+      },
+      "losingEvidence": [
+        "การสร้างผลผลิตหรือซอสแยกจาก SRCP-017",
+        "การใส่ผลผลิตของ SRCP-017 ซ้ำเป็นวัตถุดิบทั้งใน SRCP-017 และ RCP-002",
+        "ปริมาณเก่าจากฐานข้อมูลที่ไม่ตรงกับต้นฉบับซุปก๋วยเตี๋ยว V3",
+        "การเดาจังหวะที่เท ระยะเวลาคน จุดสิ้นสุด หรือผลผลิตหลังทำ"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-srcp-018-current-mixing-and-storage",
+      "recipeCodes": [
+        "SRCP-018",
+        "RCP-070"
+      ],
+      "kind": "method",
+      "ownerConfirmation": "ยืนยันให้ทำผงคั่วพริกเกลือโดยชั่งส่วนผสมทั้ง 4 รายการตามต้นฉบับ คลุกให้เข้ากันสม่ำเสมอ แล้วเก็บในภาชนะปิดสนิทที่อุณหภูมิห้อง",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "source-structured:เนื้อตุ๋นคั่วพริกเกลือ.docx:SRCP-018",
+        "owner-conversation:2026-08-17:srcp-018-mix-and-room-temperature-storage-confirmed"
+      ],
+      "selectedValue": {
+        "ingredients": [
+          {
+            "name": "น้ำตาลทรายไม่ขัดสี",
+            "quantity": "90 กรัม"
+          },
+          {
+            "name": "รสดีเนื้อ",
+            "quantity": "120 กรัม"
+          },
+          {
+            "name": "ผงชูรส",
+            "quantity": "90 กรัม"
+          },
+          {
+            "name": "เกลือ",
+            "quantity": "30 กรัม"
+          }
+        ],
+        "ingredientInputTotal": "330 กรัม",
+        "method": [
+          "ชั่งน้ำตาลทรายไม่ขัดสี 90 กรัม รสดีเนื้อ 120 กรัม ผงชูรส 90 กรัม และเกลือ 30 กรัม แล้วคลุกให้เข้ากันสม่ำเสมอ",
+          "ใส่ผงคั่วพริกเกลือลงในภาชนะปิดสนิท แล้วเก็บที่อุณหภูมิห้อง"
+        ],
+        "storage": "ใส่ภาชนะปิดสนิท เก็บที่อุณหภูมิห้อง",
+        "shelfLifeState": "ยังไม่ยืนยันอายุการเก็บ",
+        "yieldState": "ยังไม่ยืนยันน้ำหนักผลผลิตหลังผสม; ไม่อนุมานจากผลรวมวัตถุดิบ 330 กรัม"
+      },
+      "losingEvidence": [
+        "การเติมขั้นตอนคั่วหรือให้ความร้อนที่เจ้าของไม่ได้ยืนยัน",
+        "การอนุมานน้ำหนักผลผลิตหลังผสมจากผลรวมวัตถุดิบ 330 กรัม",
+        "การเดาอายุการเก็บหรือเงื่อนไขความชื้น",
+        "การเปลี่ยนสูตร 90/120/90/30 กรัมตามข้อมูลจากระบบอื่น"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-srcp-007-fried-garlic-byproduct",
+      "recipeCodes": [
+        "SRCP-005",
+        "SRCP-007",
+        "SRCP-006"
+      ],
+      "kind": "relationship",
+      "ownerConfirmation": "ยืนยันว่า SRCP-007 น้ำมันกระเทียมเจียวคือน้ำมันที่เหลือจากการทำ SRCP-005 กระเทียมเจียว ไม่ใช่น้ำมันจากกระเทียมกงฟี",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "source-37008549a3d60cf69417:SRCP-005,SRCP-006",
+        "source-structured:SRCP-007-empty-legacy-record",
+        "owner-conversation:2026-08-17:srcp-007-fried-garlic-byproduct-confirmed"
+      ],
+      "selectedValue": {
+        "sourceRecipeId": "SRCP-005",
+        "relationship": "เป็นน้ำมันที่เหลือจากการทำ SRCP-005 กระเทียมเจียว ไม่ใช่น้ำมันจากกระเทียมกงฟี",
+        "downstreamUse": "ใช้เป็นน้ำมันกระเทียมเจียวใน SRCP-006 พริกผัด และงานที่อ้าง SRCP-007",
+        "recipePolicy": "SRCP-007 ไม่มี BOM หรือวิธีผลิตซ้ำ; อ้างรอบผลิตเดียวกับ SRCP-005",
+        "costPolicy": "เป็นผลผลิตร่วมจากรอบผลิตเดียวกัน; ห้ามคิดต้นทุนวัตถุดิบซ้ำให้ SRCP-005 และ SRCP-007",
+        "yieldState": "ยังไม่ยืนยันปริมาณน้ำมันกระเทียมเจียวที่ได้ต่อรอบ"
+      },
+      "losingEvidence": [
+        "การสร้าง BOM หรือวิธีเจียวแยกให้ SRCP-007",
+        "การคิดต้นทุนวัตถุดิบรอบผลิตซ้ำทั้ง SRCP-005 และ SRCP-007",
+        "การรวม SRCP-007 เข้ากับน้ำมันจากกระเทียมกงฟี",
+        "การเดาปริมาณน้ำมันที่ได้ต่อรอบ"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-retired-legacy-preparations",
+      "recipeCodes": [
+        "RCP-007",
+        "RCP-007B",
+        "SRCP-008",
+        "SRCP-009"
+      ],
+      "kind": "supersession",
+      "ownerConfirmation": "ยืนยันว่า RCP-007 กระปุกเครื่องเทศ 20 กรัมเป็นสูตรเก่าที่ถูกแทนด้วย RCP-007B ชุดเครื่องเทศสำหรับซุป V3 และ SRCP-008 ซอสกะเพราเผ็ดน้อยเลิกผลิตแล้ว โดยเมนูเผ็ดน้อยใช้ SRCP-009 ครึ่งหนึ่งของปริมาณสูตรปกติ",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "owner-conversation:2026-08-17:rcp-007b-v3-is-updated-formula",
+        "owner-conversation:2026-08-17:srcp-008-retired-half-normal-sauce",
+        "owner-2026-08-16-rcp-017-current-basil-menu-family"
+      ],
+      "selectedValue": {
+        "retiredRecipes": [
+          {
+            "recipeId": "RCP-007",
+            "reason": "สูตรกระปุกเครื่องเทศ 20 กรัมเดิมถูกแทนด้วยสูตร V3",
+            "supersededBy": "RCP-007B"
+          },
+          {
+            "recipeId": "SRCP-008",
+            "reason": "ซอสกะเพราเผ็ดน้อยเลิกผลิตแล้ว",
+            "replacement": "SRCP-009"
+          }
+        ],
+        "mildBasilMode": "ใช้ SRCP-009 ซอสกะเพราเผ็ดปกติครึ่งหนึ่งของปริมาณสูตรปกติ",
+        "lineagePolicy": "เก็บรหัส RCP-007 และ SRCP-008 เพื่อ lineage เท่านั้น; ไม่ผลิตและไม่พิมพ์เป็นสูตรใช้งานปัจจุบัน"
+      },
+      "losingEvidence": [
+        "การพิมพ์หรือผลิต RCP-007 เป็นสูตรปัจจุบันร่วมกับ RCP-007B",
+        "การผลิต SRCP-008 ซอสกะเพราเผ็ดน้อยต่อไป",
+        "การสร้างสูตรเผ็ดน้อยใหม่แทนการใช้ SRCP-009 ครึ่งหนึ่ง",
+        "การลบรหัสเก่าออกจาก lineage"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-v6-record-role-taxonomy",
+      "recipeCodes": [
+        "candidate:prepared:ข้าวญี่ปุ่นหุงสุก",
+        "candidate:prepared:ข้าวหอมมะลิหุงสุก",
+        "RCP-002",
+        "RCP-003",
+        "RCP-007",
+        "RCP-007B",
+        "RCP-008",
+        "RCP-009",
+        "RCP-011",
+        "RCP-014",
+        "RCP-015",
+        "RCP-016",
+        "RCP-017A",
+        "RCP-017B",
+        "RCP-017C",
+        "RCP-017D",
+        "RCP-017E",
+        "RCP-018",
+        "RCP-019",
+        "RCP-020",
+        "RCP-021",
+        "RCP-022",
+        "RCP-022-M",
+        "RCP-023",
+        "RCP-023-M",
+        "RCP-024",
+        "RCP-024A",
+        "RCP-025",
+        "RCP-026",
+        "RCP-027",
+        "RCP-029",
+        "RCP-030",
+        "RCP-031",
+        "RCP-032",
+        "RCP-033",
+        "RCP-034",
+        "RCP-035",
+        "RCP-037",
+        "RCP-038",
+        "RCP-039",
+        "RCP-040",
+        "RCP-041",
+        "RCP-043",
+        "RCP-044",
+        "RCP-045",
+        "RCP-046",
+        "RCP-047",
+        "RCP-048",
+        "RCP-049",
+        "RCP-051",
+        "RCP-052",
+        "RCP-053",
+        "RCP-054",
+        "RCP-055",
+        "RCP-055-M",
+        "RCP-056",
+        "RCP-057",
+        "RCP-058",
+        "RCP-059",
+        "RCP-060",
+        "RCP-061",
+        "RCP-062",
+        "RCP-063",
+        "RCP-064",
+        "RCP-065",
+        "RCP-066",
+        "RCP-068",
+        "RCP-069",
+        "RCP-069-M",
+        "RCP-070",
+        "RCP-071",
+        "SRCP-001V2",
+        "SRCP-002",
+        "SRCP-004",
+        "SRCP-005",
+        "SRCP-006",
+        "SRCP-007",
+        "SRCP-008",
+        "SRCP-009",
+        "SRCP-014",
+        "SRCP-015",
+        "SRCP-016",
+        "SRCP-017",
+        "SRCP-018",
+        "SRCP-019",
+        "SRCP-020",
+        "SRCP-021"
+      ],
+      "kind": "policy",
+      "ownerConfirmation": "ยืนยันให้ Cookbook แยก Recipe Master จาก Sales/Menu Configuration ด้วย typed fields โดยสูตรต้องเป็นกลางต่อสาขา; branch assignment ย้ายไป Sales/Menu layer และห้ามสร้างวิธีทำซ้ำให้ size, portion, set, variant หรือ costing aggregate",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "owner-conversation:2026-08-17:v6-record-role-taxonomy-confirmed",
+        "nntn-domain-review:2026-08-17:typed-cookbook-configuration-contract"
+      ],
+      "selectedValue": {
+        "taxonomy": {
+          "recordRoles": [
+            "recipe_master",
+            "menu_config"
+          ],
+          "configKinds": [
+            "size",
+            "portion",
+            "set",
+            "variant",
+            "costing_aggregate",
+            null
+          ],
+          "branchInCookbook": false
+        },
+        "masterPolicy": "ทุก record ที่ไม่อยู่ใน configurationMappings ใช้ recordRole=recipe_master; readiness ยังคง fail-closed ที่ method และ yield",
+        "configurationMappings": {
+          "size": [
+            {
+              "recipeId": "RCP-044",
+              "amountText": "3",
+              "unitText": "ชิ้น",
+              "parentState": "ยังไม่มี Recipe Master กลางของก๋วยเตี๋ยว"
+            },
+            {
+              "recipeId": "RCP-045",
+              "amountText": "5",
+              "unitText": "ชิ้น",
+              "parentState": "ยังไม่มี Recipe Master กลางของก๋วยเตี๋ยว"
+            },
+            {
+              "recipeId": "RCP-046",
+              "amountText": "6",
+              "unitText": "ชิ้น",
+              "parentState": "ยังไม่มี Recipe Master กลางของก๋วยเตี๋ยว"
+            },
+            {
+              "recipeId": "RCP-047",
+              "amountText": "8",
+              "unitText": "ชิ้น",
+              "parentState": "ยังไม่มี Recipe Master กลางของก๋วยเตี๋ยว"
+            }
+          ],
+          "costingAggregate": [
+            {
+              "recipeId": "RCP-048",
+              "readiness": "excluded"
+            }
+          ],
+          "set": [
+            {
+              "recipeId": "RCP-051",
+              "components": [
+                {
+                  "recipeId": "RCP-019",
+                  "qty": 1
+                },
+                {
+                  "recipeId": "RCP-063",
+                  "qty": 1
+                }
+              ]
+            }
+          ],
+          "variant": [
+            {
+              "recipeId": "RCP-052",
+              "variantAxis": "meat",
+              "variantValue": "เนื้อโคขุนสับ",
+              "parentState": "ยังไม่กำหนด Recipe Master กลางของกะเพรา"
+            },
+            {
+              "recipeId": "RCP-053",
+              "variantAxis": "meat",
+              "variantValue": "เนื้อตุ๋น",
+              "parentState": "ยังไม่กำหนด Recipe Master กลางของกะเพรา"
+            },
+            {
+              "recipeId": "RCP-054",
+              "variantAxis": "meat",
+              "variantValue": "เนื้อนุ่ม",
+              "parentState": "ยังไม่กำหนด Recipe Master กลางของกะเพรา"
+            },
+            {
+              "recipeId": "RCP-060",
+              "variantAxis": "doneness",
+              "variantValue": "ไข่แดงเยิ้ม",
+              "parentState": "ยังไม่กำหนด Recipe Master กลางของไข่ดาว"
+            },
+            {
+              "recipeId": "RCP-061",
+              "variantAxis": "doneness",
+              "variantValue": "ไข่แดงสุก",
+              "parentState": "ยังไม่กำหนด Recipe Master กลางของไข่ดาว"
+            }
+          ],
+          "portion": [
+            {
+              "recipeId": "RCP-068",
+              "amountText": "200",
+              "unitText": "กรัมสุก",
+              "parentRecipeId": "candidate:prepared:ข้าวหอมมะลิหุงสุก"
+            }
+          ],
+          "externalDeferred": [
+            "RCP-022-M",
+            "RCP-023-M",
+            "RCP-055-M",
+            "RCP-064",
+            "RCP-065",
+            "RCP-066",
+            "RCP-069-M"
+          ]
+        },
+        "noGuessPolicy": "parent หรือ components ที่ source ยังไม่ยืนยันต้องคงว่างและให้ readiness รายงาน named issue; ห้ามเดาเพื่อให้ gate ผ่าน"
+      },
+      "losingEvidence": [
+        "การเก็บ branchId หรือ configKind=branch ไว้ใน Cookbook",
+        "การสร้าง method/yield ซ้ำให้รายการ configuration",
+        "การเดา parent หรือส่วนประกอบโปรโมชันเพื่อให้ readiness ผ่าน"
+      ],
+      "decidedAt": "2026-08-17"
+    },
+    {
+      "decisionId": "owner-2026-08-17-glass-branch-records-to-sales-layer",
+      "recipeCodes": [
+        "RCP-022-M",
+        "RCP-023-M",
+        "RCP-055-M",
+        "RCP-069-M"
+      ],
+      "kind": "relationship",
+      "ownerConfirmation": "ยืนยันว่ารหัส -M/[GLASS] เป็น branch assignment ของรายการขาย ไม่ใช่สูตรครัว; ระหว่าง Phase 1 ให้คง lineage ใน V6 แบบ typed menu_config แต่เลื่อนออกจาก Recipe readiness จน Sales/Menu migration รับช่วง",
+      "recordedIn": "docs/RUNBOOK-PHASE-1.md",
+      "evidenceRefs": [
+        "owner-conversation:2026-08-17:glass-is-branch-assignment-not-recipe",
+        "owner-2026-08-16-rcp-022-current-picanha-fried-rice-family"
+      ],
+      "selectedValue": {
+        "integrationState": "deferred_external_sales_layer",
+        "deferredRecipeIds": [
+          "RCP-022-M",
+          "RCP-023-M",
+          "RCP-055-M",
+          "RCP-069-M"
+        ],
+        "recordRole": "menu_config",
+        "configKind": null,
+        "migrationTarget": "sales/menu branch assignment",
+        "lineagePolicy": "คง record ใน V6 ชั่วคราวเพื่อ lineage; ห้ามสร้าง method/yield หรือ branch field"
+      },
+      "losingEvidence": [
+        "การสร้าง Recipe Master หรือ SOP ซ้ำสำหรับรหัส -M",
+        "การใส่ branchId ลงใน Cookbook",
+        "การลบ lineage record ก่อน Sales/Menu migration รับช่วง"
+      ],
+      "decidedAt": "2026-08-17"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+.managed-auth { min-height: 100vh; padding: 1.5rem; display: flex; align-items: center; background: var(--cb-canvas); }
+.managed-auth > section { width: 100%; max-width: 30rem; margin: 0 auto; padding: clamp(1.5rem, 7vw, 2.5rem); border: 1px solid var(--cb-line); border-radius: 1rem; background: var(--cb-surface); box-shadow: var(--cb-shadow-1); }
+.managed-auth__eyebrow { color: var(--cb-muted); font-size: .875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.managed-auth h1 { margin: .5rem 0 .75rem; }
+.managed-auth form { margin-top: 1.5rem; display: grid; gap: 1rem; }
+.managed-auth label { display: grid; gap: .5rem; }
+.managed-auth input,
+.managed-auth button { min-height: 2.75rem; padding: .6rem .8rem; border: 1px solid var(--cb-line-strong); border-radius: .5rem; color: var(--cb-ink); background: var(--cb-surface); font: inherit; }
+.managed-auth input { width: 100%; }
+.managed-auth button { border-color: var(--cb-green); color: var(--cb-surface); background: var(--cb-green); font-weight: 700; cursor: pointer; }
+.managed-auth button:disabled { border-color: var(--cb-line); color: var(--cb-muted); background: var(--cb-canvas); cursor: not-allowed; }
+.managed-auth__error { color: var(--cb-danger); font-weight: 700; }
+.managed-session { position: fixed; z-index: 20; right: 1rem; bottom: 1rem; max-width: calc(100vw - 2rem); padding: .5rem .75rem; display: flex; align-items: center; gap: .75rem; border: 1px solid var(--cb-line); border-radius: .75rem; background: var(--cb-surface); box-shadow: var(--cb-shadow-1); }
+.managed-session span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.managed-session button { min-height: 2.75rem; padding: .55rem .8rem; border: 1px solid var(--cb-green); border-radius: .5rem; color: var(--cb-green); background: var(--cb-surface); font: inherit; font-weight: 700; cursor: pointer; }
+.managed-session button:disabled { border-color: var(--cb-line); color: var(--cb-muted); background: var(--cb-canvas); cursor: not-allowed; }
+
+@media (max-width: 48rem) {
+  .managed-auth { padding: 1rem; }
+  .managed-session { right: 1rem; left: 1rem; }
+}

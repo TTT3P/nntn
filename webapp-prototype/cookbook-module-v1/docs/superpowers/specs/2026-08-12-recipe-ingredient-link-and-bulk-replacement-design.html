@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NNTN Cookbook — การเชื่อมวัตถุดิบ สูตร และต้นทุน</title>
+  <style>
+    :root {
+      --green-950: #143420;
+      --green-900: #1d442b;
+      --green-800: #2d5a3c;
+      --green-100: #e7efe9;
+      --green-50: #f3f7f4;
+      --gold: #bd8f32;
+      --gold-50: #fbf6e9;
+      --ink: #17221b;
+      --muted: #647168;
+      --line: #d7dfd9;
+      --canvas: #f3f5f3;
+      --surface: #ffffff;
+      --warning: #855b16;
+      --warning-bg: #fff7e7;
+      --shadow: 0 16px 48px rgba(20, 52, 32, 0.1);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--canvas);
+      font-family: "Noto Sans Thai", "Thonburi", Tahoma, system-ui, sans-serif;
+      line-height: 1.65;
+    }
+
+    a { color: #60338d; }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      max-width: 1480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 30px 24px;
+      color: #edf4ef;
+      background: var(--green-950);
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .mark {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--green-950);
+      background: #fff9e8;
+      font: 800 23px Georgia, serif;
+    }
+
+    .brand small {
+      display: block;
+      color: #b9cbbd;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+    }
+
+    .brand strong { display: block; font-size: 20px; }
+
+    .doc-label {
+      margin: 24px 0 12px;
+      color: #94aa99;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+    }
+
+    .toc { display: grid; gap: 4px; }
+
+    .toc a {
+      padding: 9px 10px;
+      border-radius: 7px;
+      color: #d7e4da;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .toc a:hover,
+    .toc a:focus-visible {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.12);
+      outline: none;
+    }
+
+    .side-note {
+      margin-top: 26px;
+      padding: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 9px;
+      color: #cad8cd;
+      background: rgba(255, 255, 255, 0.06);
+      font-size: 12px;
+    }
+
+    main { min-width: 0; }
+
+    .hero {
+      padding: 54px 64px 42px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, #fff 0%, var(--green-50) 100%);
+    }
+
+    .eyebrow {
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+    }
+
+    h1, h2, h3 { color: var(--green-950); line-height: 1.28; }
+
+    h1 {
+      max-width: 900px;
+      margin: 8px 0 12px;
+      font-family: "Noto Serif Thai", "Thonburi", serif;
+      font-size: clamp(32px, 4vw, 48px);
+    }
+
+    .hero > p {
+      max-width: 860px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 22px;
+    }
+
+    .pill {
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--green-800);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .content {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 42px 56px 80px;
+    }
+
+    section { scroll-margin-top: 28px; margin: 0 0 48px; }
+
+    h2 {
+      margin: 0 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+      font-size: 25px;
+    }
+
+    h3 { margin: 28px 0 10px; font-size: 18px; }
+
+    p { margin: 0 0 14px; }
+
+    .lead-card {
+      padding: 24px;
+      border: 1px solid #bfd0c3;
+      border-radius: 14px;
+      background: var(--green-50);
+    }
+
+    .lead-card strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--green-950);
+      font-size: 20px;
+    }
+
+    .decision-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .decision {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .decision span {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .decision b { display: block; color: var(--green-900); }
+    .decision p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+
+    .flow {
+      display: grid;
+      grid-template-columns: 1fr 40px 1fr 40px 1fr;
+      align-items: center;
+      gap: 8px;
+      margin: 20px 0;
+    }
+
+    .node {
+      min-height: 110px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .node b { display: block; color: var(--green-900); }
+    .node small { color: var(--muted); }
+    .arrow { color: var(--gold); text-align: center; font-size: 26px; }
+
+    .example {
+      margin: 18px 0;
+      padding: 18px 20px;
+      border-left: 4px solid var(--gold);
+      border-radius: 0 9px 9px 0;
+      background: var(--gold-50);
+    }
+
+    .example b { color: var(--green-900); }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th { color: var(--green-900); background: #f2f5f3; }
+    tr:last-child td { border-bottom: 0; }
+
+    .yes { color: #23613a; font-weight: 900; }
+    .no { color: #8a3d34; font-weight: 900; }
+
+    .print-sheet {
+      max-width: 720px;
+      margin: 20px auto;
+      padding: 22px 28px;
+      border: 1px solid #aebcb1;
+      background: #fff;
+      box-shadow: 0 10px 28px rgba(20, 52, 32, 0.09);
+    }
+
+    .print-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--green-900);
+    }
+
+    .print-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      padding: 9px 0;
+      border-bottom: 1px solid #e1e6e2;
+    }
+
+    .warning {
+      padding: 14px 16px;
+      border: 1px solid #e0c985;
+      border-radius: 9px;
+      color: var(--warning);
+      background: var(--warning-bg);
+    }
+
+    .checklist { display: grid; gap: 9px; padding: 0; list-style: none; }
+    .checklist li { position: relative; padding: 12px 14px 12px 42px; border: 1px solid var(--line); border-radius: 9px; }
+    .checklist li::before { content: "✓"; position: absolute; left: 14px; color: #2e7045; font-weight: 900; }
+
+    details {
+      margin-top: 10px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+    }
+
+    summary { padding: 13px 15px; cursor: pointer; color: var(--green-900); font-weight: 900; }
+    details > div { padding: 0 15px 15px; color: var(--muted); }
+
+    footer {
+      padding: 22px 56px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      background: #f7f9f7;
+      font-size: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .shell { display: block; }
+      .sidebar { position: relative; height: auto; }
+      .toc { grid-template-columns: repeat(2, 1fr); }
+      .side-note { display: none; }
+      .decision-grid { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: 1fr; }
+      .arrow { transform: rotate(90deg); }
+    }
+
+    @media (max-width: 640px) {
+      .hero { padding: 34px 20px 28px; }
+      .content { padding: 30px 16px 60px; }
+      .toc { grid-template-columns: 1fr; }
+      .sidebar { padding: 20px 16px; }
+      table { display: block; overflow-x: auto; }
+      footer { padding: 20px; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .shell { display: block; box-shadow: none; }
+      .sidebar { display: none; }
+      .hero { padding: 24px 0; background: #fff; }
+      .content { max-width: none; padding: 20px 0; }
+      section { break-inside: avoid; }
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="mark">น</div><div><small>NNTN</small><strong>Cookbook</strong></div></div>
+      <div class="doc-label">สารบัญฉบับอ่านง่าย</div>
+      <nav class="toc">
+        <a href="#summary">สรุปการตัดสินใจ</a>
+        <a href="#model">ข้อมูลเชื่อมกันอย่างไร</a>
+        <a href="#editor">ตอนแก้สูตร</a>
+        <a href="#changes">เมื่อข้อมูลเปลี่ยน</a>
+        <a href="#print">สิ่งที่ครัวเห็น</a>
+        <a href="#safety">การป้องกันความผิดพลาด</a>
+        <a href="#scope">ขอบเขตรอบนี้</a>
+        <a href="#acceptance">รายการตรวจรับ</a>
+      </nav>
+      <div class="side-note"><strong>สถานะ</strong><br>แนวทางได้รับการยืนยันแล้ว<br>ยังไม่ได้เริ่มแก้ระบบจริง</div>
+    </aside>
+
+    <main>
+      <header class="hero">
+        <div class="eyebrow">NNTN COOKBOOK · APPROVED DESIGN</div>
+        <h1>การเชื่อมวัตถุดิบในสูตรกับ Food Cost</h1>
+        <p>ฉบับอ่านง่ายสำหรับตัดสินใจว่า สูตรควรเก็บอะไร ข้อมูลซื้อควรอยู่ที่ไหน และทำอย่างไรเมื่อร้านเปลี่ยนยี่ห้อโดยไม่ต้องเปิดแก้ทุกสูตรทีละหน้า</p>
+        <div class="meta">
+          <span class="pill">อนุมัติแนวทาง 12 สิงหาคม 2026</span>
+          <span class="pill">Commit 419a5e1</span>
+          <span class="pill">Design only · ยังไม่ deploy</span>
+        </div>
+      </header>
+
+      <div class="content">
+        <section id="summary">
+          <h2>สรุปการตัดสินใจ</h2>
+          <div class="lead-card">
+            <strong>เลือกวัตถุดิบจากทะเบียนครั้งเดียว ก็เชื่อม Food Cost แล้ว</strong>
+            ผู้ใช้ไม่ต้องกรอกชื่อสูตรแล้วมากด “เชื่อมต้นทุน” ซ้ำ และไม่ต้องตอบกติกาทดแทนสามแบบในทุกบรรทัด
+            <div class="decision-grid">
+              <div class="decision"><span>ในสูตร</span><b>เลือกสิ่งที่ครัวใช้จริง</b><p>เช่น ซอสหอยนางรม แม่ครัว · 30 กรัม</p></div>
+              <div class="decision"><span>หลังบ้าน</span><b>หาแพ็กและราคาจาก ID เดียวกัน</b><p>ราคา ผู้ขาย และแพ็กซื้อเปลี่ยนได้โดยสูตรไม่ขยับ</p></div>
+              <div class="decision"><span>หน้าครัว</span><b>เห็นเฉพาะข้อมูลทำอาหาร</b><p>ไม่เห็นราคา SKU ผู้ขาย หรือข้อมูลเชื่อมระบบ</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="model">
+          <h2>ข้อมูลเชื่อมกันอย่างไร</h2>
+          <div class="flow">
+            <div class="node"><b>บรรทัดในสูตร</b><small>ซอสหอยนางรม แม่ครัว<br>30 กรัม</small></div>
+            <div class="arrow">→</div>
+            <div class="node"><b>รายการวัตถุดิบกลาง</b><small>ตัวตนคงที่ของสิ่งที่ครัวใช้<br>ไม่ใช่ผู้ขายหรือแพ็กซื้อ</small></div>
+            <div class="arrow">→</div>
+            <div class="node"><b>หลักฐานต้นทุน</b><small>แพ็กซื้อ · ผู้ขาย · ราคา · วันที่<br>หน่วยแปลงที่มีหลักฐาน</small></div>
+          </div>
+          <p>รายการวัตถุดิบกลางอาจเป็นชื่อทั่วไป เช่น <b>น้ำเปล่า</b> หรือระบุยี่ห้อ/ชนิดเมื่อมีผลต่อผลลัพธ์ เช่น <b>ซอสหอยนางรม แม่ครัว</b> และ <b>น้ำตาลทรายไม่ขัดสี</b></p>
+          <div class="example"><b>หลักสำคัญ:</b> ขนาดแกลลอน ผู้ขาย และราคา ไม่ทำให้วัตถุดิบกลายเป็นคนละตัว หากของข้างในยังเป็นผลิตภัณฑ์ที่ร้านอนุมัติรายการเดิม</div>
+        </section>
+
+        <section id="editor">
+          <h2>ตอนแก้สูตร ผู้ใช้ทำอะไร</h2>
+          <ol>
+            <li>พิมพ์ชื่อวัตถุดิบที่ทีมครัวรู้จัก</li>
+            <li>เลือกรายการที่ถูกต้องจากทะเบียน</li>
+            <li>กรอกปริมาณและหน่วยหน้างาน</li>
+            <li>บันทึกสูตร</li>
+          </ol>
+          <div class="example"><b>ตัวอย่าง:</b> เลือก `ซอสหอยนางรม แม่ครัว` แล้วกรอก `30 กรัม` การเลือกนี้ทำให้ระบบรู้รายการสำหรับคำนวณต้นทุนทันที ไม่มีปุ่มเชื่อมครั้งที่สอง</div>
+
+          <h3>ถ้าหาไม่พบ</h3>
+          <p>กด <b>เพิ่มในทะเบียนวัตถุดิบ</b> สร้างรายการใหม่ แล้วกลับมาที่สูตรพร้อมรายการนั้นถูกเลือกไว้ สูตรบันทึกร่างได้ แต่ยังอนุมัติไม่ได้จนกว่ารายการวัตถุดิบจะผ่านการตรวจ</p>
+        </section>
+
+        <section id="changes">
+          <h2>เมื่อข้อมูลเปลี่ยน ต้องแก้สูตรไหม</h2>
+          <table>
+            <thead><tr><th>สิ่งที่เปลี่ยน</th><th>ต้องแก้สูตรหรือไม่</th><th>ทำที่ไหน</th></tr></thead>
+            <tbody>
+              <tr><td>ราคาซื้อใหม่</td><td class="no">ไม่ต้อง</td><td>เพิ่มหลักฐานราคาใหม่พร้อมวันที่</td></tr>
+              <tr><td>เปลี่ยนผู้ขาย แต่เป็นผลิตภัณฑ์เดิม</td><td class="no">ไม่ต้อง</td><td>ทะเบียนแพ็ก/ผู้ขาย</td></tr>
+              <tr><td>เปลี่ยนขนาดแพ็กหรือแกลลอน</td><td class="no">ไม่ต้อง</td><td>ทะเบียนแพ็กและหน่วยแปลง</td></tr>
+              <tr><td>เปลี่ยนยี่ห้อที่มีผลต่อรสชาติ</td><td class="yes">ต้องตรวจ</td><td>เครื่องมือเปลี่ยนวัตถุดิบส่วนกลาง</td></tr>
+              <tr><td>เปลี่ยนชนิด เกรด ผลผลิต หรือสารก่อภูมิแพ้</td><td class="yes">ต้องตรวจ</td><td>สร้างฉบับแก้ไขเฉพาะสูตรที่ได้รับผลกระทบ</td></tr>
+            </tbody>
+          </table>
+
+          <h3>เปลี่ยนยี่ห้อจริงโดยไม่เปิดทีละสูตร</h3>
+          <p>ระบบค้นหาสูตรและสูตรเตรียมทั้งหมดที่ใช้รายการเดิม แสดงจำนวน ปริมาณ และความเข้ากันได้ จากนั้น TINE เลือกเฉพาะสูตรที่ทดสอบกับยี่ห้อใหม่แล้ว ระบบสร้างฉบับร่างใหม่ให้ชุดนั้น และเก็บฉบับเดิมไว้ย้อนหลัง</p>
+          <div class="warning"><b>ระบบห้ามเปลี่ยนยี่ห้ออัตโนมัติตามของที่มีหรือราคาที่ถูกที่สุด</b> สูตรที่ไม่ได้เลือกต้องคงเดิม</div>
+        </section>
+
+        <section id="print">
+          <h2>สิ่งที่ครัวเห็นและสิ่งที่ไม่ควรเห็น</h2>
+          <div class="print-sheet">
+            <div class="print-head"><strong>ข้าวหน้าเนื้อยากินิกุ</strong><span>RCP-069<br>ฉบับที่อนุมัติ</span></div>
+            <h3>วัตถุดิบ</h3>
+            <div class="print-row"><span>เนื้อสไลซ์</span><b>150 กรัม</b></div>
+            <div class="print-row"><span>น้ำมัน</span><b>1 ช้อนโต๊ะ</b></div>
+            <div class="print-row"><span>ซอสหอยนางรม แม่ครัว</span><b>30 กรัม</b></div>
+            <div class="print-row"><span>น้ำตาลทรายไม่ขัดสี</span><b>8 กรัม</b></div>
+            <h3>วิธีทำ</h3>
+            <p style="font-size:12px;margin:0">ผัดเนื้อกับซอสตามลำดับของสูตร ตรวจรส แล้วจัดเสิร์ฟตามมาตรฐานร้าน</p>
+          </div>
+          <p><b>ไม่พิมพ์:</b> ผู้ขาย, SKU, ราคา, ขนาดแพ็ก, แกลลอน, ประวัติราคา, รายการทดแทน และสถานะเชื่อมข้อมูลภายใน</p>
+        </section>
+
+        <section id="safety">
+          <h2>การป้องกันความผิดพลาด</h2>
+          <table>
+            <thead><tr><th>กรณี</th><th>ระบบต้องทำ</th></tr></thead>
+            <tbody>
+              <tr><td>ชื่อคล้ายกันแต่คนละยี่ห้อ</td><td>แสดงเป็นคนละรายการและไม่เลือกให้เอง</td></tr>
+              <tr><td>ยังไม่มีราคา</td><td>สูตรยังใช้ได้ แต่ Food Cost แสดงว่า “ยังคำนวณไม่ได้”</td></tr>
+              <tr><td>ไม่มีหลักฐานแปลงหน่วย</td><td>ห้ามเดา ห้ามใช้ศูนย์ และห้ามสร้างค่าคำนวณปลอม</td></tr>
+              <tr><td>รายการเดิมเลิกใช้</td><td>ฉบับสูตรเก่ายังอ่านและพิมพ์ได้ แต่สูตรใหม่เลือกไม่ได้</td></tr>
+              <tr><td>เปลี่ยนยี่ห้อเป็นชุดแล้วเกิดข้อผิดพลาด</td><td>ไม่บันทึกค้างครึ่งชุด และรายงานรายการที่ทำไม่สำเร็จ</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="scope">
+          <h2>ขอบเขตรอบนี้</h2>
+          <div class="decision-grid">
+            <div class="decision"><span>ทำ</span><b>Ingredient picker เดียว</b><p>เลือกตัวตนครัวและต้นทุนในครั้งเดียว</p></div>
+            <div class="decision"><span>ทำ</span><b>รายการสูตรที่ได้รับผลกระทบ</b><p>ใช้เมื่อเปลี่ยนยี่ห้อหรือสเปกจริง</p></div>
+            <div class="decision"><span>ทำ</span><b>แยกข้อมูลครัวกับข้อมูลซื้อ</b><p>ใบครัวไม่เห็นราคาและแพ็ก</p></div>
+          </div>
+          <details><summary>สิ่งที่ยังไม่ทำในรอบนี้</summary><div>การเลือกของทดแทนอัตโนมัติ, priority/probability ของวัตถุดิบ, ระบบจัดซื้อ, ใบสั่งซื้อ, supplier scorecard, การอนุมัติสูตรอัตโนมัติ, การเขียน Stock V1/V2, production migration และ deployment</div></details>
+        </section>
+
+        <section id="acceptance">
+          <h2>รายการตรวจรับก่อนถือว่าเสร็จ</h2>
+          <ul class="checklist">
+            <li>เลือกวัตถุดิบหนึ่งครั้งแล้วได้ทั้งชื่อครัวและตัวตนสำหรับ Food Cost</li>
+            <li>น้ำเปล่ากับซอสระบุยี่ห้อใช้ picker เดียวกัน ไม่มีโหมดกติกาเพิ่มเติม</li>
+            <li>คนละยี่ห้อยังคงเป็นคนละรายการเมื่อรสชาติแตกต่าง</li>
+            <li>หลายผู้ขายหรือหลายแพ็กเชื่อมกับรายการเดียวกันได้โดยสูตรไม่เปลี่ยน</li>
+            <li>ราคา ผู้ขาย หรือแพ็กเปลี่ยนแล้ว Recipe Revision และใบครัวไม่เปลี่ยน</li>
+            <li>เปลี่ยนยี่ห้อแสดงทุกสูตรที่ได้รับผลกระทบและแก้เฉพาะสูตรที่เลือก</li>
+            <li>ฉบับเดิมยังอยู่ และฉบับที่เปลี่ยนเริ่มเป็นร่างเพื่อรอตรวจ</li>
+            <li>ไม่มีราคา/หน่วยแปลงต้อง fail closed ไม่ใช้ศูนย์หรือค่าที่เดา</li>
+            <li>ใบครัวไม่มีผู้ขาย แพ็ก ราคา mapping หรือรายชื่อทางเลือก</li>
+            <li>เทสต์ไม่แตะ Stock V1/V2, Supabase production, V4 หรือ real V5</li>
+          </ul>
+        </section>
+      </div>
+
+      <footer>
+        เอกสารอ่านง่ายจากสเปกหลัก <code>2026-08-12-recipe-ingredient-link-and-bulk-replacement-design.md</code> · หากข้อความขัดกัน ให้สเปก Markdown และ CONTEXT.md เป็น source of truth
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

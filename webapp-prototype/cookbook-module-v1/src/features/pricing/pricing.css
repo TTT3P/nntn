@@ -1,0 +1,39 @@
+.pricing-page { max-width: 82rem; display: grid; gap: 1.25rem; }
+.pricing-page__state { padding: .45rem .75rem; border-radius: 999px; color: #6d5018; background: #fff0c6; font-weight: 700; white-space: nowrap; }
+.pricing-page__state--approved { color: #175426; background: #e4f2e7; }
+.pricing-page__evaluation { margin: 0; padding: .85rem 1rem; border: 1px solid #d7b65f; border-radius: .75rem; color: #674c14; background: #fff8e5; }
+.pricing-page__evaluation strong { margin-right: .35rem; }
+.pricing-page__layers, .pricing-page__configuration, .pricing-page__constraints, .pricing-page__rounding, .pricing-page__override, .pricing-page__issues, .pricing-page__approval { padding: 1.25rem; border: 1px solid var(--cb-line); border-radius: .9rem; background: #fff; box-shadow: var(--cb-shadow-1); }
+.pricing-page h2 { margin: 0 0 1rem; color: var(--cb-green); font-size: 1.15rem; }
+.pricing-page__layers dl { margin: 0; display: grid; gap: .6rem; }
+.pricing-page__layers dl div, .pricing-page__constraints li { padding: .65rem 0; display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--cb-line); }
+.pricing-page__layers dt { color: var(--cb-muted); }
+.pricing-page__layers dd { margin: 0; font-weight: 700; }
+.pricing-page__summary { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--cb-line); border-radius: .9rem; background: #fff; box-shadow: var(--cb-shadow-1); }
+.pricing-page__summary div { padding: 1rem 1.25rem; display: grid; gap: .3rem; border-right: 1px solid var(--cb-line); }
+.pricing-page__summary div:last-child { border-right: 0; }
+.pricing-page__summary span, .pricing-page__summary small { color: var(--cb-muted); }
+.pricing-page__summary strong { color: var(--cb-green); font-size: 1.45rem; }
+.pricing-page__constraints ul, .pricing-page__issues ul { margin: 0; padding: 0; list-style: none; }
+.pricing-page__rounding div { display: flex; flex-wrap: wrap; gap: .55rem; }
+.pricing-page__configuration > p, .pricing-page__rounding > p, .pricing-page__override > p { color: var(--cb-muted); }
+.pricing-page__fields { margin-bottom: 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; }
+.pricing-page__fields label, .pricing-page__override label { display: grid; gap: .3rem; color: var(--cb-muted); }
+.pricing-page__fields input, .pricing-page__override input { min-height: 2.75rem; padding: .55rem .7rem; border: 1px solid var(--cb-line); border-radius: .45rem; font: inherit; }
+.pricing-page__override > div { display: grid; grid-template-columns: minmax(10rem, .6fr) minmax(16rem, 1.4fr) auto; align-items: end; gap: .75rem; }
+.pricing-page__override > small { display: block; margin-top: .75rem; color: #8b5d13; font-weight: 700; }
+.pricing-page__rounding button, .pricing-page__configuration button, .pricing-page__override button, .pricing-page__approval button, .pricing-page__actions button { min-height: 2.8rem; padding: .6rem .85rem; border: 1px solid var(--cb-green); border-radius: .5rem; color: var(--cb-green); background: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.pricing-page__rounding button[aria-pressed="true"], .pricing-page__approval-actions button:first-child, .pricing-page__actions button { color: #fff; background: var(--cb-green); }
+.pricing-page__override button:disabled, .pricing-page__actions button:disabled { border-color: var(--cb-line); color: var(--cb-muted); background: #f2f3f0; cursor: not-allowed; }
+.pricing-page__actions { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: .65rem; }
+.pricing-page__actions .pricing-page__secondary { color: var(--cb-green); background: #fff; }
+.pricing-page__approval { border-color: var(--cb-brass); }
+.pricing-page__approval > header, .pricing-page__approval article { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.pricing-page__approval > header p, .pricing-page__approval-note { margin: .25rem 0 0; color: var(--cb-muted); line-height: 1.5; }
+.pricing-page__approval > header > strong { flex: 0 0 auto; padding: .35rem .65rem; border-radius: 999px; color: var(--cb-green); background: var(--cb-brass-soft); }
+.pricing-page__approval article { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--cb-line); }
+.pricing-page__approval article > div:first-child { min-width: 0; display: grid; gap: .2rem; }
+.pricing-page__approval article small { color: var(--cb-muted); overflow-wrap: anywhere; }
+.pricing-page__approval-actions { flex: 0 0 auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+.pricing-page__approval-actions .pricing-page__secondary { color: var(--cb-green); background: #fff; }
+@media (max-width: 48rem) { .pricing-page__summary, .pricing-page__override > div { grid-template-columns: 1fr; } .pricing-page__summary div { border-right: 0; border-bottom: 1px solid var(--cb-line); } .pricing-page__summary div:last-child { border-bottom: 0; } .pricing-page__approval > header, .pricing-page__approval article { align-items: stretch; flex-direction: column; } .pricing-page__approval > header > strong { align-self: flex-start; } .pricing-page__approval-actions, .pricing-page__approval-actions button { width: 100%; } }
